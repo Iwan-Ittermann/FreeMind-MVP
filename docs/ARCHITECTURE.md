@@ -19,6 +19,13 @@ React 18 + Vite + TypeScript + Tailwind, Framer Motion. Backend: Lovable Cloud (
 - **Graph**: angle = clustered disagreement; radius = understanding received × disagreement (closer to center = better listener). Implementation: `src/lib/tt-layout.ts` (`calculateTTLayout`).
 - **Simulation**: deterministic replay (`sim-replay` function) of datasets on isolated simulation topics; never triggers notifications.
 
+## Layout and responsiveness
+- One breakpoint: 1024px (`lg:`). Below it is mobile, at or above it is desktop.
+- Mobile: full-screen graph, bottom tab bar (graph / opinions / chats), chat embedded in the bottom panel; graph shrinks when a panel is open; node labels hidden.
+- Desktop: three columns (inline sidebars + graph), chats as floating windows, minimized chats stack bottom-left.
+- Hard rule: nothing may overlap or leave the screen; bottom-zone elements use fixed slots.
+- Graph edges and Stream spiral are hidden by default; dark theme is default; colors only via CSS tokens.
+
 ## Principles
 - One renderer, many presentations (context + CSS tokens), never forked UIs.
 - Deterministic, server-side event writing for anything shared across visitors.
