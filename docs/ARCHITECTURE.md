@@ -9,7 +9,7 @@ React 18 + Vite + TypeScript + Tailwind, Framer Motion. Backend: Lovable Cloud (
 - `src/components/graph`, `src/themes` – graph rendering (renderer per visual theme).
 - `src/components/chat` – chat windows (desktop floating, mobile embedded).
 - `src/lib` – pure logic (layout, replay timeline, ratings); tests live next to it (`*.test.ts`).
-- `src/config/events` – declarative event registry (target architecture).
+- `src/config/events` – declarative event registry (target, not wired yet). Actual state: see CURRENT_STATE.md.
 - `supabase/functions` – mails, campaigns, sim replay, admin APIs. `_shared/` holds templates and helpers.
 - `scripts/sim-timeline` – offline generators for simulation datasets.
 

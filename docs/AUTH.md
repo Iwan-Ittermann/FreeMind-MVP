@@ -1,6 +1,6 @@
 # Auth
 
-## Today
+## Today (details: CURRENT_STATE.md)
 Anonymous passphrase login. Signup → double opt-in → welcome mail with passphrase and direct link (`?p=<passphrase>`, consumed and stripped by `EventGo`). Simulation uses silent login only.
 
 ## Decision: master key with per-event sub-IDs
