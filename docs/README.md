@@ -12,3 +12,6 @@ Start here (humans and LLMs). Keep each file short and current; update docs in t
 | [REFACTORING.md](REFACTORING.md) | Phased refactoring roadmap and status |
 
 Root `AGENTS.md` holds binding architecture rules; these docs explain them.
+
+- [DOCS_RULES.md](DOCS_RULES.md) — rules and audit process that keep these docs current (run `bun scripts/docs-audit.ts`).
+- [DATA_MODEL.md](DATA_MODEL.md) — every database table with its status (active / legacy / archive).

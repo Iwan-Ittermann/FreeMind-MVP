@@ -644,6 +644,117 @@ export type Database = {
         }
         Relationships: []
       }
+      event_campaign_sends: {
+        Row: {
+          campaign_key: string
+          event_slug: string
+          id: string
+          legacy_id: string
+          legacy_table: string
+          open_count: number
+          opened_at: string | null
+          recipient_email: string
+          sent_at: string
+          signup_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_key: string
+          event_slug: string
+          id?: string
+          legacy_id: string
+          legacy_table: string
+          open_count?: number
+          opened_at?: string | null
+          recipient_email: string
+          sent_at: string
+          signup_id: string
+        }
+        Update: {
+          campaign_key?: string
+          event_slug?: string
+          id?: string
+          legacy_id?: string
+          legacy_table?: string
+          open_count?: number
+          opened_at?: string | null
+          recipient_email?: string
+          sent_at?: string
+          signup_id?: string
+        }
+        Relationships: []
+      }
+      event_participants: {
+        Row: {
+          event_slug: string
+          signup_id: string
+          user_id: string
+          verified_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_slug: string
+          signup_id: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          event_slug?: string
+          signup_id?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
+      event_signups: {
+        Row: {
+          attribution: NonNullable<Json>
+          auth_user_id: string | null
+          confirmed_at: string | null
+          created_at: string
+          email: string
+          event_slug: string
+          id: string
+          is_test: boolean
+          legacy_id: string
+          legacy_table: string
+          prefs: NonNullable<Json>
+          signup_ip: unknown
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attribution?: NonNullable<Json>
+          auth_user_id?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          email: string
+          event_slug: string
+          id?: string
+          is_test?: boolean
+          legacy_id: string
+          legacy_table: string
+          prefs?: NonNullable<Json>
+          signup_ip?: unknown
+          updated_at?: string
+        }
+        Update: {
+          attribution?: NonNullable<Json>
+          auth_user_id?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          email?: string
+          event_slug?: string
+          id?: string
+          is_test?: boolean
+          legacy_id?: string
+          legacy_table?: string
+          prefs?: NonNullable<Json>
+          signup_ip?: unknown
+          updated_at?: string
+        }
+        Relationships: []
+      }
       fake_nodes: {
         Row: {
           created_at: string

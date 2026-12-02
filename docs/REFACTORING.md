@@ -7,3 +7,8 @@
 4. [ ] Pages/routes read the registry; graph layout via strategy registry.
 5. [ ] Master key with per-event sub-IDs (auth migration).
 6. [ ] Split monoliths (`TTHeader`, `TTSideTabs`, `Discussion`).
+
+## Step 3a — Schema consolidation (2026-12-02) ✅
+- Added `event_signups`, `event_participants`, `event_campaign_sends` with `event_slug`; backfilled and kept in sync by mirror triggers from legacy tables.
+- `is_verified_participant()` now reads `event_participants` only.
+- Next: move edge-function writers to unified tables (one function per commit), then the unified admin `/admin/:slug` reads only unified tables; afterwards retire legacy tables by comment. See `docs/DATA_MODEL.md`.
