@@ -30,3 +30,5 @@
 - New wedium mails build on `_shared/transactional-email-templates/wedium-layout.tsx` (shell, opinion card, chat bubbles, scale picture, button) and keep user text as escaped plain text, so all event mails share one look without raw HTML injection.
 - The Endspurt mail picks exactly one CTA per person via `_shared/endspurt-segment.ts` (understanding rating › reply › start chat › post opinion); the admin focus badge uses the same dry run, so preview and send never disagree.
 - Wedium mail links may carry ?chat=<partner opinion id>; Discussion opens that chat after login and strips the parameter, so mails can land in the waiting conversation.
+- Describe each live event declaratively in `src/config/events/registry.ts` (routes, text scope, presentation, graph algorithm, mails, features) and document changes in `docs/`, so new events need config, not copied pages.
+- Identities are per event: one user passphrase derives an isolated sub-ID per event, so events (and later AT Protocol DIDs) cannot be linked.

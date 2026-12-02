@@ -1,0 +1,50 @@
+import type { EventConfig, EventGraphConfig } from './types';
+
+const defaultGraph: EventGraphConfig = {
+  layoutAlgorithm: 'disagreement-polar',
+  metrics: { radiusFormula: 'understanding_x_disagreement', angleFormula: 'averaged_disagreement' },
+  visuals: { nodeStyle: 'signal-dots', background: 'cosmic-eye', ringCount: 10, showNodePoints: true },
+};
+
+/** Single source of truth for all live events (documents current state). */
+export const EVENTS: EventConfig[] = [
+  {
+    slug: 'main',
+    textScope: 'main',
+    routes: { landing: '/', discussion: '/go', confirm: '/confirm', admin: '/admin' },
+    timeline: {},
+    presentation: 'default',
+    graph: defaultGraph,
+    simulation: { dataset: 'ai', speed: 180 },
+    mail: { templatePrefix: 'campaign-' },
+    features: { polarizationPoll: true, lateSignup: false, atprotoMirror: false },
+  },
+  {
+    slug: 'wedium',
+    textScope: 'wedium',
+    routes: { landing: '/wedium', discussion: '/wedium/go', confirm: '/wedium/confirm', admin: '/wedium/admin' },
+    timeline: { startsAt: '2026-11-12', endsAt: '2026-11-15' },
+    presentation: 'wedium',
+    graph: {
+      ...defaultGraph,
+      visuals: { nodeStyle: 'wedium-avatars', background: 'wedium-rings', ringCount: 20, showNodePoints: true },
+    },
+    simulation: { dataset: 'ai', speed: 180 },
+    mail: { templatePrefix: 'campaign-wedium-', campaignFunction: 'wedium-campaign-emails' },
+    features: { polarizationPoll: true, lateSignup: true, atprotoMirror: false },
+  },
+  {
+    slug: 'gutefrage',
+    textScope: 'gutefrage',
+    routes: { landing: '/gutefrage', discussion: '/go', confirm: '/gutefrage/confirm', admin: '/gutefrage/admin' },
+    timeline: {},
+    presentation: 'default',
+    graph: defaultGraph,
+    mail: { templatePrefix: 'gutefrage-' },
+    features: { polarizationPoll: false, lateSignup: false, atprotoMirror: false },
+  },
+];
+
+export function getEvent(slug: string): EventConfig | undefined {
+  return EVENTS.find(e => e.slug === slug);
+}

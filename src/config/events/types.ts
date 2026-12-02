@@ -1,0 +1,40 @@
+/**
+ * EventConfig — declarative description of one live event.
+ * Target architecture (see docs/EVENTS.md). Not yet wired into routing;
+ * existing pages migrate onto it phase by phase.
+ */
+export type EventSlug = string;
+export type EventPhase = 'draft' | 'preregistration' | 'live' | 'ended';
+export type EventTextScope = 'main' | 'wedium' | 'gutefrage';
+
+/** Pluggable layout strategies, registered in src/lib/graph-algorithms (planned). */
+export type GraphLayoutAlgorithm = 'disagreement-polar' | 'concentric-discrete' | 'force-cluster';
+export type RadiusFormula = 'understanding_x_disagreement' | 'pure_respect';
+export type AngleFormula = 'averaged_disagreement' | 'cluster_similarity';
+
+export interface EventGraphConfig {
+  layoutAlgorithm: GraphLayoutAlgorithm;
+  metrics: { radiusFormula: RadiusFormula; angleFormula: AngleFormula };
+  visuals: {
+    nodeStyle: 'signal-dots' | 'wedium-avatars' | 'stars';
+    background: 'cosmic-eye' | 'cosmos' | 'wedium-rings';
+    ringCount: number;
+    showNodePoints: boolean;
+  };
+  tuning?: { collisionDriftCap?: number; radiusMin?: number };
+}
+
+export interface EventConfig {
+  slug: EventSlug;
+  /** Scope of app_settings text tokens ({{eventQuestion}}, {{eventDate}}). */
+  textScope: EventTextScope;
+  routes: { landing: string; discussion: string; confirm?: string; admin: string };
+  /** Shown/edited via app_settings; these are fallbacks only. */
+  timeline: { startsAt?: string; endsAt?: string };
+  /** UI/presentation variant rendered by the shared discussion renderer. */
+  presentation: 'default' | 'wedium';
+  graph: EventGraphConfig;
+  simulation?: { dataset: 'ai' | 'august'; speed: number };
+  mail: { templatePrefix: string; campaignFunction?: string };
+  features: { polarizationPoll: boolean; lateSignup: boolean; atprotoMirror: boolean };
+}
