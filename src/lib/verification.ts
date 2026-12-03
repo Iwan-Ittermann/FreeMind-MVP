@@ -38,7 +38,7 @@ export function closeVerificationDialog() {
 
 /**
  * Returns true iff the current auth user is a verified participant
- * (email-confirmed, in public.verified_participants, or admin/bot).
+ * (email-confirmed, in public.event_participants, or admin/bot).
  * Opens the verification dialog and returns false otherwise.
  *
  * Server-side RLS still enforces the same rule; this only improves UX.
@@ -54,19 +54,13 @@ export async function requireVerified(): Promise<boolean> {
     openVerificationDialog();
     return false;
   }
-  const { data } = await supabase
-    .from('verified_participants')
-    .select('user_id')
-    .eq('user_id', uid)
-    .maybeSingle();
-  if (data) return true;
-
-  const { data: wedium } = await supabase
-    .from('wedium_verified_participants')
-    .select('user_id')
-    .eq('user_id', uid)
-    .maybeSingle();
-  if (wedium) return true;
+  const { data: participant } = await supabase
+        .from('event_participants')
+        .select('user_id')
+        .eq('user_id', uid)
+        .limit(1)
+        .maybeSingle();
+      if (participant) return true;
 
 
   // Admins are also allowed server-side; check role so we don't nag admins.

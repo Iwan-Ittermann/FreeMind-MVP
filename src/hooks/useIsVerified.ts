@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 
 /**
- * Returns true iff the current auth user is in public.verified_participants
+ * Returns true iff the current auth user is in public.event_participants
  * or has the admin role. Unauthenticated users are never verified.
  */
 export function useIsVerified() {
@@ -19,18 +19,13 @@ export function useIsVerified() {
     placeholderData: (prev) => prev,
     queryFn: async (): Promise<boolean> => {
       if (!uid) return false;
-      const { data: vp } = await supabase
-        .from('verified_participants')
+      const { data: participant } = await supabase
+        .from('event_participants')
         .select('user_id')
         .eq('user_id', uid)
+        .limit(1)
         .maybeSingle();
-      if (vp) return true;
-      const { data: wvp } = await supabase
-        .from('wedium_verified_participants')
-        .select('user_id')
-        .eq('user_id', uid)
-        .maybeSingle();
-      if (wvp) return true;
+      if (participant) return true;
 
       const { data: role } = await supabase
         .from('user_roles')

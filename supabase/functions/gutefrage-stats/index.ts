@@ -21,8 +21,9 @@ Deno.serve(async (req) => {
   try {
     const [{ count }, { data: setting }] = await Promise.all([
       supabase
-        .from("gutefrage_signups")
+        .from("event_signups")
         .select("id", { count: "exact", head: true })
+        .eq("event_slug", "gutefrage")
         .not("confirmed_at", "is", null)
         .eq("is_test", false),
       supabase.from("app_settings").select("value").eq("key", "gutefrage_event_date").maybeSingle(),

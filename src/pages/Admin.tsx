@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Shield, FileText, History, AlertTriangle, ArrowLeft, Loader2, Layers, Trash2, GraduationCap, Bot, Palette, CircleDot, LogIn, Download } from 'lucide-react';
+import { Lock, Shield, FileText, History, AlertTriangle, ArrowLeft, Loader2, Layers, Trash2, GraduationCap, Bot, Palette, CircleDot, LogIn, Download, LayoutGrid } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,7 @@ import { AuditLogTable } from '@/components/moderation/AuditLogTable';
 import { TopicPanel } from '@/components/admin/TopicPanel';
 import { EventTextsEditor } from '@/components/admin/EventTextsEditor';
 import { supabase as sbClient } from '@/integrations/supabase/client';
+import { EventsOverviewPanel } from '@/components/admin/EventsOverviewPanel';
 import { EventPhasePanel } from '@/components/admin/EventPhasePanel';
 import { TutorialSettingsPanel } from '@/components/admin/TutorialSettingsPanel';
 import { FakeNodesPanel } from '@/components/admin/FakeNodesPanel';
@@ -193,8 +194,12 @@ export default function Admin() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
             >
-              <Tabs defaultValue="topics" className="w-full">
+              <Tabs defaultValue="events" className="w-full">
                 <TabsList className="flex flex-wrap h-auto gap-1 w-full max-w-4xl mb-6">
+                  <TabsTrigger value="events" className="flex-shrink-0">
+                    <LayoutGrid className="w-4 h-4 mr-1" />
+                    {t('admin.events.tab')}
+                  </TabsTrigger>
                   <TabsTrigger value="topics" className="flex-shrink-0">
                     <Layers className="w-4 h-4 mr-1" />
                     Topics
@@ -236,6 +241,10 @@ export default function Admin() {
                     Danger
                   </TabsTrigger>
                 </TabsList>
+
+                <TabsContent value="events">
+                  <EventsOverviewPanel />
+                </TabsContent>
 
                 <TabsContent value="topics">
                   <div className="mb-6">

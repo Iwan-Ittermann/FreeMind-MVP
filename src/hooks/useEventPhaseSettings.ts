@@ -17,7 +17,7 @@ export const EVENT_SETTING_KEYS = [
 
 export type EventPhase = 'prelaunch' | 'submission' | 'discussion';
 
-export interface EventConfig {
+export interface EventPhaseSettings {
   testShortCode: string;
   realShortCode: string | null;
   sandboxShortCode: string | null;
@@ -38,11 +38,11 @@ function parseDate(v?: string | null): Date | null {
 }
 
 /** Reads the event configuration (topic codes + phase timestamps) from app_settings. */
-export function useEventConfig() {
+export function useEventPhaseSettings() {
   return useQuery({
-    queryKey: ['event-config'],
+    queryKey: ['event-phase-settings'],
     staleTime: 60_000,
-    queryFn: async (): Promise<EventConfig> => {
+    queryFn: async (): Promise<EventPhaseSettings> => {
       const { data, error } = await supabase
         .from('app_settings')
         .select('key, value')
@@ -70,7 +70,7 @@ export function useEventConfig() {
  * Falls back to `discussion` (everything open) when no real topic is configured
  * yet, so the app never locks itself out.
  */
-export function useEventPhase(config?: EventConfig | null) {
+export function useEventPhase(config?: EventPhaseSettings | null) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {

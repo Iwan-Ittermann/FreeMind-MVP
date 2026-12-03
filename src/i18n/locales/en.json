@@ -609,6 +609,15 @@
       "highlightDifference": "Opinion difference scale",
       "highlightChat": "Discuss button",
       "empty": "No steps yet."
+    },
+    "events": {
+      "tab": "Events",
+      "signups": "Signups",
+      "confirmed": "Confirmed",
+      "participants": "Participants",
+      "mails": "Mails sent (opened)",
+      "openDashboard": "Open event dashboard",
+      "loadError": "Could not load event statistics"
     }
   },
   "notifications": {

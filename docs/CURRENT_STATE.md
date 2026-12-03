@@ -17,12 +17,12 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 ## Events today
 There is **no `events` table**. An event is the combination of:
 - a `topics` row (identified by short code),
-- `app_settings` keys read by `src/hooks/useEventConfig.ts` (`*_topic_short_code`, `opinions_open_at`, `discussion_open_at`, `discussion_end_at`, `archive_open`) → derived `EventPhase` = prelaunch | submission | discussion,
+- `app_settings` keys read by `src/hooks/useEventPhaseSettings.ts` (`*_topic_short_code`, `opinions_open_at`, `discussion_open_at`, `discussion_end_at`, `archive_open`) → derived `EventPhase` = prelaunch | submission | discussion,
 - scoped text tokens `main_* / wedium_* / gutefrage_*` (`useEventTexts.ts`),
 - a separate signup table per funnel: `signups`, `wedium_signups`, `gutefrage_signups` (+ `verified_participants`, `wedium_verified_participants`),
 - its own edge functions (`signup-*`, `wedium-signup-*`, `gutefrage-*`) and campaign senders (`send-campaign-emails`, `wedium-campaign-emails`).
 
-Note: `useEventConfig.ts` exports a type `EventConfig` that is unrelated to `src/config/events/types.ts` (registry, not yet wired). Rename one before wiring.
+Runtime phase settings use `EventPhaseSettings`/`useEventPhaseSettings()`; `EventConfig` names only the declarative registry type in `src/config/events/types.ts`.
 
 ## Auth (actual)
 - `src/lib/passphrase.ts`: a passphrase maps deterministically to a pseudo e-mail `<words.dotted>@<scope>.local` and a derived password; login = `signInWithPassword`. Whoever knows the passphrase owns the account (by design).

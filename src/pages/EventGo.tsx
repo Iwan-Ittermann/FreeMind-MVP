@@ -1,4 +1,4 @@
-import { useEventConfig, useEventPhase } from '@/hooks/useEventConfig';
+import { useEventPhaseSettings, useEventPhase } from '@/hooks/useEventPhaseSettings';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,7 +53,7 @@ export default function EventGo({ standaloneWedium = false }: { standaloneWedium
       setMagicBusy(false);
     });
   }, [magicPhrase, queryClient, i18n]);
-  const { data: config, isLoading } = useEventConfig();
+  const { data: config, isLoading } = useEventPhaseSettings();
   const { phase } = useEventPhase(config);
   if (isLoading || !config || magicBusy) return <div className="fixed inset-0 bg-background" aria-busy="true" />;
   const preview = embedded || !config.realShortCode || phase !== 'discussion';

@@ -8,7 +8,7 @@ import { TTBottomPanel } from '@/components/tt/TTBottomPanel';
 import { TTCenterCTA } from '@/components/tt/TTCenterCTA';
 
 import { useEventTopic } from '@/hooks/useEventTopic';
-import { useEventPhase } from '@/hooks/useEventConfig';
+import { useEventPhase } from '@/hooks/useEventPhaseSettings';
 import { useTopicData } from '@/hooks/useTopicData';
 import { useTTChats } from '@/hooks/useTTChats';
 import { useAuth } from '@/hooks/useAuth';

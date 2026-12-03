@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useEventConfig } from '@/hooks/useEventConfig';
+import { useEventPhaseSettings } from '@/hooks/useEventPhaseSettings';
 
 export interface EventTopic {
   id: string;
@@ -20,7 +20,7 @@ export type EventTopicRole = 'test' | 'real' | 'sandbox' | 'archive' | 'sim' | '
  *    while no real question is configured yet.
  */
 export function useEventTopic(role: EventTopicRole) {
-  const { data: config, isLoading: configLoading } = useEventConfig();
+  const { data: config, isLoading: configLoading } = useEventPhaseSettings();
   const shortCode =
     role === 'test'
       ? config?.testShortCode ?? null

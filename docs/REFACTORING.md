@@ -12,3 +12,11 @@
 - Added `event_signups`, `event_participants`, `event_campaign_sends` with `event_slug`; backfilled and kept in sync by mirror triggers from legacy tables.
 - `is_verified_participant()` now reads `event_participants` only.
 - Next: move edge-function writers to unified tables (one function per commit), then the unified admin `/admin/:slug` reads only unified tables; afterwards retire legacy tables by comment. See `docs/DATA_MODEL.md`.
+
+## Phase 3 progress
+
+- [x] Runtime phase hook renamed to `useEventPhaseSettings()`; `EventConfig` now means only the registry type.
+- [x] Readers on unified tables: participant checks (`src/lib/verification.ts`, `src/hooks/useIsVerified.ts`) read `event_participants`; `gutefrage-stats` reads `event_signups`.
+- [x] Master dashboard: `/admin` opens on an Events tab (`src/components/admin/EventsOverviewPanel.tsx`) with one tile per registry event, fed only by `event_*` tables.
+- [ ] Writers (signup/confirm/campaign/email-open functions) still write legacy tables; switching them needs token/passphrase columns on `event_signups` first.
+- [ ] Per-event dashboards still live on their legacy routes.
