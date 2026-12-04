@@ -177,6 +177,8 @@ export default function Admin3({ embedded = false }: { embedded?: boolean } = {}
   const [ipPassword, setIpPassword] = useState("");
   const [ipError, setIpError] = useState(false);
   const [openTemplate, setOpenTemplate] = useState<string | null>(null);
+  const [savingTemplateKey, setSavingTemplateKey] = useState<string | null>(null);
+  const [templateStatus, setTemplateStatus] = useState<{ key: string; error: boolean; text: string } | null>(null);
   const [campaignCounts, setCampaignCounts] = useState<Record<string, number>>({});
   const [campaignOpens, setCampaignOpens] = useState<Record<string, number>>({});
   const [resendChoice, setResendChoice] = useState<Record<string, string>>({});
@@ -266,11 +268,18 @@ export default function Admin3({ embedded = false }: { embedded?: boolean } = {}
   }
 
   async function saveTemplate(t: Template) {
+    setSavingTemplateKey(t.key);
+    setTemplateStatus(null);
     const { data, error: fnErr } = await invoke({
       action: "save_template", key: t.key, subject: t.subject, heading: t.heading, body_md: t.body_md,
     });
-    if (fnErr || !data?.ok) flash("Fehler beim Speichern.");
-    else flash(`Vorlage "${TEMPLATE_META[t.key]?.label ?? t.key}" gespeichert.`);
+    setSavingTemplateKey(null);
+    const label = TEMPLATE_META[t.key]?.label ?? t.key;
+    if (fnErr || !data?.ok) {
+      setTemplateStatus({ key: t.key, error: true, text: "Speichern fehlgeschlagen. Bitte erneut versuchen." });
+    } else {
+      setTemplateStatus({ key: t.key, error: false, text: `✓ Vorlage „${label}“ gespeichert.` });
+    }
   }
 
   async function sendCampaignNow(key: string, resend = false) {
@@ -405,24 +414,29 @@ export default function Admin3({ embedded = false }: { embedded?: boolean } = {}
                   <div style={{ padding: "0 16px 16px" }}>
                     <label style={label}>Betreff</label>
                     <input value={t.subject}
-                      onChange={(e) => setTemplates((prev) => prev.map((x, i) => i === idx ? { ...x, subject: e.target.value } : x))}
+                      onChange={(e) => { setTemplateStatus(null); setTemplates((prev) => prev.map((x, i) => i === idx ? { ...x, subject: e.target.value } : x)); }}
                       style={input} />
                     <label style={label}>Überschrift</label>
                     <input value={t.heading}
-                      onChange={(e) => setTemplates((prev) => prev.map((x, i) => i === idx ? { ...x, heading: e.target.value } : x))}
+                      onChange={(e) => { setTemplateStatus(null); setTemplates((prev) => prev.map((x, i) => i === idx ? { ...x, heading: e.target.value } : x)); }}
                       style={input} />
                     <label style={label}>Inhalt (Markdown-light: **fett**, `code`, [Label](url); Absätze mit Leerzeile)</label>
                     <textarea value={t.body_md} rows={10}
-                      onChange={(e) => setTemplates((prev) => prev.map((x, i) => i === idx ? { ...x, body_md: e.target.value } : x))}
+                      onChange={(e) => { setTemplateStatus(null); setTemplates((prev) => prev.map((x, i) => i === idx ? { ...x, body_md: e.target.value } : x)); }}
                       style={{ ...input, fontFamily: "ui-monospace, Menlo, Consolas, monospace", fontSize: 13, resize: "vertical" }} />
                     <div style={{ fontSize: 12, opacity: 0.7, margin: "4px 0 12px" }}>
                       Verfügbare Platzhalter: <code>{meta?.placeholders}</code>
                     </div>
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <button onClick={() => saveTemplate(t)}
-                        style={{ padding: "8px 14px", background: "#0f1b3d", color: "#fff", border: 0, fontSize: 12, cursor: "pointer", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                        Speichern
+                    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                      <button onClick={() => saveTemplate(t)} disabled={savingTemplateKey !== null}
+                        style={{ padding: "8px 14px", background: "#0f1b3d", color: "#fff", border: 0, fontSize: 12, cursor: savingTemplateKey ? "wait" : "pointer", opacity: savingTemplateKey === t.key ? 0.65 : 1, textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                        {savingTemplateKey === t.key ? "Speichert …" : "Speichern"}
                       </button>
+                      {templateStatus?.key === t.key && (
+                        <span role={templateStatus.error ? "alert" : "status"} aria-live="polite" style={{ fontSize: 12, fontWeight: 700 }}>
+                          {templateStatus.text}
+                        </span>
+                      )}
                       {meta?.campaign && t.key !== "wedium-reply-reminder" && t.key !== "campaign-wedium-final-day" && (
                         <>
                           <button onClick={() => sendCampaignNow(t.key)} style={ghostBtn}>Jetzt an alle senden</button>
