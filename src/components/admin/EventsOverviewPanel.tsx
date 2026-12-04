@@ -2,20 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Loader2 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { fetchEventRows as fetchAll } from '@/lib/admin/fetch-event-rows';
 import { EVENTS } from '@/config/events/registry';
 import { aggregateEventStats, emptyStats } from '@/lib/admin/event-stats';
-
-/** Paginates past the 1000-row API limit. */
-async function fetchAll<T>(table: 'event_signups' | 'event_participants' | 'event_campaign_sends', columns: string): Promise<T[]> {
-  const rows: T[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from(table).select(columns).range(from, from + 999);
-    if (error) throw error;
-    rows.push(...((data ?? []) as T[]));
-    if (!data || data.length < 1000) return rows;
-  }
-}
 
 /** Master dashboard: one tile per registry event, fed only by unified event_* tables. */
 export function EventsOverviewPanel() {
@@ -59,8 +48,8 @@ export function EventsOverviewPanel() {
                 </div>
               ))}
             </dl>
-            {ev.routes.admin !== '/admin' && (
-              <Link to={ev.routes.admin} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+            {(
+              <Link to={`/admin/${ev.slug}`} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
                 {t('admin.events.openDashboard')} <ArrowRight className="w-4 h-4" />
               </Link>
             )}

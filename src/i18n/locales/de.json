@@ -618,6 +618,25 @@
       "mails": "Mails versendet (geöffnet)",
       "openDashboard": "Event-Dashboard öffnen",
       "loadError": "Event-Statistiken konnten nicht geladen werden"
+    },
+    "eventAdmin": {
+      "title": "Event-Dashboard: {{slug}}",
+      "back": "Zurück",
+      "needAdmin": "Bitte melde dich als Admin unter /admin an.",
+      "toAdmin": "Zum Admin",
+      "unknown": "Unbekanntes Event: {{slug}}",
+      "tabOverview": "Übersicht",
+      "tabPeople": "Anmeldungen",
+      "tabMails": "Mails",
+      "legacyTools": "Versand, Vorlagen und Texte (bisheriges Dashboard)",
+      "search": "E-Mail suchen…",
+      "showTest": "Testanmeldungen zeigen",
+      "email": "E-Mail",
+      "signedUp": "Angemeldet",
+      "mailCount": "Mails",
+      "campaign": "Mail",
+      "sent": "Versendet",
+      "opened": "Geöffnet"
     }
   },
   "notifications": {

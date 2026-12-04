@@ -49,3 +49,8 @@ Queue: `enqueue_email` → `process-email-queue` (`email_send_log`, suppression,
 
 ## Update 2026-12-02: unified event tables
 Signups, verified participants and campaign sends exist both in legacy per-event tables (still written by edge functions) and in unified `event_*` tables (mirrored by triggers). Read from the unified tables in new code. Details: `docs/DATA_MODEL.md`.
+
+## Admin
+
+- `/admin` (role-gated via `user_roles`): Events tab, reporting/moderation, topics, themes.
+- `/admin/:slug` (`src/pages/EventAdmin.tsx`): per-event overview, signups and mail stats read from `event_*` tables. Sending, templates and texts still live in the legacy dashboards (`/wedium/admin`, `/aug-test/admin`, `/gutefrage/admin`) until they migrate.

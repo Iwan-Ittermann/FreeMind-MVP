@@ -9,6 +9,7 @@ import { useDynamicSiteTitle } from "@/hooks/useDynamicSiteTitle";
 import { useGlobalPresence } from "@/hooks/useGlobalPresence";
 import { FreeMindThemeProvider } from "@/themes/ThemeContext";
 import Admin from "./pages/Admin";
+import EventAdmin from "./pages/EventAdmin";
 import Admin2 from "./pages/Admin2";
 import Admin3 from "./pages/Admin3";
 
@@ -83,6 +84,7 @@ function AppRoutes() {
       <Route path="/aug-test/admin" element={<Admin2 />} />
       <Route path="/wedium/admin" element={<Admin3 />} />
       <Route path="/admin" element={<Admin />} />
+      <Route path="/admin/:slug" element={<EventAdmin />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -618,6 +618,25 @@
       "mails": "Mails sent (opened)",
       "openDashboard": "Open event dashboard",
       "loadError": "Could not load event statistics"
+    },
+    "eventAdmin": {
+      "title": "Event dashboard: {{slug}}",
+      "back": "Back",
+      "needAdmin": "Please sign in as admin at /admin.",
+      "toAdmin": "Go to admin",
+      "unknown": "Unknown event: {{slug}}",
+      "tabOverview": "Overview",
+      "tabPeople": "Signups",
+      "tabMails": "Mails",
+      "legacyTools": "Sending, templates and texts (previous dashboard)",
+      "search": "Search email…",
+      "showTest": "Show test signups",
+      "email": "Email",
+      "signedUp": "Signed up",
+      "mailCount": "Mails",
+      "campaign": "Mail",
+      "sent": "Sent",
+      "opened": "Opened"
     }
   },
   "notifications": {
