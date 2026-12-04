@@ -34,7 +34,7 @@ One DID per person **and** event (model 3, see ATPROTO.md) maps 1:1 onto the der
 
 ## Open questions
 - Q1 decided 2026-12-04: one passphrase per person for all events (identities stay unlinkable per event).
-- Q2 Keep the passphrase on the device so event switching needs no re-entry?
+- Q2 decided 2026-12-04: the device remembers the passphrase; switching events needs no re-entry.
 - Q3 Default logout: this event only, or everywhere on the device?
 
 ## Rules
