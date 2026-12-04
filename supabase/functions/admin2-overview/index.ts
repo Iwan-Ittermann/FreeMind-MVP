@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callerIsAdmin } from "../_shared/admin-role.ts";
 import { loadTemplate } from "../_shared/email-template-store.ts";
 
 const corsHeaders = {
@@ -267,7 +268,8 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     const { password, action, signupId, ipPassword, key, subject, heading, body_md, reason } = body ?? {};
-    if (typeof password !== "string" || !ADMIN_PASSWORD || !ctEq(password, ADMIN_PASSWORD)) {
+    const pwOk = typeof password === "string" && !!ADMIN_PASSWORD && ctEq(password, ADMIN_PASSWORD);
+    if (!pwOk && !(await callerIsAdmin(req))) {
       return Response.json({ ok: false, error: "invalid_password" }, { status: 401, headers: corsHeaders });
     }
 

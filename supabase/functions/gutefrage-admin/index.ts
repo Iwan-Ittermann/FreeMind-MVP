@@ -1,6 +1,7 @@
 // Admin board for the Gutefrage.net event pre-registrations (/gutefrage/admin).
 // Guarded by the same secret as /wedium/admin (ADMIN3_PASSWORD).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callerIsAdmin } from "../_shared/admin-role.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -83,7 +84,8 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => ({}));
     const password = String(body?.password ?? "");
-    if (!ADMIN_PASSWORD || !ctEq(password, ADMIN_PASSWORD)) {
+    const pwOk = !!ADMIN_PASSWORD && ctEq(password, ADMIN_PASSWORD);
+    if (!pwOk && !(await callerIsAdmin(req))) {
       return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: corsHeaders });
     }
 

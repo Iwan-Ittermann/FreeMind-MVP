@@ -161,7 +161,7 @@ function MailMark({ status }: { status?: string }) {
   return <span style={{ color: "#b3261e", fontWeight: 700 }} title={status}>✕</span>;
 }
 
-export default function Admin3() {
+export default function Admin3({ embedded = false }: { embedded?: boolean } = {}) {
   const [unlocked, setUnlocked] = useState(false);
   const [password, setPassword] = useState("");
   const [savedPassword, setSavedPassword] = useState("");
@@ -311,6 +311,14 @@ export default function Admin3() {
     flash(`${data.imported ?? 0} Anmeldungen übernommen.`);
     await refresh();
   }
+
+  // Embedded in /admin/:slug: the admin session authorizes the calls, no password needed.
+  useEffect(() => {
+    if (!embedded) return;
+    setBusy(true);
+    loadAll("").then((ok) => { setBusy(false); if (ok) setUnlocked(true); else setError(true); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [embedded]);
 
   if (!unlocked) {
     return (

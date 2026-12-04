@@ -26,6 +26,8 @@ export interface EventGraphConfig {
 
 export interface EventConfig {
   slug: EventSlug;
+  /** Human-readable name shown in admin dashboards. */
+  title: string;
   /** Scope of app_settings text tokens ({{eventQuestion}}, {{eventDate}}). */
   textScope: EventTextScope;
   routes: { landing: string; discussion: string; confirm?: string; admin: string };

@@ -2,6 +2,7 @@
 // Works exclusively on public.wedium_signups, wedium_campaign_sends and
 // wedium_verified_participants. Guarded by ADMIN3_PASSWORD.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { callerIsAdmin } from "../_shared/admin-role.ts";
 import { loadTemplate } from "../_shared/email-template-store.ts";
 import { generatePassphrase, passphraseToEmail, passphraseToPassword } from "../_shared/passphrase.ts";
 
@@ -280,7 +281,8 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     const { password, action, signupId, ipPassword, key, subject, heading, body_md, reason } = body ?? {};
-    if (typeof password !== "string" || !ADMIN3_PASSWORD || !ctEq(password, ADMIN3_PASSWORD)) {
+    const pwOk = typeof password === "string" && !!ADMIN3_PASSWORD && ctEq(password, ADMIN3_PASSWORD);
+    if (!pwOk && !(await callerIsAdmin(req))) {
       return Response.json({ ok: false, error: "invalid_password" }, { status: 401, headers: corsHeaders });
     }
 

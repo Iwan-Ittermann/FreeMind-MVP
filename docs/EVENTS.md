@@ -29,3 +29,10 @@ Today: `/admin`, `/aug-test/admin`, `/wedium/admin`, `/gutefrage/admin` are sepa
 2. Add text tokens in its admin panel.
 3. Add mail templates with its prefix; list automatic ones in the admin tracking list.
 4. Run the pre-flight checklist (login, signup, DOI, late signup, mails, mobile).
+
+## Event dashboards (`/admin/:slug`)
+
+- Each registry event has a `title` and an admin dashboard at `/admin/<slug>`. `main` is the August test (`/`, legacy admin `/aug-test/admin`).
+- The default "Werkzeuge" tab embeds the full legacy toolset (`src/pages/Admin2.tsx`, `src/pages/Admin3.tsx`, `src/pages/GutefrageAdmin.tsx`) with `embedded`, so templates, campaign sends, resends, passphrases, bans and polarization stay available.
+- `admin2-overview`, `admin3-overview` and `gutefrage-admin` accept either the legacy password or a signed-in user with the `admin` role (`supabase/functions/_shared/admin-role.ts`). IP reveal still requires the separate IP password.
+- Creating new events from the UI is not implemented yet; events are added in `src/config/events/registry.ts`.

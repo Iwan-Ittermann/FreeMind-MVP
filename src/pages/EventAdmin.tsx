@@ -12,6 +12,16 @@ import { useIsAdmin } from '@/hooks/useAdminRole';
 import { fetchEventRows } from '@/lib/admin/fetch-event-rows';
 import { aggregateEventStats, emptyStats } from '@/lib/admin/event-stats';
 import { aggregateCampaigns } from '@/lib/admin/campaign-stats';
+import Admin2 from '@/pages/Admin2';
+import Admin3 from '@/pages/Admin3';
+import GutefrageAdmin from '@/pages/GutefrageAdmin';
+
+/** Full working toolset per event (templates, sends, resends, passphrases, IPs, bans, polarization). */
+const TOOLS: Record<string, () => JSX.Element> = {
+  main: () => <Admin2 embedded />,
+  wedium: () => <Admin3 embedded />,
+  gutefrage: () => <GutefrageAdmin embedded />,
+};
 
 interface SignupRow { id: string; event_slug: string; email: string; created_at: string; confirmed_at: string | null; is_test: boolean }
 interface ParticipantRow { event_slug: string; signup_id: string }
@@ -86,7 +96,7 @@ export default function EventAdmin() {
       <header className="border-b border-border bg-card">
         <div className="container mx-auto px-4 py-4 flex items-center gap-3 min-w-0">
           <Button variant="ghost" size="icon" asChild><Link to="/admin" aria-label={t('admin.eventAdmin.back')}><ArrowLeft className="w-5 h-5" /></Link></Button>
-          <h1 className="text-lg font-semibold text-foreground truncate">{t('admin.eventAdmin.title', { slug: ev.slug })}</h1>
+          <h1 className="text-lg font-semibold text-foreground truncate">{ev.title}</h1>
           <span className="text-xs text-muted-foreground truncate">{ev.routes.landing}</span>
         </div>
       </header>
@@ -94,12 +104,19 @@ export default function EventAdmin() {
         {isLoading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
         {error && <p className="text-sm text-destructive">{t('admin.events.loadError')}</p>}
         {view && (
-          <Tabs defaultValue="overview">
+          <Tabs defaultValue={TOOLS[slug] ? "tools" : "overview"}>
             <TabsList className="mb-4 flex-wrap h-auto">
+              {TOOLS[slug] && <TabsTrigger value="tools">{t('admin.eventAdmin.tabTools')}</TabsTrigger>}
               <TabsTrigger value="overview">{t('admin.eventAdmin.tabOverview')}</TabsTrigger>
               <TabsTrigger value="people">{t('admin.eventAdmin.tabPeople')}</TabsTrigger>
               <TabsTrigger value="mails">{t('admin.eventAdmin.tabMails')}</TabsTrigger>
             </TabsList>
+
+            {TOOLS[slug] && (
+              <TabsContent value="tools" className="rounded-lg overflow-hidden">
+                {TOOLS[slug]()}
+              </TabsContent>
+            )}
 
             <TabsContent value="overview" className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-4">
@@ -117,11 +134,6 @@ export default function EventAdmin() {
                   <div className="text-2xl font-semibold text-foreground">{s.mailsSent} ({s.mailsOpened})</div>
                 </div>
               </div>
-              {ev.routes.admin !== '/admin' && (
-                <Link to={ev.routes.admin} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-                  {t('admin.eventAdmin.legacyTools')} <ExternalLink className="w-4 h-4" />
-                </Link>
-              )}
             </TabsContent>
 
             <TabsContent value="people" className="space-y-3">

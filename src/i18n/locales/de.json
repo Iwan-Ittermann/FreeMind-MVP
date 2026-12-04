@@ -620,6 +620,7 @@
       "loadError": "Event-Statistiken konnten nicht geladen werden"
     },
     "eventAdmin": {
+      "tabTools": "Werkzeuge",
       "title": "Event-Dashboard: {{slug}}",
       "back": "Zurück",
       "needAdmin": "Bitte melde dich als Admin unter /admin an.",

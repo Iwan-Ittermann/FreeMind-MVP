@@ -10,8 +10,9 @@ const defaultGraph: EventGraphConfig = {
 export const EVENTS: EventConfig[] = [
   {
     slug: 'main',
+    title: 'August-Test (Hauptseite /)',
     textScope: 'main',
-    routes: { landing: '/', discussion: '/go', confirm: '/confirm', admin: '/admin' },
+    routes: { landing: '/', discussion: '/go', confirm: '/confirm', admin: '/aug-test/admin' },
     timeline: {},
     presentation: 'default',
     graph: defaultGraph,
@@ -21,6 +22,7 @@ export const EVENTS: EventConfig[] = [
   },
   {
     slug: 'wedium',
+    title: 'Wedium',
     textScope: 'wedium',
     routes: { landing: '/wedium', discussion: '/wedium/go', confirm: '/wedium/confirm', admin: '/wedium/admin' },
     timeline: { startsAt: '2026-11-12', endsAt: '2026-11-15' },
@@ -35,6 +37,7 @@ export const EVENTS: EventConfig[] = [
   },
   {
     slug: 'gutefrage',
+    title: 'Gutefrage',
     textScope: 'gutefrage',
     routes: { landing: '/gutefrage', discussion: '/go', confirm: '/gutefrage/confirm', admin: '/gutefrage/admin' },
     timeline: {},

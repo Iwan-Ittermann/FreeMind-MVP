@@ -122,7 +122,7 @@ function MailMark({ status }: { status?: string }) {
 }
 
 
-export default function Admin2() {
+export default function Admin2({ embedded = false }: { embedded?: boolean } = {}) {
   const [unlocked, setUnlocked] = useState(false);
   const [password, setPassword] = useState("");
   const [savedPassword, setSavedPassword] = useState("");
@@ -414,6 +414,14 @@ export default function Admin2() {
     }]);
   }
 
+
+  // Embedded in /admin/:slug: the admin session authorizes the calls, no password needed.
+  useEffect(() => {
+    if (!embedded) return;
+    setBusy(true);
+    loadAll("").then((ok) => { setBusy(false); if (ok) setUnlocked(true); else setError(true); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [embedded]);
 
   if (!unlocked) {
     return (

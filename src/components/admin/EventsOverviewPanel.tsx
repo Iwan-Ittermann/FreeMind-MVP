@@ -37,7 +37,7 @@ export function EventsOverviewPanel() {
         return (
           <div key={ev.slug} className="rounded-lg border border-border bg-card p-4 space-y-3 min-w-0">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-semibold text-foreground truncate">{ev.slug}</h3>
+              <h3 className="font-semibold text-foreground truncate">{ev.title}</h3>
               <span className="text-xs text-muted-foreground truncate">{ev.routes.landing}</span>
             </div>
             <dl className="grid grid-cols-2 gap-2">

@@ -620,6 +620,7 @@
       "loadError": "Could not load event statistics"
     },
     "eventAdmin": {
+      "tabTools": "Tools",
       "title": "Event dashboard: {{slug}}",
       "back": "Back",
       "needAdmin": "Please sign in as admin at /admin.",
