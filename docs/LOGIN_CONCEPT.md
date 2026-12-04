@@ -19,7 +19,7 @@ passphrase (one per person, only on the person's device / in mails)
 ## Flows
 | Flow | Behaviour |
 |---|---|
-| Signup to event X | E-mail -> confirmation mail -> welcome mail. New person: new passphrase. Already has one: mail says "use your existing passphrase" (*open*, see Q1). |
+| Signup to event X | E-mail -> confirmation mail -> welcome mail. New person: new passphrase. Already has one: mail says "use your existing passphrase" (Q1). |
 | Magic link `?p=` | Signs into event X only, strips the parameter. |
 | Re-login | Passphrase field on every event discussion page; signs into that event's account. |
 | Silent login | Only for simulations/playground; throwaway accounts flagged as sim, never counted, never upgraded to real participants. |
@@ -33,7 +33,7 @@ passphrase (one per person, only on the person's device / in mails)
 One DID per person **and** event (model 3, see ATPROTO.md) maps 1:1 onto the derived event account; nothing in this model links DIDs.
 
 ## Open questions
-- Q1 Same passphrase across events or a fresh one per event?
+- Q1 decided 2026-12-04: one passphrase per person for all events (identities stay unlinkable per event).
 - Q2 Keep the passphrase on the device so event switching needs no re-entry?
 - Q3 Default logout: this event only, or everywhere on the device?
 
