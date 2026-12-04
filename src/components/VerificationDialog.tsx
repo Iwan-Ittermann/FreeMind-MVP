@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, KeyRound, AlertCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Mail, KeyRound, AlertCircle, LogIn } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { loginWithPassphrase } from '@/lib/passphrase-login';
+import { loginToEvent, loginWithPassphrase } from '@/lib/passphrase-login';
+import { getDevicePassphrase } from '@/lib/device-passphrase';
+import { currentEventSlug } from '@/lib/passphrase';
 
 import {
   subscribeVerificationDialog,
@@ -26,21 +29,45 @@ import {
  *   2. Register with an email address (link to Landing / new signup).
  */
 export function VerificationDialog() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [passphrase, setPassphrase] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [devicePassphrase, setDevicePassphrase] = useState<string | null>(null);
 
   useEffect(() => subscribeVerificationDialog(setOpen), []);
 
   useEffect(() => {
-    if (!open) {
-      setError(null);
-      setPassphrase('');
-      setEmail('');
+    if (open) {
+      // The device may already know this person's passphrase from another event.
+      setDevicePassphrase(getDevicePassphrase());
+      return;
     }
+    setError(null);
+    setPassphrase('');
+    setEmail('');
   }, [open]);
+
+  const handleDeviceLogin = async () => {
+    setError(null);
+    setBusy(true);
+    const res = await loginToEvent(currentEventSlug());
+    setBusy(false);
+    if (res.ok) {
+      toast.success('Willkommen zurück!');
+      closeVerificationDialog();
+      return;
+    }
+    if (res.reason === 'no-device-passphrase') {
+      setError(t('auth.noDevicePassphrase'));
+    } else if (res.reason === 'not-found') {
+      setError('Passphrase nicht erkannt. Bitte prüfe deine E-Mail.');
+    } else {
+      setError('Etwas ist schiefgelaufen.');
+    }
+  };
 
   const handlePassphraseLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,6 +141,17 @@ export function VerificationDialog() {
         </DialogHeader>
 
         <form onSubmit={handlePassphraseLogin} className="space-y-2">
+          {devicePassphrase && (
+            <div className="space-y-1.5 pb-1">
+              <Button type="button" disabled={busy} onClick={() => void handleDeviceLogin()} className="w-full">
+                <LogIn className="w-4 h-4 mr-2" />
+                {t('auth.continueWithDevicePassphrase')}
+              </Button>
+              <p className="text-xs text-muted-foreground" role="status">
+                {t('auth.devicePassphraseRemembered')}
+              </p>
+            </div>
+          )}
           <label className="text-sm font-medium flex items-center gap-2">
             <KeyRound className="w-4 h-4" /> Ich habe schon eine Passphrase
           </label>

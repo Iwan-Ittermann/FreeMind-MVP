@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { getClientIP } from '@/hooks/useClientIP';
 import { loginWithPassphrase } from '@/lib/passphrase-login';
+import { forgetDevicePassphrase } from '@/lib/device-passphrase';
 import { ensureSilentAuth } from '@/lib/silent-auth';
 import { openDemoAccess, clearDemoAccess } from '@/components/tt/TTDemoAccessPanel';
 
@@ -91,6 +92,7 @@ export function TTGateOverlay({
 
   const handleSignOut = async () => {
     clearDemoAccess();
+    forgetDevicePassphrase();
     await supabase.auth.signOut({ scope: 'local' });
     window.location.reload();
   };

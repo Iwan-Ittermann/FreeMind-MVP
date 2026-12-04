@@ -11,6 +11,12 @@ Anonymous passphrase login. Signup → double opt-in → welcome mail with passp
 
 See LOGIN_CONCEPT.md for the full flow proposal.
 
+## Device memory (implemented 2026-12-04)
+- A successful login or signup remembers the passphrase on the device (`src/lib/device-passphrase.ts`, localStorage key `freemind_device_passphrase`). Only the passphrase is stored — never an event's user id.
+- `loginToEvent(eventSlug)` signs the person into another event with that remembered passphrase, so switching events needs no re-typing. The account space is derived per event, so the same words never open another event's account.
+- Logout always forgets the passphrase for every event at once (`logoutEverywhere`, also used by `useAuth`, `TTHeader`, `TTGateOverlay`).
+- Shared UI: `src/components/EventAuthForm.tsx` + `src/hooks/useEventAuth.ts` for new event pages; the gear-menu `AuthForm` and the global `VerificationDialog` show "continue with the remembered passphrase".
+
 ## Open design points
 - Derivation runs server-side in an auth function so the raw passphrase is never persisted.
 - Recovery: losing the passphrase loses all event identities; the recall flow re-sends per event.

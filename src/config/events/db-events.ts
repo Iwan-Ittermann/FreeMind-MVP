@@ -38,8 +38,33 @@ export function rowToEvent(row: EventRow): EventConfig {
   } ;
 }
 
+/** Slugs of events created in the master dashboard; learned while the app runs. */
+const dbSlugs = new Set<string>();
+
+/** Makes dashboard-created event slugs known to path resolution. */
+export function registerEventSlugs(slugs: string[]): void {
+  for (const slug of slugs) if (SLUG_PATTERN.test(slug)) dbSlugs.add(slug);
+}
+
+/** True for registry events and for events created in the master dashboard. */
+export function isKnownEventSlug(slug: string): boolean {
+  return EVENTS.some((e) => e.slug === slug) || dbSlugs.has(slug);
+}
+
+/**
+ * Which event a page belongs to: the event whose route the path starts with.
+ * Unknown, reserved or unrelated paths are the main event, so pages that were
+ * built before the events table (/, /go, /aug-test) keep their old account space.
+ */
+export function eventSlugForPath(pathname: string): string {
+  const segment = (pathname.toLowerCase().split('/').filter(Boolean)[0] ?? '');
+  if (!segment || !SLUG_PATTERN.test(segment)) return 'main';
+  return isKnownEventSlug(segment) ? segment : 'main';
+}
+
 /** Static registry events first; database events never override a registry slug. */
 export function mergeEvents(rows: EventRow[]): EventConfig[] {
+  registerEventSlugs(rows.map((r) => r.slug));
   const known = new Set(EVENTS.map((e) => e.slug));
   return [...EVENTS, ...rows.filter((r) => !known.has(r.slug)).map(rowToEvent)];
 }

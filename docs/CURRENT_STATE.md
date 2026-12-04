@@ -26,7 +26,8 @@ Runtime phase settings use `EventPhaseSettings`/`useEventPhaseSettings()`; `Even
 
 ## Auth (actual)
 - `src/lib/passphrase.ts`: a passphrase maps deterministically to a pseudo e-mail `<words.dotted>@<scope>.local` and a derived password; login = `signInWithPassword`. Whoever knows the passphrase owns the account (by design).
-- Scopes: `freemind` and `wedium` (by path prefix `/wedium`). Same passphrase ⇒ different accounts per scope. Gutefrage uses the `freemind` scope.
+- Scopes: one account space per event slug; the events that started before the events table keep their historic names (`main`/`gutefrage` → `freemind`, `wedium` → `wedium`), so their passphrases stay valid. Same passphrase ⇒ different accounts per space.
+- Device memory (`src/lib/device-passphrase.ts`, key `freemind_device_passphrase`): a successful login or signup remembers the passphrase so switching events needs no re-entry, and every logout forgets it for all events at once. Flows live in `src/lib/passphrase-login.ts` (`loginWithPassphrase`, `loginToEvent`, `signupToEvent`, `logoutEverywhere`); the shared block for new event pages is `src/components/EventAuthForm.tsx` + `src/hooks/useEventAuth.ts`, and the gear-menu `AuthForm` plus the global `VerificationDialog` offer "continue with the remembered passphrase".
 - Silent auth (`src/lib/silent-auth.ts`): creates a throwaway passphrase account on first contribution; used for sim/playground, not for real events.
 - Real access: signup → DOI mail → welcome mail with passphrase + `?p=` link (EventGo signs in and strips it). Verified status gates participation.
 - Admin: `user_roles` + `has_role`, server-side admin secret (`verify-admin-password`).

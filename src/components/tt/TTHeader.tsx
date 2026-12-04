@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AuthForm } from '@/components/AuthForm';
+import { forgetDevicePassphrase } from '@/lib/device-passphrase';
 import { TopicTitleWithLinks } from '@/components/TopicTitleWithLinks';
 import { useArrowModePref } from '@/hooks/useArrowModePref';
 import { useBackgroundPref } from '@/hooks/useBackgroundPref';
@@ -157,6 +158,7 @@ export function TTHeader({ topicTitle, notifications = [], onMarkAllRead, onRest
 
   const handleSignOut = async () => {
     clearDemoAccess();
+    forgetDevicePassphrase();
     await supabase.auth.signOut({ scope: 'local' });
     setAccountOpen(false);
     setShowLogin(false);

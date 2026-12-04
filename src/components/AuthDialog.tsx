@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { generatePassphrase, isValidPassphrase, passphraseToEmail, passphraseToPassword } from "@/lib/passphrase";
+import { rememberDevicePassphrase } from "@/lib/device-passphrase";
 import {
   Dialog,
   DialogContent,
@@ -100,6 +101,7 @@ export function AuthDialog({ open, onOpenChange, loginOnly = false }: AuthDialog
           setError(signUpError.message.includes("already registered") ? t("auth.passphraseTaken") : signUpError.message);
         } else {
           localStorage.setItem('freemind_new_account', 'true');
+          rememberDevicePassphrase(phraseToUse);
           onOpenChange(false);
         }
       } else {
@@ -107,6 +109,7 @@ export function AuthDialog({ open, onOpenChange, loginOnly = false }: AuthDialog
         if (signInError) {
           setError(signInError.message.includes("Invalid login") ? t("auth.invalidPassphrase") : signInError.message);
         } else {
+          rememberDevicePassphrase(phraseToUse);
           toast.success(t("auth.welcomeBack"));
           onOpenChange(false);
         }

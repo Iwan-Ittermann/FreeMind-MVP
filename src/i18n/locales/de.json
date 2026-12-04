@@ -81,7 +81,13 @@
     "downloadFileWarning": "WICHTIG: Bewahre diese Datei sicher auf! Das ist deine einzige Möglichkeit, dich einzuloggen.\nEs gibt keine Passwort-Wiederherstellung.\n\nTeile diese Passphrase mit niemandem.",
     "back": "Zurück",
     "alreadyHavePassphrase": "Du hast bereits eine Passphrase?",
-    "dontHavePassphrase": "Du hast noch keine Passphrase?"
+    "dontHavePassphrase": "Du hast noch keine Passphrase?",
+    "continueWithDevicePassphrase": "Mit gemerkter Passphrase fortfahren",
+    "devicePassphraseRemembered": "Deine Passphrase ist auf diesem Gerät gemerkt. Du kannst direkt weitermachen.",
+    "noDevicePassphrase": "Auf diesem Gerät ist keine Passphrase gemerkt.",
+    "logoutEverywhere": "Überall auf diesem Gerät abmelden",
+    "signedInToEvent": "Du bist in diesem Event eingeloggt.",
+    "accountCreatedCheckMail": "Konto erstellt! Bitte bestätige die E-Mail."
   },
   "chat": {
     "chatNotFound": "Chat nicht gefunden.",

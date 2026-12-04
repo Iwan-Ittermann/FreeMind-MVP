@@ -81,7 +81,13 @@
     "downloadFileWarning": "IMPORTANT: Keep this file safe! This is your only way to log in.\nThere is no password recovery available.\n\nDo not share this passphrase with anyone.",
     "back": "Back",
     "alreadyHavePassphrase": "Already have a passphrase?",
-    "dontHavePassphrase": "Don't have a passphrase yet?"
+    "dontHavePassphrase": "Don't have a passphrase yet?",
+    "continueWithDevicePassphrase": "Continue with the passphrase on this device",
+    "devicePassphraseRemembered": "Your passphrase is remembered on this device. You can continue right away.",
+    "noDevicePassphrase": "No passphrase is remembered on this device.",
+    "logoutEverywhere": "Log out everywhere on this device",
+    "signedInToEvent": "You are signed in to this event.",
+    "accountCreatedCheckMail": "Account created! Please confirm your e-mail."
   },
   "chat": {
     "chatNotFound": "Chat not found.",

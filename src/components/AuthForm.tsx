@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, RefreshCw, AlertCircle, Check, Download } from "lucide-react";
+import { Copy, RefreshCw, AlertCircle, Check, Download, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { generatePassphrase, isValidPassphrase, passphraseToEmail, passphraseToPassword } from "@/lib/passphrase";
+import { generatePassphrase, isValidPassphrase, passphraseToEmail, passphraseToPassword, currentEventSlug } from "@/lib/passphrase";
+import { rememberDevicePassphrase, getDevicePassphrase } from "@/lib/device-passphrase";
+import { loginToEvent } from "@/lib/passphrase-login";
 
 type AuthMode = "login" | "signup";
 
@@ -24,6 +26,31 @@ export function AuthForm({ onSuccess, compact = false, initialMode = "signup", s
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [devicePassphrase, setDevicePassphrase] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (mode === "login") setDevicePassphrase(getDevicePassphrase());
+  }, [mode]);
+
+  const handleDeviceLogin = async () => {
+    setError(null);
+    setIsSubmitting(true);
+    const res = await loginToEvent(currentEventSlug());
+    setIsSubmitting(false);
+    if (res.ok) {
+      toast.success(t("auth.welcomeBack"));
+      onSuccess?.();
+      return;
+    }
+    if (res.reason === "no-device-passphrase") {
+      setDevicePassphrase(null);
+      setError(t("auth.noDevicePassphrase"));
+    } else if (res.reason === "not-found") {
+      setError(t("auth.invalidPassphrase"));
+    } else {
+      setError(t("auth.unexpectedError"));
+    }
+  };
 
   useEffect(() => {
     if (mode === "signup" && !generatedPassphrase) {
@@ -84,6 +111,7 @@ export function AuthForm({ onSuccess, compact = false, initialMode = "signup", s
           setError(signUpError.message.includes("already registered") ? t("auth.passphraseTaken") : signUpError.message);
         } else {
           localStorage.setItem('freemind_new_account', 'true');
+          rememberDevicePassphrase(phraseToUse);
           onSuccess?.();
         }
       } else {
@@ -91,6 +119,7 @@ export function AuthForm({ onSuccess, compact = false, initialMode = "signup", s
         if (signInError) {
           setError(signInError.message.includes("Invalid login") ? t("auth.invalidPassphrase") : signInError.message);
         } else {
+          rememberDevicePassphrase(phraseToUse);
           toast.success(t("auth.welcomeBack"));
           onSuccess?.();
         }
@@ -125,6 +154,23 @@ export function AuthForm({ onSuccess, compact = false, initialMode = "signup", s
         </div>
       ) : (
         <div className="space-y-1.5">
+          {devicePassphrase && (
+            <div className="space-y-1.5 pb-1">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={isSubmitting}
+                onClick={() => void handleDeviceLogin()}
+                className="w-full h-9 text-sm"
+              >
+                <LogIn className="w-3.5 h-3.5 mr-1.5" />
+                {t("auth.continueWithDevicePassphrase")}
+              </Button>
+              <p className="text-[10px] text-muted-foreground/70" role="status">
+                {t("auth.devicePassphraseRemembered")}
+              </p>
+            </div>
+          )}
           <label className="text-xs text-muted-foreground">{t("auth.enterPassphrase")}</label>
           <Input
             type="text"

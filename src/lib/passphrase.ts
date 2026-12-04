@@ -2,6 +2,7 @@
  * Mnemonic Passphrase Generator
  * Generates memorable passphrases for authentication
  */
+import { eventSlugForPath } from '@/config/events/db-events';
 
 const adjectives = [
   'brave', 'calm', 'eager', 'fancy', 'gentle', 'happy', 'jolly', 'kind',
@@ -54,24 +55,42 @@ export function isValidPassphrase(passphrase: string): boolean {
 
 /**
  * Access scopes. Each event keeps its own, strictly separated account space:
- * a passphrase issued for one scope can never sign in on the other.
+ * a passphrase issued for one event can never sign in on another.
+ * A scope is an event slug; the events that started before the events table
+ * keep their historic space names so their passphrases stay valid.
  */
-export type PassphraseScope = 'freemind' | 'wedium';
+export type PassphraseScope = string;
 
-const SCOPE_DOMAINS: Record<PassphraseScope, string> = {
-  freemind: 'freemind.local',
-  wedium: 'wedium.local',
+/** Events that predate the events table keep their historic account space. */
+const LEGACY_SCOPES: Record<string, string> = {
+  main: 'freemind',
+  gutefrage: 'freemind',
+  freemind: 'freemind',
+  wedium: 'wedium',
 };
+
+/** The account space of an event: its own slug, or its historic name. */
+export function scopeForEvent(eventSlug: string): string {
+  const slug = eventSlug.toLowerCase().trim();
+  return LEGACY_SCOPES[slug] ?? slug;
+}
+
+function scopeDomain(scope: string): string {
+  return `${scopeForEvent(scope)}.local`;
+}
+
+/** The event the visitor is currently on, read from the page path. */
+export function currentEventSlug(): string {
+  try {
+    return eventSlugForPath(window.location.pathname);
+  } catch {
+    return 'main';
+  }
+}
 
 /** The scope of the page the visitor is currently on. */
 export function currentPassphraseScope(): PassphraseScope {
-  try {
-    return window.location.pathname.toLowerCase().startsWith('/wedium')
-      ? 'wedium'
-      : 'freemind';
-  } catch {
-    return 'freemind';
-  }
+  return currentEventSlug();
 }
 
 /**
@@ -84,7 +103,7 @@ export function passphraseToEmail(
 ): string {
   const normalized = passphrase.toLowerCase().trim();
   // Create a pseudo-email from the passphrase
-  return `${normalized.replace(/-/g, '.')}@${SCOPE_DOMAINS[scope]}`;
+  return `${normalized.replace(/-/g, '.')}@${scopeDomain(scope)}`;
 }
 
 /**
@@ -92,11 +111,10 @@ export function passphraseToEmail(
  * Reverse of passphraseToEmail
  */
 export function emailToPassphrase(email: string): string | null {
-  const domain = Object.values(SCOPE_DOMAINS).find((d) => email?.endsWith(`@${d}`));
-  if (!domain) return null;
+  const match = email?.match(/^([^@]+)@([a-z0-9][a-z0-9-]*)\.local$/i);
+  if (!match) return null;
 
-  const localPart = email.replace(`@${domain}`, '');
-  const passphrase = localPart.replace(/\./g, '-');
+  const passphrase = match[1].replace(/\./g, '-');
 
   if (isValidPassphrase(passphrase)) {
     return passphrase;

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { forgetDevicePassphrase } from '@/lib/device-passphrase';
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -49,6 +50,8 @@ export function useAuth() {
   };
 
   const signOut = async () => {
+    // Standard logout: every event on this device, passphrase forgotten.
+    forgetDevicePassphrase();
     const { error } = await supabase.auth.signOut({ scope: 'local' });
     return { error };
   };

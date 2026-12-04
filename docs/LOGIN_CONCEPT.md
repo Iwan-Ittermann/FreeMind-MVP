@@ -1,6 +1,6 @@
 # Login concept (draft, 2026-12-04)
 
-Status: **proposal**, not implemented. Decisions marked *open* wait for the product owner.
+Status: **partly implemented**. The device-kept passphrase, one account space per event and logout-everywhere are live; server-side HMAC derivation, the mail flows and the recovery page below are still proposal.
 
 ## Starting point (as built)
 - `src/lib/passphrase.ts` already maps one passphrase to a different account per scope (`<words>@freemind.local`, `<words>@wedium.local`). That is the "master key with per-event sub-ID" model in small: same words, unlinkable accounts.
@@ -35,7 +35,20 @@ One DID per person **and** event (model 3, see ATPROTO.md) maps 1:1 onto the der
 ## Open questions
 - Q1 decided 2026-12-04: one passphrase per person for all events (identities stay unlinkable per event).
 - Q2 decided 2026-12-04: the device remembers the passphrase; switching events needs no re-entry.
-- Q3 Default logout: this event only, or everywhere on the device?
+- Q3 decided 2026-12-04: "log out" means everywhere on this device — it signs the person out and forgets the passphrase.
+
+## As built (2026-12-04)
+- `src/lib/device-passphrase.ts` keeps the passphrase on the device (localStorage key `freemind_device_passphrase`). Nothing else is stored there, so the device alone never reveals which events a person took part in.
+- `src/lib/passphrase-login.ts` holds the four flows: `loginWithPassphrase`, `loginToEvent` (switch events without re-typing), `signupToEvent`, `logoutEverywhere`.
+- `src/lib/passphrase.ts` and `supabase/functions/_shared/passphrase.ts` map a passphrase to one account space per event slug; `main`/`gutefrage` keep the historic `freemind` space and `wedium` keeps `wedium`, so existing passphrases stay valid.
+- UI: `src/components/EventAuthForm.tsx` + `src/hooks/useEventAuth.ts` are the shared login/signup block for new event pages. On the live events the gear-menu form (`AuthForm`) and the global `VerificationDialog` offer "continue with the remembered passphrase" above the manual field.
+- Every logout path (`useAuth`, `TTHeader`, `TTGateOverlay`, `logoutEverywhere`) forgets the device passphrase.
+- Tests: `src/lib/passphrase.test.ts`, `src/lib/device-passphrase.test.ts`, `src/lib/passphrase-login.test.ts`.
+
+## Caveats
+- Supabase keeps one session per browser tab: visiting another event shows the previous event's session until a new login happens.
+- Derivation is still the client-side pseudo-e-mail, not the server-side HMAC above.
+- `EventAuthForm` is not mounted on a live page yet; it is the drop-in for the next event's landing page.
 
 ## Rules
 Every implementation step runs the auth loophole checklist (memory) and updates AUTH.md / CURRENT_STATE.md.

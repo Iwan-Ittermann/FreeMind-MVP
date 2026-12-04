@@ -25,20 +25,33 @@ function pick<T>(arr: T[]): T {
   return arr[secureInt(arr.length)];
 }
 
-/** Strictly separated account spaces per event. */
-export type PassphraseScope = 'freemind' | 'wedium';
+/**
+ * Strictly separated account spaces per event.
+ * A scope is an event slug; events that started before the events table keep
+ * their historic space names, so their passphrases stay valid.
+ * Kept in sync with src/lib/passphrase.ts on the client.
+ */
+export type PassphraseScope = string;
 
-const SCOPE_DOMAINS: Record<PassphraseScope, string> = {
-  freemind: 'freemind.local',
-  wedium: 'wedium.local',
+const LEGACY_SCOPES: Record<string, string> = {
+  main: 'freemind',
+  gutefrage: 'freemind',
+  freemind: 'freemind',
+  wedium: 'wedium',
 };
+
+/** The account space of an event: its own slug, or its historic name. */
+export function scopeForEvent(eventSlug: string): string {
+  const slug = eventSlug.toLowerCase().trim();
+  return LEGACY_SCOPES[slug] ?? slug;
+}
 
 export function generatePassphrase(): string {
   return `${pick(adjectives)}-${pick(nouns)}-${pick(verbs)}-${secureInt(100)}`;
 }
 
 export function passphraseToEmail(p: string, scope: PassphraseScope = 'freemind'): string {
-  return `${p.toLowerCase().trim().replace(/-/g, '.')}@${SCOPE_DOMAINS[scope]}`;
+  return `${p.toLowerCase().trim().replace(/-/g, '.')}@${scopeForEvent(scope)}.local`;
 }
 
 export function passphraseToPassword(p: string): string {
