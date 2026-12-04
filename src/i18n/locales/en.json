@@ -631,7 +631,11 @@
       "slugTaken": "This short name is already taken",
       "createError": "Could not create event",
       "draft": "Draft – pages to follow",
-      "noTools": "There are no tools for this event yet."
+      "noTools": "There are no tools for this event yet.",
+      "delete": "Delete",
+      "deleteConfirm": "Really delete event “{{title}}”?",
+      "deleted": "Event deleted",
+      "deleteError": "Could not delete event"
     },
     "eventAdmin": {
       "tabTools": "Tools",

@@ -26,6 +26,6 @@
 2. [ ] Edge-function writers write `event_*` tables directly (one function per commit).
 3. [ ] Remove superfluous legacy dashboard tools; move kept tools into shared admin components; retire legacy admin routes.
 4. [ ] Retire legacy signup/participant/campaign tables once nothing writes them.
-5. [ ] Pages/routes generated from the registry (landing, discussion, sim, graph strategy).
+5. [ ] Discussion, sim and graph strategy read the event config (landing pages stay hand-built).
 6. [ ] Top-level auth concept: master key with per-event sub-IDs, re-login, silent login, logout, test accounts, event switching; AT Protocol compatible.
 7. [ ] Split monoliths (`TTHeader`, `TTSideTabs`, `Discussion`).

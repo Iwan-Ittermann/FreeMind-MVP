@@ -631,7 +631,11 @@
       "slugTaken": "Dieses Kürzel ist schon vergeben",
       "createError": "Event konnte nicht angelegt werden",
       "draft": "Entwurf – Seiten folgen",
-      "noTools": "Für dieses Event gibt es noch keine Werkzeuge."
+      "noTools": "Für dieses Event gibt es noch keine Werkzeuge.",
+      "delete": "Löschen",
+      "deleteConfirm": "Event „{{title}}“ wirklich löschen?",
+      "deleted": "Event gelöscht",
+      "deleteError": "Event konnte nicht gelöscht werden"
     },
     "eventAdmin": {
       "tabTools": "Werkzeuge",
