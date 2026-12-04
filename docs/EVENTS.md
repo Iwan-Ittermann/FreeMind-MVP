@@ -36,3 +36,6 @@ Today: `/admin`, `/aug-test/admin`, `/wedium/admin`, `/gutefrage/admin` are sepa
 - The default "Werkzeuge" tab embeds the full legacy toolset (`src/pages/Admin2.tsx`, `src/pages/Admin3.tsx`, `src/pages/GutefrageAdmin.tsx`) with `embedded`, so templates, campaign sends, resends, passphrases, bans and polarization stay available.
 - `admin2-overview`, `admin3-overview` and `gutefrage-admin` accept either the legacy password or a signed-in user with the `admin` role (`supabase/functions/_shared/admin-role.ts`). IP reveal still requires the separate IP password.
 - Creating new events from the UI is not implemented yet; events are added in `src/config/events/registry.ts`.
+
+## Dashboard-created events
+Admins create events in `/admin` → Events → "New event". They are stored in `public.events` (slug, title, phase, starts_at, ends_at, config) and merged with the static registry by `src/config/events/db-events.ts` (`useAllEvents`); a registry slug always wins. New events start as `draft` with their own text scope and routes (`/<slug>`, `/admin/<slug>`); public pages for them follow in the "pages from config" step.

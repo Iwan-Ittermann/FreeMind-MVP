@@ -1,0 +1,74 @@
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { Plus } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { validateSlug } from '@/config/events/db-events';
+
+const toSlug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+
+/** Master-dashboard dialog that stores a new event in the events table. */
+export function CreateEventDialog({ existing }: { existing: string[] }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [slug, setSlug] = useState('');
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [startsAt, setStartsAt] = useState('');
+  const [endsAt, setEndsAt] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const slugError = slug ? validateSlug(slug, existing) : null;
+  const canSave = title.trim() && slug && !slugError && !saving;
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canSave) return;
+    setSaving(true); setStatus(null);
+    const { error } = await supabase.from('events').insert({
+      slug, title: title.trim(), starts_at: startsAt || null, ends_at: endsAt || null,
+    });
+    setSaving(false);
+    if (error) { setStatus({ ok: false, text: error.code === '23505' ? t('admin.events.slugTaken') : t('admin.events.createError') }); return; }
+    setStatus({ ok: true, text: t('admin.events.created', { title: title.trim() }) });
+    await qc.invalidateQueries({ queryKey: ['all-events'] });
+    setTitle(''); setSlug(''); setSlugTouched(false); setStartsAt(''); setEndsAt('');
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setStatus(null); }}>
+      <DialogTrigger asChild>
+        <Button size="sm"><Plus className="w-4 h-4 mr-1" />{t('admin.events.create')}</Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader><DialogTitle>{t('admin.events.createTitle')}</DialogTitle></DialogHeader>
+        <form onSubmit={save} className="space-y-3">
+          <div className="space-y-1">
+            <Label htmlFor="ev-title">{t('admin.events.title')}</Label>
+            <Input id="ev-title" value={title} maxLength={120} onChange={(e) => { setTitle(e.target.value); if (!slugTouched) setSlug(toSlug(e.target.value)); setStatus(null); }} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="ev-slug">{t('admin.events.slug')}</Label>
+            <Input id="ev-slug" value={slug} maxLength={40} onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); setStatus(null); }} />
+            {slugError && <p className="text-xs text-destructive">{t(`admin.events.${slugError}`)}</p>}
+            {slug && !slugError && <p className="text-xs text-muted-foreground">/{slug}</p>}
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1"><Label htmlFor="ev-start">{t('admin.events.startsAt')}</Label><Input id="ev-start" type="date" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} /></div>
+            <div className="space-y-1"><Label htmlFor="ev-end">{t('admin.events.endsAt')}</Label><Input id="ev-end" type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} /></div>
+          </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <Button type="submit" disabled={!canSave}>{saving ? t('admin.events.saving') : t('admin.events.save')}</Button>
+            {status && <p role={status.ok ? 'status' : 'alert'} className={`text-sm ${status.ok ? 'text-primary' : 'text-destructive'}`}>{status.ok ? '✓ ' : ''}{status.text}</p>}
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

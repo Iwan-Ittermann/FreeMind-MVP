@@ -6,7 +6,7 @@ import { ArrowLeft, ExternalLink, Loader2, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getEvent } from '@/config/events/registry';
+import { useAllEvents } from '@/hooks/useAllEvents';
 import { useAuth } from '@/hooks/useAuth';
 import { useIsAdmin } from '@/hooks/useAdminRole';
 import { fetchEventRows } from '@/lib/admin/fetch-event-rows';
@@ -34,7 +34,8 @@ const fmt = (iso: string | null) =>
 export default function EventAdmin() {
   const { slug = '' } = useParams();
   const { t } = useTranslation();
-  const ev = getEvent(slug);
+  const { data: allEvents, isLoading: eventsLoading } = useAllEvents();
+  const ev = allEvents?.find((e) => e.slug === slug);
   const { user, loading } = useAuth();
   const { data: isAdmin, isLoading: adminLoading } = useIsAdmin();
   const [filter, setFilter] = useState('');
@@ -66,7 +67,7 @@ export default function EventAdmin() {
     return { stats, participantIds, mailsBySignup, rows, campaigns: aggregateCampaigns(data.sends) };
   }, [data, slug, filter, showTest]);
 
-  if (loading || adminLoading) {
+  if (loading || adminLoading || eventsLoading) {
     return <div className="min-h-screen bg-background flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>;
   }
   if (!user || !isAdmin) {

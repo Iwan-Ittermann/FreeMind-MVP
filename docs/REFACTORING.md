@@ -22,7 +22,7 @@
 - [ ] Per-event dashboards still live on their legacy routes.
 
 ## Open steps (as of 2026-12-04)
-1. [ ] Create-event dialog in the master dashboard (instead of editing `registry.ts`).
+1. [x] Create-event dialog in the master dashboard (instead of editing `registry.ts`).
 2. [ ] Edge-function writers write `event_*` tables directly (one function per commit).
 3. [ ] Remove superfluous legacy dashboard tools; move kept tools into shared admin components; retire legacy admin routes.
 4. [ ] Retire legacy signup/participant/campaign tables once nothing writes them.

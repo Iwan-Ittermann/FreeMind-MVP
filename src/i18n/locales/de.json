@@ -617,7 +617,21 @@
       "participants": "Teilnehmende",
       "mails": "Mails versendet (geöffnet)",
       "openDashboard": "Event-Dashboard öffnen",
-      "loadError": "Event-Statistiken konnten nicht geladen werden"
+      "loadError": "Event-Statistiken konnten nicht geladen werden",
+      "create": "Neues Event",
+      "createTitle": "Neues Event anlegen",
+      "title": "Titel",
+      "slug": "Kürzel (für Adresse)",
+      "startsAt": "Start",
+      "endsAt": "Ende",
+      "save": "Anlegen",
+      "saving": "Legt an …",
+      "created": "Event „{{title}}“ angelegt",
+      "slugInvalid": "Nur Kleinbuchstaben, Ziffern und Bindestriche (2–40 Zeichen)",
+      "slugTaken": "Dieses Kürzel ist schon vergeben",
+      "createError": "Event konnte nicht angelegt werden",
+      "draft": "Entwurf – Seiten folgen",
+      "noTools": "Für dieses Event gibt es noch keine Werkzeuge."
     },
     "eventAdmin": {
       "tabTools": "Werkzeuge",

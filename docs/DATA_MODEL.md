@@ -8,6 +8,7 @@ Status legend: **active** · **legacy write path** (still written, mirrored into
 | event_signups | active (read) | One row per signup across events. `event_slug` = main / wedium / gutefrage. Filled by mirror triggers from legacy tables; `attribution` holds Gutefrage post_id/UTM, `prefs` holds main opt-ins. |
 | event_participants | active | Verified participants per event. `is_verified_participant()` reads only this table. |
 | event_campaign_sends | active (read) | Campaign sends with open tracking, per event. |
+| events | active | Events created in the master dashboard; merged with the static registry (registry wins). Public read, admin write. |
 
 Migration path: edge functions keep writing legacy tables → triggers `mirror_*` keep unified tables in sync → writers move to unified tables one by one → legacy tables retired (comment only, never dropped while the live app reads them).
 

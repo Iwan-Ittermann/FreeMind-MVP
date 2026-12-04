@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { fetchEventRows as fetchAll } from '@/lib/admin/fetch-event-rows';
-import { EVENTS } from '@/config/events/registry';
+import { useAllEvents } from '@/hooks/useAllEvents';
+import { CreateEventDialog } from './CreateEventDialog';
 import { aggregateEventStats, emptyStats } from '@/lib/admin/event-stats';
 
 /** Master dashboard: one tile per registry event, fed only by unified event_* tables. */
 export function EventsOverviewPanel() {
   const { t } = useTranslation();
+  const { data: events = [] } = useAllEvents();
   const { data, isLoading, error } = useQuery({
     queryKey: ['admin-event-stats'],
     queryFn: async () => {
@@ -25,8 +27,10 @@ export function EventsOverviewPanel() {
   if (error) return <p className="text-sm text-destructive">{t('admin.events.loadError')}</p>;
 
   return (
+    <div className="space-y-4">
+    <div className="flex justify-end"><CreateEventDialog existing={events.map((e) => e.slug)} /></div>
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {EVENTS.map((ev) => {
+      {events.map((ev) => {
         const s = data?.[ev.slug] ?? emptyStats();
         const metrics: [string, string | number][] = [
           [t('admin.events.signups'), s.signups],
@@ -40,6 +44,7 @@ export function EventsOverviewPanel() {
               <h3 className="font-semibold text-foreground truncate">{ev.title}</h3>
               <span className="text-xs text-muted-foreground truncate">{ev.routes.landing}</span>
             </div>
+            {ev.phase === 'draft' && <p className="text-xs text-muted-foreground">{t('admin.events.draft')}</p>}
             <dl className="grid grid-cols-2 gap-2">
               {metrics.map(([label, value]) => (
                 <div key={label} className="min-w-0">
@@ -56,6 +61,7 @@ export function EventsOverviewPanel() {
           </div>
         );
       })}
+    </div>
     </div>
   );
 }

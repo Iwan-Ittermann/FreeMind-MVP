@@ -5,7 +5,7 @@
  */
 export type EventSlug = string;
 export type EventPhase = 'draft' | 'preregistration' | 'live' | 'ended';
-export type EventTextScope = 'main' | 'wedium' | 'gutefrage';
+export type EventTextScope = 'main' | 'wedium' | 'gutefrage' | (string & {});
 
 /** Pluggable layout strategies, registered in src/lib/graph-algorithms (planned). */
 export type GraphLayoutAlgorithm = 'disagreement-polar' | 'concentric-discrete' | 'force-cluster';
@@ -39,4 +39,6 @@ export interface EventConfig {
   simulation?: { dataset: 'ai' | 'august'; speed: number };
   mail: { templatePrefix: string; campaignFunction?: string };
   features: { polarizationPoll: boolean; lateSignup: boolean; atprotoMirror: boolean };
+  /** Set for dashboard-created events; registry events use app_settings phase. */
+  phase?: EventPhase;
 }

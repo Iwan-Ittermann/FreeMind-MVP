@@ -755,6 +755,43 @@ export type Database = {
         }
         Relationships: []
       }
+      events: {
+        Row: {
+          config: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          phase: string
+          slug: string
+          starts_at: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          config?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          phase?: string
+          slug: string
+          starts_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          config?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          phase?: string
+          slug?: string
+          starts_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       fake_nodes: {
         Row: {
           created_at: string

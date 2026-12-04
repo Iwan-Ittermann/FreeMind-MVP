@@ -617,7 +617,21 @@
       "participants": "Participants",
       "mails": "Mails sent (opened)",
       "openDashboard": "Open event dashboard",
-      "loadError": "Could not load event statistics"
+      "loadError": "Could not load event statistics",
+      "create": "New event",
+      "createTitle": "Create new event",
+      "title": "Title",
+      "slug": "Short name (for address)",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "save": "Create",
+      "saving": "Creating …",
+      "created": "Event “{{title}}” created",
+      "slugInvalid": "Lowercase letters, digits and hyphens only (2–40 characters)",
+      "slugTaken": "This short name is already taken",
+      "createError": "Could not create event",
+      "draft": "Draft – pages to follow",
+      "noTools": "There are no tools for this event yet."
     },
     "eventAdmin": {
       "tabTools": "Tools",
