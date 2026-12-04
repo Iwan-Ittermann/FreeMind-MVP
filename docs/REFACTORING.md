@@ -20,3 +20,12 @@
 - [x] Master dashboard: `/admin` opens on an Events tab (`src/components/admin/EventsOverviewPanel.tsx`) with one tile per registry event, fed only by `event_*` tables.
 - [ ] Writers (signup/confirm/campaign/email-open functions) still write legacy tables; switching them needs token/passphrase columns on `event_signups` first.
 - [ ] Per-event dashboards still live on their legacy routes.
+
+## Open steps (as of 2026-12-04)
+1. [ ] Create-event dialog in the master dashboard (instead of editing `registry.ts`).
+2. [ ] Edge-function writers write `event_*` tables directly (one function per commit).
+3. [ ] Remove superfluous legacy dashboard tools; move kept tools into shared admin components; retire legacy admin routes.
+4. [ ] Retire legacy signup/participant/campaign tables once nothing writes them.
+5. [ ] Pages/routes generated from the registry (landing, discussion, sim, graph strategy).
+6. [ ] Top-level auth concept: master key with per-event sub-IDs, re-login, silent login, logout, test accounts, event switching; AT Protocol compatible.
+7. [ ] Split monoliths (`TTHeader`, `TTSideTabs`, `Discussion`).
