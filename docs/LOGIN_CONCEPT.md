@@ -52,3 +52,11 @@ One DID per person **and** event (model 3, see ATPROTO.md) maps 1:1 onto the der
 
 ## Rules
 Every implementation step runs the auth loophole checklist (memory) and updates AUTH.md / CURRENT_STATE.md.
+
+## Login vs. contact (built 2026-12-05)
+- Login is the passphrase only. Dashboard-created events join without e-mail: `/:slug/join` (`src/pages/EventJoin.tsx`) -> `EventAuthForm` -> `event-join` (`supabase/functions/event-join/index.ts`) creates the event-scoped account, records `event_signups` + `event_participants`, logs the IP, refuses draft/ended events and rate-limits per IP and event.
+- After joining, `src/components/ContactChannelStep.tsx` asks how the person wants to hear from us: e-mail, Telegram, WhatsApp or not at all. Only e-mail is live (`LIVE_CHANNEL_KINDS`); Telegram and WhatsApp show as "soon" until their connections exist.
+- `contact-channel` (`supabase/functions/contact-channel/index.ts`): `add` needs the signed-in event account plus its passphrase and sends `event-channel-confirm`; `confirm` (from `/:slug/confirm?c=`) is single-use and sends `event-access` with passphrase + one-click link `/:slug/confirm?p=` (stripped after login, `src/pages/EventConfirm.tsx`); also `list`, `remove`, admin `resend`.
+- Messages carry only the event name and a link, never opinion texts (`supabase/functions/_shared/event-join.ts`).
+- Caveat: `contact_channel_events` lets the operator (not the public) see that one channel follows several events; that is the price of per-event notices.
+- `useEventAuth` only treats a session as signed in for the event whose account space it belongs to.

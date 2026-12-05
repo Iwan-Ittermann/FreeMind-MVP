@@ -39,3 +39,9 @@ project_id = "jmkbkwhiucnksdygbomc"
     verify_jwt = true
   [functions.sim-replay]
     verify_jwt = false
+
+[functions.event-join]
+  verify_jwt = false
+
+[functions.contact-channel]
+  verify_jwt = false

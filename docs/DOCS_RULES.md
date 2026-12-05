@@ -21,3 +21,4 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 | Date | Result | Notes |
 |---|---|---|
 | 2026-12-02 | pass | Unified event tables introduced; DATA_MODEL.md added. |
+| 2026-12-05 | pass | Shared event join without e-mail, contact channels documented. |

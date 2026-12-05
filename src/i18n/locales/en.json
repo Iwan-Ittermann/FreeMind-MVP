@@ -661,7 +661,12 @@
       "mailCount": "Mails",
       "campaign": "Mail",
       "sent": "Sent",
-      "opened": "Opened"
+      "opened": "Opened",
+      "channel": "Contact",
+      "noEmail": "no e-mail",
+      "unconfirmed": "unconfirmed",
+      "resend": "Resend",
+      "resent": "Sent"
     }
   },
   "notifications": {
@@ -910,5 +915,36 @@
     "placeholder": "Password",
     "wrong": "Wrong password.",
     "submit": "Enter"
+  },
+  "eventJoin": {
+    "join": "Join",
+    "closed": "Joining this event is not open right now.",
+    "rateLimited": "Too many signups from this network. Please try again later.",
+    "joined": "You're in. Your passphrase:",
+    "howToReach": "How do you want to hear from us?",
+    "loginVsContact": "You always log in with your passphrase only. A contact channel is optional: it brings you the passphrase, a one-click login and notices, e.g. when someone replies.",
+    "kind": {
+      "email": "E-mail",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
+    },
+    "soon": "soon",
+    "whatsappHint": "Needs your phone number – less anonymous.",
+    "none": "Not at all",
+    "emailPlaceholder": "you@example.com",
+    "emailPrivacy": "Stored encrypted and never shown linked to your opinion. Delete it any time.",
+    "invalidEmail": "Please enter a valid e-mail address.",
+    "sendConfirm": "Send confirmation",
+    "confirmSent": "We sent you a confirmation link. After that, your passphrase and one-click login follow.",
+    "accessSent": "This address is already confirmed – passphrase and one-click login are on their way.",
+    "toDiscussion": "Continue",
+    "toEvent": "Go to event",
+    "unknownEvent": "This event does not exist.",
+    "confirmPage": {
+      "confirmed": "Confirmed! Your passphrase and one-click login are on their way.",
+      "expired": "This link has expired. Please request a new one.",
+      "invalid": "This link is invalid or was already used.",
+      "loginFailed": "Login did not work. Please enter your passphrase manually."
+    }
   }
 }

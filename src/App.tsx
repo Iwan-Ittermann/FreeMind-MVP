@@ -10,6 +10,8 @@ import { useGlobalPresence } from "@/hooks/useGlobalPresence";
 import { FreeMindThemeProvider } from "@/themes/ThemeContext";
 import Admin from "./pages/Admin";
 import EventAdmin from "./pages/EventAdmin";
+import EventJoin from "./pages/EventJoin";
+import EventConfirm from "./pages/EventConfirm";
 import Admin2 from "./pages/Admin2";
 import Admin3 from "./pages/Admin3";
 
@@ -85,6 +87,10 @@ function AppRoutes() {
       <Route path="/wedium/admin" element={<Admin3 />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="/admin/:slug" element={<EventAdmin />} />
+
+      {/* Shared pages for dashboard-created events (landing pages stay hand-built). */}
+      <Route path="/:slug/join" element={<EventJoin />} />
+      <Route path="/:slug/confirm" element={<EventConfirm />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

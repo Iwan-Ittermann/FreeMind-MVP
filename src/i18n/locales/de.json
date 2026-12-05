@@ -661,7 +661,12 @@
       "mailCount": "Mails",
       "campaign": "Mail",
       "sent": "Versendet",
-      "opened": "Geöffnet"
+      "opened": "Geöffnet",
+      "channel": "Kontakt",
+      "noEmail": "ohne E-Mail",
+      "unconfirmed": "unbestätigt",
+      "resend": "Erneut senden",
+      "resent": "Gesendet"
     }
   },
   "notifications": {
@@ -910,5 +915,36 @@
     "placeholder": "Passwort",
     "wrong": "Falsches Passwort.",
     "submit": "Öffnen"
+  },
+  "eventJoin": {
+    "join": "Teilnehmen",
+    "closed": "Für dieses Event ist die Teilnahme gerade nicht offen.",
+    "rateLimited": "Zu viele Anmeldungen von diesem Netz. Bitte später erneut versuchen.",
+    "joined": "Du bist dabei. Deine Passphrase:",
+    "howToReach": "Wie willst du von uns hören?",
+    "loginVsContact": "Einloggen geht immer nur mit der Passphrase. Ein Kontaktweg ist freiwillig: Er bringt dir die Passphrase, einen 1-Klick-Zugang und Hinweise, z. B. wenn dir jemand antwortet.",
+    "kind": {
+      "email": "E-Mail",
+      "telegram": "Telegram",
+      "whatsapp": "WhatsApp"
+    },
+    "soon": "bald",
+    "whatsappHint": "Braucht deine Telefonnummer – weniger anonym.",
+    "none": "Gar nicht",
+    "emailPlaceholder": "deine@adresse.de",
+    "emailPrivacy": "Wird verschlüsselt gespeichert und nie mit deiner Meinung verknüpft angezeigt. Jederzeit löschbar.",
+    "invalidEmail": "Bitte eine gültige E-Mail-Adresse eingeben.",
+    "sendConfirm": "Bestätigung schicken",
+    "confirmSent": "Wir haben dir einen Bestätigungslink geschickt. Danach kommen Passphrase und 1-Klick-Zugang.",
+    "accessSent": "Diese Adresse ist schon bestätigt – Passphrase und 1-Klick-Zugang sind unterwegs.",
+    "toDiscussion": "Weiter",
+    "toEvent": "Zum Event",
+    "unknownEvent": "Dieses Event gibt es nicht.",
+    "confirmPage": {
+      "confirmed": "Bestätigt! Passphrase und 1-Klick-Zugang sind unterwegs.",
+      "expired": "Dieser Link ist abgelaufen. Bitte fordere einen neuen an.",
+      "invalid": "Dieser Link ist ungültig oder wurde schon benutzt.",
+      "loginFailed": "Der Zugang hat nicht geklappt. Bitte gib deine Passphrase von Hand ein."
+    }
   }
 }

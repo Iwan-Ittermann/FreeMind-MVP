@@ -44,6 +44,8 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'gutefrage-signup-confirm': signupConfirm,
   'wedium-signup-confirm': signupConfirm,
   'wedium-signup-welcome': welcomeTemplate,
+  'event-channel-confirm': welcomeTemplate,
+  'event-access': welcomeTemplate,
   'wedium-reply-reminder': wediumReplyReminder,
   'campaign-wedium-endspurt': wediumEndspurt,
   'wedium-nudge-opinion': nudgeOpinionTemplate,

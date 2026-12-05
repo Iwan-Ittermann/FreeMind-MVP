@@ -440,6 +440,88 @@ export type Database = {
           },
         ]
       }
+      contact_channel_events: {
+        Row: {
+          channel_id: string
+          created_at: string
+          event_signup_id: string
+          event_slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel_id: string
+          created_at?: string
+          event_signup_id: string
+          event_slug: string
+        }
+        Update: {
+          channel_id?: string
+          created_at?: string
+          event_signup_id?: string
+          event_slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_channel_events_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "contact_channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contact_channels: {
+        Row: {
+          address_enc: string | null
+          address_hash: string | null
+          confirm_expires_at: string | null
+          confirm_token_hash: string | null
+          confirmed_at: string | null
+          created_at: string
+          id: string
+          kind: string
+          language: string
+          master_key_hash: string
+          pending_access_enc: string | null
+          pending_event_slug: string | null
+          unsubscribed_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_enc?: string | null
+          address_hash?: string | null
+          confirm_expires_at?: string | null
+          confirm_token_hash?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          language?: string
+          master_key_hash: string
+          pending_access_enc?: string | null
+          pending_event_slug?: string | null
+          unsubscribed_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address_enc?: string | null
+          address_hash?: string | null
+          confirm_expires_at?: string | null
+          confirm_token_hash?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          language?: string
+          master_key_hash?: string
+          pending_access_enc?: string | null
+          pending_event_slug?: string | null
+          unsubscribed_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       court_cases: {
         Row: {
           admin_id: string | null
@@ -712,10 +794,11 @@ export type Database = {
           auth_user_id: string | null
           confirmed_at: string | null
           created_at: string
-          email: string
+          email: string | null
           event_slug: string
           id: string
           is_test: boolean
+          language: string
           legacy_id: string
           legacy_table: string
           prefs: NonNullable<Json>
@@ -728,12 +811,13 @@ export type Database = {
           auth_user_id?: string | null
           confirmed_at?: string | null
           created_at?: string
-          email: string
+          email?: string | null
           event_slug: string
           id?: string
           is_test?: boolean
-          legacy_id: string
-          legacy_table: string
+          language?: string
+          legacy_id?: string
+          legacy_table?: string
           prefs?: NonNullable<Json>
           signup_ip?: unknown
           updated_at?: string
@@ -743,10 +827,11 @@ export type Database = {
           auth_user_id?: string | null
           confirmed_at?: string | null
           created_at?: string
-          email?: string
+          email?: string | null
           event_slug?: string
           id?: string
           is_test?: boolean
+          language?: string
           legacy_id?: string
           legacy_table?: string
           prefs?: NonNullable<Json>
@@ -1963,6 +2048,14 @@ export type Database = {
         Returns: number
       }
       event_setting: { Args: { _key: string }; Returns: string }
+      event_signup_channel_kinds: {
+        Args: { _event_slug: string }
+        Returns: {
+          confirmed: boolean
+          event_signup_id: string
+          kind: string
+        }[]
+      }
       fake_node_user_id: { Args: { _fake_node_id: string }; Returns: string }
       generate_topic_short_code: {
         Args: Record<PropertyKey, never>

@@ -169,3 +169,10 @@
 - [x] Original-Skala (Screenshot /sogehts) in Mails
 - [x] Fokus-Inhalte verschlanken (Fokus 1 nur letzte Nachricht + Frage)
 - [x] Magic Link öffnet direkt den wartenden Chat
+
+## Gemeinsame Anmeldung: Login getrennt von Kontakt (5. Dezember 2026)
+- [x] Teilnahme ohne E-Mail für Dashboard-Events (/:slug/join), Entwurfs-Events gesperrt, Limit pro Netz
+- [x] Freiwilliger Kontaktweg nach der Passphrase; E-Mail mit Bestätigung, danach Passphrase + 1-Klick-Zugang
+- [x] Event-Dashboard zeigt Kontakt-Art (ohne Adressen) mit „Erneut senden"
+- [ ] Telegram-Kanal — wartet auf Verbindung eines Telegram-Bots
+- [ ] WhatsApp-Kanal — wartet auf WhatsApp-Business- oder Twilio-Konto

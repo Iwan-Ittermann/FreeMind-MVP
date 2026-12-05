@@ -39,3 +39,6 @@ Today: `/admin`, `/aug-test/admin`, `/wedium/admin`, `/gutefrage/admin` are sepa
 
 ## Dashboard-created events
 Admins create events in `/admin` → Events → "New event". They are stored in `public.events` (slug, title, phase, starts_at, ends_at, config) and merged with the static registry by `src/config/events/db-events.ts` (`useAllEvents`); a registry slug always wins. Only dashboard-created events can be deleted there (tile "Delete"); registry events are removed in code. Landing pages are always hand-built. New events start as `draft` with their own text scope and routes (`/<slug>`, `/admin/<slug>`); public pages for them follow in the "pages from config" step.
+
+## Joining dashboard-created events
+Every dashboard event gets two shared pages: `/:slug/join` (neutral join form, embeddable as `EventAuthForm` on hand-built landing pages) and `/:slug/confirm` (contact confirmation and one-click login). Joining is open only in phases `preregistration` and `live`. Mails: `event-channel-confirm`, `event-access` (editable templates, tokens `{{eventTitle}}`, `{{eventQuestion}}`, `{{eventDate}}` from `<slug>_question_de` / `<slug>_date_de`). See `docs/LOGIN_CONCEPT.md`.

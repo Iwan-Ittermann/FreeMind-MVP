@@ -64,6 +64,20 @@
       "when": 1796420745388,
       "tag": "0008_create_events",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796457290357,
+      "tag": "0009_event_join_contact_channels",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796457371726,
+      "tag": "0010_contact_channel_pending_access",
+      "breakpoints": true
     }
   ]
 }

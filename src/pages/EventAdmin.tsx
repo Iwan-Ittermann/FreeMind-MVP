@@ -15,6 +15,26 @@ import { aggregateCampaigns } from '@/lib/admin/campaign-stats';
 import Admin2 from '@/pages/Admin2';
 import Admin3 from '@/pages/Admin3';
 import GutefrageAdmin from '@/pages/GutefrageAdmin';
+import { supabase } from '@/integrations/supabase/client';
+import { resendContactConfirm } from '@/lib/event-join';
+
+/** Channel kind + confirmation for one signup; addresses are never shown. */
+function ChannelCell({ channel, signupId }: { channel?: { kind: string; confirmed: boolean }; signupId: string }) {
+  const { t } = useTranslation();
+  const [status, setStatus] = useState<string | null>(null);
+  if (!channel) return <span className="text-muted-foreground">—</span>;
+  return (
+    <span className="flex items-center gap-2">
+      {t(`eventJoin.kind.${channel.kind}`)} {channel.confirmed ? '✓' : `· ${t('admin.eventAdmin.unconfirmed')}`}
+      {!channel.confirmed && (
+        <Button size="sm" variant="outline" className="h-7 text-xs" disabled={status === 'busy'}
+          onClick={async () => { setStatus('busy'); setStatus(await resendContactConfirm(signupId)); }}>
+          {status === 'ok' ? t('admin.eventAdmin.resent') : t('admin.eventAdmin.resend')}
+        </Button>
+      )}
+    </span>
+  );
+}
 
 /** Full working toolset per event (templates, sends, resends, passphrases, IPs, bans, polarization). */
 const TOOLS: Record<string, () => JSX.Element> = {
@@ -23,7 +43,7 @@ const TOOLS: Record<string, () => JSX.Element> = {
   gutefrage: () => <GutefrageAdmin embedded />,
 };
 
-interface SignupRow { id: string; event_slug: string; email: string; created_at: string; confirmed_at: string | null; is_test: boolean }
+interface SignupRow { id: string; event_slug: string; email: string | null; created_at: string; confirmed_at: string | null; is_test: boolean }
 interface ParticipantRow { event_slug: string; signup_id: string }
 interface SendRow { event_slug: string; signup_id: string; campaign_key: string; opened_at: string | null }
 
@@ -50,7 +70,11 @@ export default function EventAdmin() {
         fetchEventRows<ParticipantRow>('event_participants', 'event_slug, signup_id', slug),
         fetchEventRows<SendRow>('event_campaign_sends', 'event_slug, signup_id, campaign_key, opened_at', slug),
       ]);
-      return { signups, participants, sends };
+      // Contact channel kinds (never addresses) for dashboard-created events.
+      const { data: kinds } = await supabase.rpc('event_signup_channel_kinds', { _event_slug: slug });
+      const channels = new Map<string, { kind: string; confirmed: boolean }>();
+      for (const k of kinds ?? []) channels.set(k.event_signup_id, { kind: k.kind, confirmed: k.confirmed });
+      return { signups, participants, sends, channels };
     },
   });
 
@@ -62,7 +86,7 @@ export default function EventAdmin() {
     for (const s of data.sends) mailsBySignup.set(s.signup_id, (mailsBySignup.get(s.signup_id) ?? 0) + 1);
     const q = filter.trim().toLowerCase();
     const rows = data.signups
-      .filter((s) => (showTest || !s.is_test) && (!q || s.email.toLowerCase().includes(q)))
+      .filter((s) => (showTest || !s.is_test) && (!q || (s.email ?? '').toLowerCase().includes(q)))
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
     return { stats, participantIds, mailsBySignup, rows, campaigns: aggregateCampaigns(data.sends) };
   }, [data, slug, filter, showTest]);
@@ -155,16 +179,20 @@ export default function EventAdmin() {
                       <th className="text-left p-2">{t('admin.events.confirmed')}</th>
                       <th className="text-left p-2">{t('admin.events.participants')}</th>
                       <th className="text-right p-2">{t('admin.eventAdmin.mailCount')}</th>
+                      <th className="text-left p-2">{t('admin.eventAdmin.channel')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {view.rows.map((r) => (
                       <tr key={r.id} className="border-t border-border text-foreground">
-                        <td className="p-2 break-all">{r.email}{r.is_test ? ' · test' : ''}</td>
+                        <td className="p-2 break-all">{r.email ?? t('admin.eventAdmin.noEmail')}{r.is_test ? ' · test' : ''}</td>
                         <td className="p-2 whitespace-nowrap">{fmt(r.created_at)}</td>
                         <td className="p-2 whitespace-nowrap">{fmt(r.confirmed_at)}</td>
                         <td className="p-2">{view.participantIds.has(r.id) ? '✓' : '—'}</td>
                         <td className="p-2 text-right">{view.mailsBySignup.get(r.id) ?? 0}</td>
+                        <td className="p-2 whitespace-nowrap">
+                          <ChannelCell channel={data?.channels.get(r.id)} signupId={r.id} />
+                        </td>
                       </tr>
                     ))}
                   </tbody>

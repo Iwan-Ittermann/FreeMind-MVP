@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { generatePassphrase, isValidPassphrase } from "@/lib/passphrase";
 import { useEventAuth } from "@/hooks/useEventAuth";
 import type { PassphraseLoginResult } from "@/lib/passphrase-login";
+import { ContactChannelStep } from "@/components/ContactChannelStep";
 
 type AuthMode = "login" | "signup";
 
@@ -40,6 +41,8 @@ export function EventAuthForm({
   const [generatedPassphrase, setGeneratedPassphrase] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  /** After joining: passphrase shown, now offer an optional contact channel. */
+  const [channelStepFor, setChannelStepFor] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loginOnly && mode === "signup" && !generatedPassphrase) {
@@ -104,10 +107,13 @@ export function EventAuthForm({
     if (mode === "signup" && !loginOnly) {
       const res = await signup(phraseToUse);
       if (res.ok) {
-        toast.success(t("auth.accountCreatedCheckMail"));
-        onSuccess?.();
+        setChannelStepFor(res.passphrase);
+      } else if (res.joinStatus === "closed") {
+        setError(t("eventJoin.closed"));
+      } else if (res.joinStatus === "rate_limited") {
+        setError(t("eventJoin.rateLimited"));
       } else {
-        showError(res.reason === "not-found" ? "not-found" : res.reason);
+        showError(res.reason);
       }
       return;
     }
@@ -120,6 +126,19 @@ export function EventAuthForm({
       showError(res.reason);
     }
   };
+
+  if (channelStepFor) {
+    return (
+      <ContactChannelStep
+        eventSlug={eventSlug}
+        passphrase={channelStepFor}
+        onDone={() => {
+          setChannelStepFor(null);
+          onSuccess?.();
+        }}
+      />
+    );
+  }
 
   if (!loading && user) {
     return (
@@ -213,7 +232,7 @@ export function EventAuthForm({
             <div className="animate-spin rounded-full h-3.5 w-3.5 border-t-2 border-primary-foreground" />
             {mode === "signup" && !loginOnly ? t("auth.creatingAccount") : t("auth.loggingIn")}
           </span>
-        ) : mode === "signup" && !loginOnly ? t("common.signUp") : t("common.logIn")}
+        ) : mode === "signup" && !loginOnly ? t("eventJoin.join") : t("common.logIn")}
       </Button>
 
       {!loginOnly && (

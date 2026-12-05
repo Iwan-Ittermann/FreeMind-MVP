@@ -34,3 +34,4 @@
 - Keep login identity separate from event-local public identities; review public identifiers, DID metadata, content and timing before AT publication, because separate sub-IDs alone do not guarantee cross-event unlinkability.
 - New code reads signups/participants/campaign sends from unified `event_*` tables keyed by `event_slug`; legacy tables stay mirrored by triggers until their writers migrate, so the live app never breaks mid-migration.
 - Any change to routes, tables, RPCs, functions, mails or event config updates `docs/` in the same commit and passes `bun scripts/docs-audit.ts` (rules: `docs/DOCS_RULES.md`), so docs never drift from code.
+- Contact channels hang on the passphrase HMAC (`contact_channels`), never on an event identity, and carry no opinion text; login never depends on a channel, so joining without e-mail always works.

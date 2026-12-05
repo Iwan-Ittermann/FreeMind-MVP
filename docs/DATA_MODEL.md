@@ -5,7 +5,7 @@ Status legend: **active** · **legacy write path** (still written, mirrored into
 ## Unified event tables (new, 2026-12)
 | Table | Status | Notes |
 |---|---|---|
-| event_signups | active (read) | One row per signup across events. `event_slug` = main / wedium / gutefrage. Filled by mirror triggers from legacy tables; `attribution` holds Gutefrage post_id/UTM, `prefs` holds main opt-ins. |
+| event_signups | active | One row per signup across events. Legacy events (main / wedium / gutefrage) are filled by mirror triggers; dashboard-created events are written directly by `event-join` (`legacy_table = 'native'`, `email` null because login never needs an e-mail, `language` de/en); `attribution` holds Gutefrage post_id/UTM, `prefs` holds main opt-ins. |
 | event_participants | active | Verified participants per event. `is_verified_participant()` reads only this table. |
 | event_campaign_sends | active (read) | Campaign sends with open tracking, per event. |
 | events | active | Events created in the master dashboard; merged with the static registry (registry wins). Public read, admin write. |
@@ -87,3 +87,9 @@ Migration path: edge functions keep writing legacy tables → triggers `mirror_*
 | user_roles | Roles (admin/moderator/user). |
 | wedium_campaign_sends | see legacy |
 | gutefrage_signups | see legacy |
+
+## Contact channels (2026-12-05)
+| Table | Status | Purpose |
+|---|---|---|
+| contact_channels | active | Optional contact per person: `kind` email/telegram/whatsapp, keyed by `master_key_hash` (HMAC of the passphrase, never an event identity). `address_enc` AES-GCM, `address_hash` for dedupe, single-use `confirm_token_hash`, `pending_access_enc` holds the passphrase encrypted only until the access mail is sent. Service role only. |
+| contact_channel_events | active | Which events a channel gets notices for (`event_signup_id`). Server-side link only; admins read channel kinds via `event_signup_channel_kinds()`, never addresses. |

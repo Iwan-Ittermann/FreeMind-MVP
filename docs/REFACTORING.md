@@ -28,5 +28,6 @@
 4. [ ] Retire legacy signup/participant/campaign tables once nothing writes them.
 5. [ ] Discussion, sim and graph strategy read the event config (landing pages stay hand-built).
 6. [x] Top-level auth concept decided and its core built: one passphrase per person, one account space per event, the device keeps the passphrase, logout forgets it everywhere (docs/LOGIN_CONCEPT.md).
+   - [x] Shared join without e-mail + optional contact channels (e-mail live; Telegram/WhatsApp wait for connections).
    - [ ] Server-side HMAC derivation, silent login for sims, `/passphrase-vergessen` recovery flow, admin-issued test accounts.
 7. [ ] Split monoliths (`TTHeader`, `TTSideTabs`, `Discussion`).
