@@ -1,5 +1,11 @@
 # Roadmap
 
+## AT-Protocol-Konzept v2 (5. Dezember 2026)
+- [x] Öffentliche Chats, getrennte Event-Identitäten und Interoperabilität dokumentieren
+- [x] Spaces-Quellen prüfen; Grenzen von HMAC, PDS und absoluter Unverknüpfbarkeit korrigieren
+- [x] Zufallsverzögerung, gemischte Freigabe und Firehose-/Text-Korrelation als Zielkonzept dokumentieren
+- [x] Versioniertes Konzept in Files und englische Projektdokumentation aktualisieren
+
 ## Slide-Assets: Graph-Markierungen
 - [x] Punktzahlen in beiden Graph-Bildern ausblenden
 - [x] Radius ohne Node-Kollisionen

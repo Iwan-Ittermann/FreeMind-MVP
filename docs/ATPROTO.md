@@ -1,9 +1,47 @@
-# AT Protocol (planned, not implemented)
+# AT Protocol — Target, not implemented
 
-Full concept: `/mnt/documents/freemind_atproto_bluesky_konzept.md` (Files).
+Updated 2026-12-05. Full German concept (Files): `/mnt/documents/freemind_atproto_bluesky_konzept_v2.md`; v1 is historical. No AT integration, outbox, Spaces adapter or timing protection has been implemented by this update.
 
-- Model: one DID per person **per event** (event silos). Maps 1:1 to the per-event sub-ID from AUTH.md.
-- Inside an event everything is public: opinions, chats, ratings. Across events nothing is linkable.
-- Mirroring via outbox to an own PDS, custom lexicons, a feed generator per event; likes allowed, replies only from chat participants.
-- Past events (e.g. Wedium) are not mirrored retroactively (no consent).
-- Toggle: `features.atprotoMirror` in EventConfig.
+## Product requirements
+
+- Opinions, chats and ratings are public; chats are not PMs or “intimate” conversations.
+- One cross-event login, separate public identity per person and event. External observers must not be able to associate a person's opinions across events, including through hashes, IDs and firehose activity.
+- Interoperability with other apps and partner infrastructure is required.
+- Delayed publication is possible; its scope and duration remain undecided.
+
+**Security limitation:** Public text, self-disclosure and observable activity can still reveal associations. Independent DIDs and random delays do not establish absolute unlinkability. Do not launch under an absolute guarantee without a defensible security case.
+
+## Identity and threat model
+
+Use independent event accounts, keys, handles and public profiles; never publish a global login DID, user ID or reusable hash as the author. An internal domain-separated HMAC can derive an event identifier, but does not directly generate a did:plc DID or prove anonymity. Review provisioning, recovery keys and DID history as well as records.
+
+The trusted mapping service, device holding the passphrase and PDS operator have different access to identity or activity metadata. Compromise can break isolation; do not claim protection from every operator or compromised service. Review public Freemind APIs and views before mirroring: a shared public ID or matching live text can bypass export-only timing protection.
+
+## Publication proposal
+
+- Hold content in a private outbox **before** any public PDS record is created.
+- Persist a cryptographically random release delay, independent of identity and original event time; retries preserve the schedule. A 10–45 minute range is only an experiment, not a chosen or proven-safe policy.
+- Mix eligible publications across independent authors and, where possible, events; randomize order subject to conversation dependencies. Sparse traffic requires holding or later publication, not an unsupported k-anonymity claim.
+- Export no original send timestamps or global identifiers. Review required time fields, time-encoded record keys, commits, account creation, profile updates, ratings and links. Coarse createdAt alone does not hide firehose arrival.
+- Process moderation removals promptly, rather than applying artificial delay; document residual signals.
+- AT-only embargo does not hide already public Freemind messages or prevent exact-text matching. Random delay mitigates timing analysis, not all cross-event inference.
+
+Release policy, minimum mixing population and maximum hold time need measurement and a product decision. Inactivity alone is not proof that a chat ended.
+
+## Spaces and interoperability
+
+Spaces public beta launched on December 1, 2026. Spaces provides access boundaries, not anonymous authorship; authorized people/apps can access all data in that space. Atmosphere Groups adds interoperable group context. [1](https://atproto.com/blog/the-spaces-public-beta-is-now-live)
+
+Keep event-local identities in either path: public records using versioned Freemind lexicons, or an optional partner Space/Atmosphere Group. A personal Bluesky DID reused in several spaces remains linkable to authorized readers. Spaces does not automatically supply native Bluesky rendering, a feed or identity isolation.
+
+A Bluesky post/feed projection is optional and separate from the native model. Reply gates do not prevent copying or outside discussion. Do not mirror past events without appropriate consent; deleting public records cannot recall external copies.
+
+## Hosting
+
+A PDS endpoint is normally discoverable through the public DID document. A shared host reveals provider affiliation; a person-specific host may itself correlate identities. Options include own/partner hosting and providers named by the Spaces announcement (Bluesky, Self Hosted Social, Eurosky, Blacksky, Northsky); verify event-account policies and operational capabilities before choosing. Self-hosting is supported, but price and compliance claims require separate evidence. [2](https://atproto.com/guides/self-hosting)
+
+## Gate before implementation
+
+Audit public IDs/hashes, text matching, timestamps and DID metadata across Freemind and AT; test pre-release confidentiality, retry idempotency and conversation references. Evaluate timing attacks under sparse and busy traffic, known user actions and operator/device compromise. Verify schema portability with a second app and explicitly document residual inference risk.
+
+Existing configuration candidate: `features.atprotoMirror` in `src/config/events/types.ts`; it is not evidence of a working mirror. Login implementation and remaining limitations: [LOGIN_CONCEPT.md](LOGIN_CONCEPT.md). Decisions still open: delay only the export or also Freemind visibility; release/mixing policy; initial partner/Space; account hosting.
