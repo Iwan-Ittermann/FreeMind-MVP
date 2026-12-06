@@ -20,7 +20,7 @@ Reporting, moderation, templates, phase cutoffs, throttles, suppression, existin
 ## Security and verification
 - All historic reads/updates/deletes include event and source filters; inserts force that scope server-side.
 - Scheduled mail callers must supply the exact service credential or a credential validated by the managed cron helper; decoding an unsigned `service_role` claim is no longer accepted.
-- `src/lib/event-store.test.ts` tests scope isolation, stable IDs, attribution/preferences, unchanged token refresh payloads, participant uniqueness, atomic delivery routing and forged schedule tokens.
+- `supabase/functions/_shared/event-store.test.ts` tests scope isolation, stable IDs, attribution/preferences, unchanged token refresh payloads, participant uniqueness, atomic delivery routing and forged schedule tokens.
 - Integration verification and limitations are recorded in the documentation audit log.
 
 ## Remaining work

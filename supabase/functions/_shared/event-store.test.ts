@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { eventCampaigns, eventParticipants, eventSignups, historicSignupRow } from '../../supabase/functions/_shared/event-store';
-import { authenticateCronRequest } from '../../supabase/functions/_shared/cron-auth';
+import { eventCampaigns, eventParticipants, eventSignups, historicSignupRow } from './event-store';
+import { authenticateCronRequest } from './cron-auth';
 
 function mockClient() {
   const query = {
