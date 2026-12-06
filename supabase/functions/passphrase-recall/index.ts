@@ -1,11 +1,9 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventSignups } from "../_shared/event-store.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadTemplate } from "../_shared/email-template-store.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const SITE_URL = Deno.env.get("SITE_URL") ?? "https://freemind.chat";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -33,9 +31,8 @@ Deno.serve(async (req) => {
       return Response.json({ status: "error", reason: "invalid_email" }, { status: 400, headers: corsHeaders });
     }
 
-    const { data: row } = await supabase
-      .from("signups")
-      .select("id, email, confirmed_at, passphrase, last_passphrase_sent_at")
+    const { data: row } = await eventSignups(supabase, "main")
+      .select("id:legacy_id, email, confirmed_at, passphrase, last_passphrase_sent_at")
       .ilike("email", cleaned)
       .maybeSingle();
 
@@ -72,9 +69,9 @@ Deno.serve(async (req) => {
       return ok;
     }
 
-    await supabase.from("signups")
+    await eventSignups(supabase, "main")
       .update({ last_passphrase_sent_at: new Date().toISOString() })
-      .eq("id", row.id);
+      .eq("legacy_id", row.id);
 
     return ok;
   } catch (err) {

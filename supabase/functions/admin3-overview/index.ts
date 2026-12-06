@@ -1,16 +1,13 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventCampaigns, eventParticipants, eventSignups } from "../_shared/event-store.ts";
 // Admin board for the wedium event participants (/admin3).
-// Works exclusively on public.wedium_signups, wedium_campaign_sends and
-// wedium_verified_participants. Guarded by ADMIN3_PASSWORD.
+// Uses the shared event store scoped to wedium; admin role or legacy admin secret required.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callerIsAdmin } from "../_shared/admin-role.ts";
 import { loadTemplate } from "../_shared/email-template-store.ts";
 import { generatePassphrase, passphraseToEmail, passphraseToPassword } from "../_shared/passphrase.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const ADMIN3_PASSWORD = Deno.env.get("ADMIN3_PASSWORD") ?? "";
 const ADMIN_IP_PASSWORD = Deno.env.get("ADMIN_IP_PASSWORD") ?? "";
@@ -63,7 +60,7 @@ const TRACKED_TEMPLATES = [...TEMPLATE_KEYS] as string[];
 /** Latest mail status per wedium signup. */
 async function emailMatrix() {
   const [{ data: signups }, { data: logs }] = await Promise.all([
-    supabase.from("wedium_signups").select("id, email"),
+    eventSignups(supabase, "wedium").select("id:legacy_id, email"),
     supabase
       .from("email_send_log")
       .select("template_name, recipient_email, status, created_at")
@@ -83,8 +80,7 @@ async function emailMatrix() {
     matrix[s.id as string] = { ...(byEmail[String(s.email).trim().toLowerCase()] ?? {}) };
   }
 
-  const { data: opens } = await supabase
-    .from("wedium_campaign_sends")
+  const { data: opens } = await eventCampaigns(supabase, "wedium")
     .select("campaign_key, signup_id, opened_at")
     .not("opened_at", "is", null);
   for (const row of opens ?? []) {
@@ -131,15 +127,14 @@ async function sendTransactional(templateName: string, to: string, idempotencyKe
 }
 
 async function resendSignupConfirm(signupId: string) {
-  const { data: row } = await supabase
-    .from("wedium_signups").select("id, email, confirmed_at").eq("id", signupId).maybeSingle();
+  const { data: row } = await eventSignups(supabase, "wedium").select("id:legacy_id, email, confirmed_at").eq("legacy_id", signupId).maybeSingle();
   if (!row) throw new Error("signup_not_found");
   if (row.confirmed_at) return { skipped: "already_confirmed" };
 
   const token = generateToken();
   const expires = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
-  const { error } = await supabase.from("wedium_signups")
-    .update({ confirm_token: token, confirm_token_expires_at: expires }).eq("id", row.id);
+  const { error } = await eventSignups(supabase, "wedium")
+    .update({ confirm_token: token, confirm_token_expires_at: expires }).eq("legacy_id", row.id);
   if (error) throw error;
 
   const confirmUrl = `${SITE_URL}/wedium/confirm?token=${token}`;
@@ -152,8 +147,7 @@ async function resendSignupConfirm(signupId: string) {
 }
 
 async function sendWelcome(signupId: string) {
-  const { data: row } = await supabase
-    .from("wedium_signups").select("id, email, confirmed_at, passphrase").eq("id", signupId).maybeSingle();
+  const { data: row } = await eventSignups(supabase, "wedium").select("id:legacy_id, email, confirmed_at, passphrase").eq("legacy_id", signupId).maybeSingle();
   if (!row) throw new Error("signup_not_found");
   if (!row.confirmed_at || !row.passphrase) return { skipped: "no_passphrase" };
   const data = {
@@ -172,8 +166,7 @@ async function sendWelcome(signupId: string) {
 }
 
 async function resendPassphrase(signupId: string) {
-  const { data: row } = await supabase
-    .from("wedium_signups").select("id, email, confirmed_at, passphrase").eq("id", signupId).maybeSingle();
+  const { data: row } = await eventSignups(supabase, "wedium").select("id:legacy_id, email, confirmed_at, passphrase").eq("legacy_id", signupId).maybeSingle();
   if (!row) throw new Error("signup_not_found");
   if (!row.confirmed_at || !row.passphrase) return { skipped: "no_passphrase" };
   const data = { passphrase: row.passphrase, appUrl: SITE_URL, goUrl: `${SITE_URL}/wedium/go?p=${encodeURIComponent(String(row.passphrase))}` };
@@ -182,27 +175,25 @@ async function resendPassphrase(signupId: string) {
     heading: "Deine Passphrase",
     body: `\`${row.passphrase}\`\n\n[Zur Diskussion](${SITE_URL}/wedium/go)`,
   });
-  await supabase.from("wedium_signups")
-    .update({ last_passphrase_sent_at: new Date().toISOString() }).eq("id", row.id);
+  await eventSignups(supabase, "wedium")
+    .update({ last_passphrase_sent_at: new Date().toISOString() }).eq("legacy_id", row.id);
   return { sent: true };
 }
 
 async function deleteSignup(signupId: string) {
-  const { data: row } = await supabase
-    .from("wedium_signups").select("id, auth_user_id").eq("id", signupId).maybeSingle();
+  const { data: row } = await eventSignups(supabase, "wedium").select("id:legacy_id, auth_user_id").eq("legacy_id", signupId).maybeSingle();
   if (!row) throw new Error("signup_not_found");
   if (row.auth_user_id) {
     const { error } = await supabase.auth.admin.deleteUser(row.auth_user_id as string);
     if (error) console.error("auth deleteUser failed:", error.message);
   }
-  const { error } = await supabase.from("wedium_signups").delete().eq("id", row.id);
+  const { error } = await eventSignups(supabase, "wedium").delete().eq("legacy_id", row.id);
   if (error) throw error;
   return { deleted: true };
 }
 
 async function banEmail(signupId: string, reason?: string) {
-  const { data: row } = await supabase
-    .from("wedium_signups").select("id, email, auth_user_id").eq("id", signupId).maybeSingle();
+  const { data: row } = await eventSignups(supabase, "wedium").select("id:legacy_id, email, auth_user_id").eq("legacy_id", signupId).maybeSingle();
   if (!row) throw new Error("signup_not_found");
   const cleanEmail = String(row.email).toLowerCase();
   const { error: banErr } = await supabase
@@ -212,17 +203,16 @@ async function banEmail(signupId: string, reason?: string) {
     const { error } = await supabase.auth.admin.deleteUser(row.auth_user_id as string);
     if (error) console.error("auth deleteUser failed:", error.message);
   }
-  await supabase.from("wedium_signups").delete().eq("id", row.id);
+  await eventSignups(supabase, "wedium").delete().eq("legacy_id", row.id);
   return { banned: cleanEmail };
 }
 
 /** Copies signups from the old list into the wedium list (fresh wedium passphrases). */
 async function importLegacy(fromDate: string) {
-  const { data: legacy } = await supabase
-    .from("signups")
+  const { data: legacy } = await eventSignups(supabase, "main")
     .select("email, created_at, confirmed_at, signup_ip")
     .gte("created_at", fromDate);
-  const { data: existing } = await supabase.from("wedium_signups").select("email");
+  const { data: existing } = await eventSignups(supabase, "wedium").select("email");
   const taken = new Set((existing ?? []).map((r) => String(r.email).toLowerCase()));
 
   let imported = 0;
@@ -253,16 +243,15 @@ async function importLegacy(fromDate: string) {
       insert.passphrase_issued_at = new Date().toISOString();
       insert.auth_user_id = created.user.id;
 
-      const { data: inserted, error: insErr } = await supabase
-        .from("wedium_signups").insert(insert).select("id").single();
+      const { data: inserted, error: insErr } = await eventSignups(supabase, "wedium").insert(insert).select("id:legacy_id").single();
       if (insErr || !inserted) {
         console.error("import: insert failed", insErr?.message);
         continue;
       }
-      await supabase.from("wedium_verified_participants")
+      await eventParticipants(supabase, "wedium")
         .upsert({ user_id: created.user.id, signup_id: inserted.id }, { onConflict: "user_id" });
     } else {
-      const { error: insErr } = await supabase.from("wedium_signups").insert(insert);
+      const { error: insErr } = await eventSignups(supabase, "wedium").insert(insert);
       if (insErr) {
         console.error("import: insert failed", insErr.message);
         continue;
@@ -351,7 +340,7 @@ Deno.serve(async (req) => {
       return Response.json({ ok: true, matrix: await emailMatrix() }, { headers: corsHeaders });
     }
     if (action === "campaign_stats") {
-      const { data } = await supabase.from("wedium_campaign_sends").select("campaign_key, opened_at");
+      const { data } = await eventCampaigns(supabase, "wedium").select("campaign_key, opened_at");
       const counts: Record<string, number> = {};
       const opens: Record<string, number> = {};
       for (const r of data ?? []) {
@@ -389,7 +378,7 @@ Deno.serve(async (req) => {
       if (typeof ipPassword !== "string" || !ADMIN_IP_PASSWORD || !ctEq(ipPassword, ADMIN_IP_PASSWORD)) {
         return Response.json({ ok: false, error: "invalid_ip_password" }, { status: 401, headers: corsHeaders });
       }
-      const { data } = await supabase.from("wedium_signups").select("id, signup_ip");
+      const { data } = await eventSignups(supabase, "wedium").select("id:legacy_id, signup_ip");
       const map: Record<string, string | null> = {};
       for (const r of data ?? []) map[r.id as string] = r.signup_ip ? String(r.signup_ip) : null;
       return Response.json({ ok: true, ips: map }, { headers: corsHeaders });
@@ -406,8 +395,7 @@ Deno.serve(async (req) => {
       return Response.json({ ok: true }, { headers: corsHeaders });
     }
     if (action === "polarization_stats") {
-      const { data: signups } = await supabase
-        .from("wedium_signups").select("auth_user_id").not("auth_user_id", "is", null);
+      const { data: signups } = await eventSignups(supabase, "wedium").select("auth_user_id").not("auth_user_id", "is", null);
       const ids = (signups ?? []).map((s) => s.auth_user_id as string);
       if (ids.length === 0) return Response.json({ ok: true, polarization: [] }, { headers: corsHeaders });
       const { data } = await supabase
@@ -430,9 +418,8 @@ Deno.serve(async (req) => {
     }
 
     // Default: overview
-    const { data: signups, error } = await supabase
-      .from("wedium_signups")
-      .select("id, email, created_at, confirmed_at, passphrase")
+    const { data: signups, error } = await eventSignups(supabase, "wedium")
+      .select("id:legacy_id, email, created_at, confirmed_at, passphrase")
       .order("created_at", { ascending: false });
     if (error) throw error;
     return Response.json({ ok: true, signups: signups ?? [] }, { headers: corsHeaders });

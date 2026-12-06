@@ -749,7 +749,7 @@ export type Database = {
           open_count?: number
           opened_at?: string | null
           recipient_email: string
-          sent_at: string
+          sent_at?: string
           signup_id: string
         }
         Update: {
@@ -792,6 +792,8 @@ export type Database = {
         Row: {
           attribution: NonNullable<Json>
           auth_user_id: string | null
+          confirm_token: string | null
+          confirm_token_expires_at: string | null
           confirmed_at: string | null
           created_at: string
           email: string | null
@@ -799,8 +801,11 @@ export type Database = {
           id: string
           is_test: boolean
           language: string
+          last_passphrase_sent_at: string | null
           legacy_id: string
           legacy_table: string
+          passphrase: string | null
+          passphrase_issued_at: string | null
           prefs: NonNullable<Json>
           signup_ip: unknown
           updated_at: string
@@ -809,6 +814,8 @@ export type Database = {
         Insert: {
           attribution?: NonNullable<Json>
           auth_user_id?: string | null
+          confirm_token?: string | null
+          confirm_token_expires_at?: string | null
           confirmed_at?: string | null
           created_at?: string
           email?: string | null
@@ -816,8 +823,11 @@ export type Database = {
           id?: string
           is_test?: boolean
           language?: string
+          last_passphrase_sent_at?: string | null
           legacy_id?: string
           legacy_table?: string
+          passphrase?: string | null
+          passphrase_issued_at?: string | null
           prefs?: NonNullable<Json>
           signup_ip?: unknown
           updated_at?: string
@@ -825,6 +835,8 @@ export type Database = {
         Update: {
           attribution?: NonNullable<Json>
           auth_user_id?: string | null
+          confirm_token?: string | null
+          confirm_token_expires_at?: string | null
           confirmed_at?: string | null
           created_at?: string
           email?: string | null
@@ -832,8 +844,11 @@ export type Database = {
           id?: string
           is_test?: boolean
           language?: string
+          last_passphrase_sent_at?: string | null
           legacy_id?: string
           legacy_table?: string
+          passphrase?: string | null
+          passphrase_issued_at?: string | null
           prefs?: NonNullable<Json>
           signup_ip?: unknown
           updated_at?: string
@@ -2232,6 +2247,15 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      record_event_campaign_delivery: {
+        Args: {
+          _campaign_key: string
+          _event_slug: string
+          _recipient_email: string
+          _signup_id: string
+        }
+        Returns: undefined
       }
       reply_to_sim_message: {
         Args: { p_language?: string; p_message_id: string }

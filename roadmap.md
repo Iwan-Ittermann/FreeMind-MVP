@@ -1,5 +1,11 @@
 # Roadmap
 
+## Edge-Function-Refactoring (6. Dezember 2026)
+- [ ] Gemeinsame Event-Schreibwege mit stabilen alten IDs und getrennten Event-Abfragen
+- [ ] Anmeldung, Bestätigung, Admin-Werkzeuge, Kampagnen und Tracking umstellen; Reporting erhalten
+- [ ] Alte Leser während des Übergangs synchron halten; keine Tabellen oder Konten löschen
+- [ ] Tests, Live-Prüfung und Dokumentationsaudit
+
 ## AT-Protocol-Konzept v2 (5. Dezember 2026)
 - [x] Öffentliche Chats, getrennte Event-Identitäten und Interoperabilität dokumentieren
 - [x] Spaces-Quellen prüfen; Grenzen von HMAC, PDS und absoluter Unverknüpfbarkeit korrigieren

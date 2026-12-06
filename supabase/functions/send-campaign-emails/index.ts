@@ -1,3 +1,5 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventCampaigns, eventSignups } from "../_shared/event-store.ts";
 // Sends the dated campaign emails to confirmed signups.
 // Invoked by pg_cron (every 15 min) and manually from admin2-overview.
 // Auth: requires the service role key as bearer token.
@@ -5,12 +7,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadTemplate } from "../_shared/email-template-store.ts";
 import { CAMPAIGNS, getCampaign, NUDGE_KEYS } from "../_shared/campaigns.ts";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -24,18 +23,6 @@ interface Recipient {
   passphrase: string | null;
 }
 
-function parseJwtRole(token: string): string | null {
-  try {
-    const [, payload] = token.split(".");
-    if (!payload) return null;
-    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(payload.length / 4) * 4, "="));
-    const claims = JSON.parse(json) as { role?: string };
-    return claims.role ?? null;
-  } catch {
-    return null;
-  }
-}
-
 function cleanEmail(raw: string): string {
   return String(raw).split("#")[0].toLowerCase();
 }
@@ -47,8 +34,10 @@ async function discussionOpen(): Promise<boolean> {
     .select("key, value")
     .in("key", ["discussion_open_at", "discussion_end_at"]);
   const cfg = new Map((data ?? []).map((r) => [r.key as string, String(r.value ?? "").trim()]));
-  const start = cfg.get("discussion_open_at") ? new Date(cfg.get("discussion_open_at")!).getTime() : null;
-  const end = cfg.get("discussion_end_at") ? new Date(cfg.get("discussion_end_at")!).getTime() : null;
+  const startValue = cfg.get("discussion_open_at");
+  const endValue = cfg.get("discussion_end_at");
+  const start = startValue ? new Date(startValue).getTime() : null;
+  const end = endValue ? new Date(endValue).getTime() : null;
   const now = Date.now();
   if (start && now < start) return false;
   if (end && now > end) return false;
@@ -203,7 +192,7 @@ async function nudgeAudience(stage: "opinion" | "rate" | "chat"): Promise<Set<st
   const topicId = topic.id as string;
 
   const [{ data: signups }, { data: opinions }, { data: chats }] = await Promise.all([
-    supabase.from("signups").select("id, auth_user_id, confirmed_at").not("auth_user_id", "is", null),
+    eventSignups(supabase, "main").select("id:legacy_id, auth_user_id, confirmed_at").not("auth_user_id", "is", null),
     supabase.from("opinions").select("id, user_id, created_at").eq("topic_id", topicId),
     supabase.from("chats").select("id").eq("topic_id", topicId),
   ]);
@@ -213,9 +202,8 @@ async function nudgeAudience(stage: "opinion" | "rate" | "chat"): Promise<Set<st
   // Stage "opinion": confirmed for at least 24h, still no opinion in the event topic.
   // Includes signups that never logged in (no auth_user_id yet) — the most inactive group.
   if (stage === "opinion") {
-    const { data: allSignups } = await supabase
-      .from("signups")
-      .select("id, auth_user_id, confirmed_at")
+    const { data: allSignups } = await eventSignups(supabase, "main")
+      .select("id:legacy_id, auth_user_id, confirmed_at")
       .not("confirmed_at", "is", null);
     const withOpinion = new Set((opinions ?? []).map((o) => o.user_id as string));
     const allowed = new Set<string>();
@@ -270,18 +258,17 @@ async function nudgeAudience(stage: "opinion" | "rate" | "chat"): Promise<Set<st
 
 
 async function loadRecipients(campaignKey: string, onlySignupId?: string, resend = false): Promise<Recipient[]> {
-  let query = supabase
-    .from("signups")
-    .select("id, email, passphrase, confirmed_at")
+  let query = eventSignups(supabase, "main")
+    .select("id:legacy_id, email, passphrase, confirmed_at")
     .not("confirmed_at", "is", null);
-  if (onlySignupId) query = query.eq("id", onlySignupId);
+  if (onlySignupId) query = query.eq("legacy_id", onlySignupId);
   const { data: signups, error } = await query;
   if (error) throw error;
 
   const [{ data: bans }, { data: suppressed }, { data: alreadySent }] = await Promise.all([
     supabase.from("banned_emails").select("email"),
     supabase.from("suppressed_emails").select("email"),
-    supabase.from("campaign_sends").select("signup_id").eq("campaign_key", campaignKey),
+    eventCampaigns(supabase, "main").select("signup_id").eq("campaign_key", campaignKey),
   ]);
 
   const blocked = new Set<string>();
@@ -298,8 +285,7 @@ async function loadRecipients(campaignKey: string, onlySignupId?: string, resend
     stageAllowed = await nudgeAudience(def.nudge);
     if (!stageAllowed) return [];
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { data: recent } = await supabase
-      .from("campaign_sends")
+    const { data: recent } = await eventCampaigns(supabase, "main")
       .select("signup_id")
       .in("campaign_key", NUDGE_KEYS)
       .gte("sent_at", since);
@@ -367,8 +353,7 @@ async function sendCampaign(campaignKey: string, onlySignupId?: string, resend =
       continue;
     }
 
-    const { error: logErr } = await supabase
-      .from("campaign_sends")
+    const { error: logErr } = await eventCampaigns(supabase, "main")
       .upsert(
         { campaign_key: campaignKey, signup_id: r.id, recipient_email: r.email },
         { onConflict: "campaign_key,signup_id" },
@@ -384,12 +369,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: corsHeaders });
 
-  // Defense in depth: verify_jwt=true already validates the token at the gateway.
-  // Accept any caller whose token carries the service_role claim, so key rotation
-  // does not break the scheduled invocation.
+  // Validate the caller here, independently of gateway JWT settings.
   const auth = req.headers.get("Authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (token !== SERVICE_ROLE && parseJwtRole(token) !== "service_role") {
+  if (token !== SERVICE_ROLE && authenticateCronRequest(req) !== null) {
     return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: corsHeaders });
   }
 

@@ -1,3 +1,5 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventParticipants, eventSignups } from "../_shared/event-store.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import {
   generatePassphrase,
@@ -6,11 +8,7 @@ import {
 } from "../_shared/passphrase.ts";
 import { loadTemplate } from "../_shared/email-template-store.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const ADMIN_NOTIFY_EMAIL = Deno.env.get("ADMIN_NOTIFY_EMAIL") ?? "iwan@freemind.chat";
 const SITE_URL = Deno.env.get("SITE_URL") ?? "https://freemind.chat";
@@ -93,9 +91,8 @@ Deno.serve(async (req) => {
       return Response.json({ status: "invalid" }, { status: 400, headers: corsHeaders });
     }
 
-    const { data: row } = await supabase
-      .from("signups")
-      .select("id, email, confirmed_at, confirm_token_expires_at, passphrase, passphrase_issued_at")
+    const { data: row } = await eventSignups(supabase, "main")
+      .select("id:legacy_id, email, confirmed_at, confirm_token_expires_at, passphrase, passphrase_issued_at")
       .eq("confirm_token", token)
       .maybeSingle();
 
@@ -121,19 +118,18 @@ Deno.serve(async (req) => {
     const confirmedAt = new Date().toISOString();
     const issuedAt = confirmedAt;
 
-    const { error: updateErr } = await supabase.from("signups").update({
+    const { error: updateErr } = await eventSignups(supabase, "main").update({
       confirmed_at: confirmedAt,
       confirm_token: null,
       confirm_token_expires_at: null,
       passphrase: provisioned.passphrase,
       passphrase_issued_at: issuedAt,
       auth_user_id: provisioned.userId,
-    }).eq("id", row.id);
+    }).eq("legacy_id", row.id);
     if (updateErr) throw updateErr;
 
     // Link auth user to this signup as a verified participant.
-    const { error: vpErr } = await supabase
-      .from("verified_participants")
+    const { error: vpErr } = await eventParticipants(supabase, "main")
       .insert({ user_id: provisioned.userId, signup_id: row.id });
     if (vpErr) console.error("verified_participants insert:", vpErr.message);
 

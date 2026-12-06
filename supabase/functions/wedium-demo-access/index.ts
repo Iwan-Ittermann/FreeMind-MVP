@@ -1,3 +1,5 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventParticipants, eventSignups } from "../_shared/event-store.ts";
 // Password-protected demo access for Wedium partners.
 // Verifies a shared password (WEDIUM_DEMO_PASSWORD) and hands out one of four
 // prepared test accounts (auth user + confirmed signup + opinion on the real
@@ -6,11 +8,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { passphraseToEmail, passphraseToPassword } from '../_shared/passphrase.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -109,15 +107,13 @@ async function ensureAccount(
   if (!userId) return false;
 
   // 2. Wedium signup row (needed for verified participation).
-  const { data: signup } = await admin
-    .from('wedium_signups')
-    .select('id')
+  const { data: signup } = await eventSignups(admin, "wedium")
+    .select("id:legacy_id")
     .eq('email', email)
     .maybeSingle();
   let signupId = signup?.id ?? null;
   if (!signupId) {
-    const { data: inserted } = await admin
-      .from('wedium_signups')
+    const { data: inserted } = await eventSignups(admin, "wedium")
       .insert({
         email,
         confirmed_at: new Date().toISOString(),
@@ -125,17 +121,16 @@ async function ensureAccount(
         passphrase_issued_at: new Date().toISOString(),
         auth_user_id: userId,
       })
-      .select('id')
+      .select("id:legacy_id")
       .single();
     signupId = inserted?.id ?? null;
   } else {
-    await admin.from('wedium_signups').update({ auth_user_id: userId }).eq('id', signupId);
+    await eventSignups(admin, "wedium").update({ auth_user_id: userId }).eq("legacy_id", signupId);
   }
   if (!signupId) return false;
 
   // 3. Verified participation.
-  await admin
-    .from('wedium_verified_participants')
+  await eventParticipants(admin, "wedium")
     .upsert({ user_id: userId, signup_id: signupId }, { onConflict: 'user_id' });
 
   // 4. Prepared opinion on the event topic.

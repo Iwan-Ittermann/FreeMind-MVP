@@ -1,13 +1,11 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventSignups } from "../_shared/event-store.ts";
 // Admin board for the Gutefrage.net event pre-registrations (/gutefrage/admin).
 // Guarded by the same secret as /wedium/admin (ADMIN3_PASSWORD).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callerIsAdmin } from "../_shared/admin-role.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const ADMIN_PASSWORD = Deno.env.get("ADMIN3_PASSWORD") ?? "";
 const SITE_URL = Deno.env.get("SITE_URL") ?? "https://freemind.chat";
@@ -34,9 +32,8 @@ function generateToken(): string {
 
 async function overview() {
   const [{ data: signups }, { data: setting }] = await Promise.all([
-    supabase
-      .from("gutefrage_signups")
-      .select("id, email, created_at, confirmed_at")
+    eventSignups(supabase, "gutefrage")
+      .select("id:legacy_id, email, created_at, confirmed_at")
       .order("created_at", { ascending: false }),
     supabase.from("app_settings").select("value").eq("key", "gutefrage_event_date").maybeSingle(),
   ]);
@@ -52,20 +49,18 @@ async function overview() {
 }
 
 async function resendConfirm(signupId: string) {
-  const { data: row } = await supabase
-    .from("gutefrage_signups")
-    .select("id, email, confirmed_at")
-    .eq("id", signupId)
+  const { data: row } = await eventSignups(supabase, "gutefrage")
+    .select("id:legacy_id, email, confirmed_at")
+    .eq("legacy_id", signupId)
     .maybeSingle();
   if (!row) return { ok: false };
   if (row.confirmed_at) return { ok: true, skipped: "already_confirmed" };
 
   const token = generateToken();
   const expires = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
-  const { error } = await supabase
-    .from("gutefrage_signups")
+  const { error } = await eventSignups(supabase, "gutefrage")
     .update({ confirm_token: token, confirm_token_expires_at: expires })
-    .eq("id", row.id);
+    .eq("legacy_id", row.id);
   if (error) throw error;
 
   const res = await fetch(`${SUPABASE_URL}/functions/v1/gutefrage-signup-request`, {
@@ -142,21 +137,19 @@ Deno.serve(async (req) => {
         return Response.json(await resendConfirm(String(body?.signupId ?? "")), { headers: corsHeaders });
 
       case "delete_signup": {
-        const { error } = await supabase
-          .from("gutefrage_signups").delete().eq("id", String(body?.signupId ?? ""));
+        const { error } = await eventSignups(supabase, "gutefrage").delete().eq("legacy_id", String(body?.signupId ?? ""));
         if (error) throw error;
         return Response.json({ ok: true, deleted: true }, { headers: corsHeaders });
       }
 
       case "ban_signup": {
-        const { data: row } = await supabase
-          .from("gutefrage_signups").select("id, email").eq("id", String(body?.signupId ?? "")).maybeSingle();
+        const { data: row } = await eventSignups(supabase, "gutefrage").select("id:legacy_id, email").eq("legacy_id", String(body?.signupId ?? "")).maybeSingle();
         if (!row) return Response.json({ ok: false }, { headers: corsHeaders });
         await supabase.from("banned_emails").upsert(
           { email: String(row.email).toLowerCase(), reason: "gutefrage admin" },
           { onConflict: "email" },
         );
-        await supabase.from("gutefrage_signups").delete().eq("id", row.id);
+        await eventSignups(supabase, "gutefrage").delete().eq("legacy_id", row.id);
         return Response.json({ ok: true, banned: true }, { headers: corsHeaders });
       }
 

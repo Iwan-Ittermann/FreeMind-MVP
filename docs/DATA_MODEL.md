@@ -1,18 +1,18 @@
 # Data model
 
-Status legend: **active** · **legacy write path** (still written, mirrored into a unified table) · **archive candidate** (unused, keep until exported).
+Status legend: **active** · **compatibility mirror** (retained for old readers/RPCs) · **archive candidate** (unused, keep until exported).
 
 ## Unified event tables (new, 2026-12)
 | Table | Status | Notes |
 |---|---|---|
-| event_signups | active | One row per signup across events. Legacy events (main / wedium / gutefrage) are filled by mirror triggers; dashboard-created events are written directly by `event-join` (`legacy_table = 'native'`, `email` null because login never needs an e-mail, `language` de/en); `attribution` holds Gutefrage post_id/UTM, `prefs` holds main opt-ins. |
+| event_signups | active | All signup/confirmation/admin functions write directly via `supabase/functions/_shared/event-store.ts`, scoped by event and historic source. Historic tokens/passphrases and resend timestamps are backfilled; RLS still restricts reads to admins. `legacy_id` remains the historic API id. Dashboard-created events use `event-join` (`legacy_table = 'native'`, `email` null, `language` de/en), never mirrored to old tables. `attribution` holds Gutefrage post_id/UTM/analytics_id; `prefs` holds main opt-ins. |
 | event_participants | active | Verified participants per event. `is_verified_participant()` reads only this table. |
-| event_campaign_sends | active (read) | Campaign sends with open tracking, per event. |
+| event_campaign_sends | active | Campaign delivery and opening history, unique per event/campaign/signup. Service-only `record_event_campaign_delivery()` atomically inserts or updates the recipient without replacing existing IDs, timestamps or opening history. |
 | events | active | Events created in the master dashboard; merged with the static registry (registry wins). Public read, admin write. |
 
-Migration path: edge functions keep writing legacy tables → triggers `mirror_*` keep unified tables in sync → writers move to unified tables one by one → legacy tables retired (comment only, never dropped while the live app reads them).
+Migration path: edge functions now write unified tables. Temporary bidirectional mirrors keep old dashboards, preference RPCs and in-flight deployments compatible; recursion guards stop round trips. Signup deletion removes matching unified membership/delivery rows and mirrors the historic cascades. Remove mirrors only after remaining frontend/RPC readers migrate; do not drop tables yet. Historic participant/campaign `signup_id` still references `event_signups.legacy_id`; native participation references `event_signups.id`.
 
-## Legacy write paths
+## Compatibility mirrors
 | Table | Replaced by |
 |---|---|
 | signups | event_signups (main) |
@@ -22,8 +22,6 @@ Migration path: edge functions keep writing legacy tables → triggers `mirror_*
 | wedium_verified_participants | event_participants (wedium) |
 | campaign_sends | event_campaign_sends (main) |
 | wedium_campaign_sends | event_campaign_sends (wedium) |
-| wedium_signups | event_signups (wedium) |
-
 ## Archive candidates
 | Table | Notes |
 |---|---|

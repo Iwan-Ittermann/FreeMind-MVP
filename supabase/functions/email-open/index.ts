@@ -3,6 +3,7 @@
 // GET /email-open?c=<campaign_key>&s=<signup_id> -> transparent 1x1 GIF.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { eventCampaigns } from "../_shared/event-store.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -36,20 +37,18 @@ Deno.serve(async (req) => {
     const url = new URL(req.url);
     const campaignKey = url.searchParams.get("c") ?? "";
     const signupId = url.searchParams.get("s") ?? "";
-    // ?w=1 marks the separate wedium participant list.
-    const table = url.searchParams.get("w") === "1" ? "wedium_campaign_sends" : "campaign_sends";
+    // Historic mailed links keep their signup id and ?w=1 event marker.
+    const event = url.searchParams.get("w") === "1" ? "wedium" : "main";
 
     if (KEY_RE.test(campaignKey) && UUID_RE.test(signupId)) {
-      const { data: row } = await supabase
-        .from(table)
+      const { data: row } = await eventCampaigns(supabase, event)
         .select("id, opened_at, open_count")
         .eq("campaign_key", campaignKey)
         .eq("signup_id", signupId)
         .maybeSingle();
 
       if (row) {
-        await supabase
-          .from(table)
+        await eventCampaigns(supabase, event)
           .update({
             opened_at: row.opened_at ?? new Date().toISOString(),
             open_count: (row.open_count ?? 0) + 1,

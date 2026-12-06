@@ -32,6 +32,7 @@
 - Wedium mail links may carry ?chat=<partner opinion id>; Discussion opens that chat after login and strips the parameter, so mails can land in the waiting conversation.
 - Describe each live event declaratively in `src/config/events/registry.ts` (routes, text scope, presentation, graph algorithm, mails, features) and document changes in `docs/`, so new events need config, not copied pages.
 - Keep login identity separate from event-local public identities; review public identifiers, DID metadata, content and timing before AT publication, because separate sub-IDs alone do not guarantee cross-event unlinkability.
-- New code reads signups/participants/campaign sends from unified `event_*` tables keyed by `event_slug`; legacy tables stay mirrored by triggers until their writers migrate, so the live app never breaks mid-migration.
+- Event functions use `_shared/event-store.ts` over unified `event_*` tables; historic APIs expose `legacy_id`, native APIs expose `id`, and temporary bidirectional mirrors retain old UI/RPC readers, so links and access survive rolling deployments.
+- Record historic campaign deliveries through the service-only `record_event_campaign_delivery` RPC, so retries preserve row IDs and opening history atomically.
 - Any change to routes, tables, RPCs, functions, mails or event config updates `docs/` in the same commit and passes `bun scripts/docs-audit.ts` (rules: `docs/DOCS_RULES.md`), so docs never drift from code.
 - Contact channels hang on the passphrase HMAC (`contact_channels`), never on an event identity, and carry no opinion text; login never depends on a channel, so joining without e-mail always works.

@@ -1,15 +1,13 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventSignups } from "../_shared/event-store.ts";
 // Signup for the wedium x freemind event.
-// Writes to the separate public.wedium_signups list and sends the wedium
+// Uses the shared event store, scoped to wedium, and sends the wedium
 // confirmation mail. Completely independent of the old /go and /aug-test lists.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadTemplate } from "../_shared/email-template-store.ts";
 import { sendWediumWelcome } from "../_shared/wedium-welcome.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const SITE_URL = Deno.env.get("SITE_URL") ?? "https://freemind.chat";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -71,9 +69,8 @@ Deno.serve(async (req) => {
 
     const clientIp = getClientIp(req);
 
-    const { data: existing } = await supabase
-      .from("wedium_signups")
-      .select("id, confirmed_at, passphrase, last_passphrase_sent_at")
+    const { data: existing } = await eventSignups(supabase, "wedium")
+      .select("id:legacy_id, confirmed_at, passphrase, last_passphrase_sent_at")
       .ilike("email", cleaned)
       .maybeSingle();
 
@@ -82,7 +79,7 @@ Deno.serve(async (req) => {
       const last = existing.last_passphrase_sent_at ? new Date(existing.last_passphrase_sent_at).getTime() : 0;
       if (existing.passphrase && Date.now() - last > 5 * 60 * 1000) {
         await sendWediumWelcome(supabase, cleaned, existing.passphrase, `wedium-welcome-resend-${existing.id}-${Math.floor(Date.now() / 300000)}`);
-        await supabase.from("wedium_signups").update({ last_passphrase_sent_at: new Date().toISOString() }).eq("id", existing.id);
+        await eventSignups(supabase, "wedium").update({ last_passphrase_sent_at: new Date().toISOString() }).eq("legacy_id", existing.id);
       }
       return Response.json({ status: "already_confirmed" }, { headers: corsHeaders });
     }
@@ -91,12 +88,12 @@ Deno.serve(async (req) => {
     const expires = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
 
     if (existing) {
-      const { error } = await supabase.from("wedium_signups")
+      const { error } = await eventSignups(supabase, "wedium")
         .update({ confirm_token: token, confirm_token_expires_at: expires, signup_ip: clientIp })
-        .eq("id", existing.id);
+        .eq("legacy_id", existing.id);
       if (error) throw error;
     } else {
-      const { error } = await supabase.from("wedium_signups")
+      const { error } = await eventSignups(supabase, "wedium")
         .insert({ email: cleaned, confirm_token: token, confirm_token_expires_at: expires, signup_ip: clientIp });
       if (error) throw error;
     }

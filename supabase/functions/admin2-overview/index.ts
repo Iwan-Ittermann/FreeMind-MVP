@@ -1,12 +1,10 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventCampaigns, eventSignups } from "../_shared/event-store.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callerIsAdmin } from "../_shared/admin-role.ts";
 import { loadTemplate } from "../_shared/email-template-store.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const ADMIN_PASSWORD = Deno.env.get("ADMIN_PASSWORD") ?? "";
 const ADMIN_IP_PASSWORD = Deno.env.get("ADMIN_IP_PASSWORD") ?? "";
@@ -59,7 +57,7 @@ const TRACKED_TEMPLATES = [
 /** Latest status per (recipient email, template), keyed by signup id. */
 async function emailMatrix() {
   const [{ data: signups }, { data: logs }] = await Promise.all([
-    supabase.from("signups").select("id, email"),
+    eventSignups(supabase, "main").select("id:legacy_id, email"),
     supabase
       .from("email_send_log")
       .select("template_name, recipient_email, status, created_at")
@@ -82,8 +80,7 @@ async function emailMatrix() {
   }
 
   // Campaign opens (tracking pixel) upgrade a "sent" mark to "opened".
-  const { data: opens } = await supabase
-    .from("campaign_sends")
+  const { data: opens } = await eventCampaigns(supabase, "main")
     .select("campaign_key, signup_id, opened_at")
     .not("opened_at", "is", null);
   for (const row of opens ?? []) {
@@ -113,10 +110,9 @@ async function callCampaignSender(payload: Record<string, unknown>) {
 }
 
 async function sendWelcome(signupId: string) {
-  const { data: row } = await supabase
-    .from("signups")
-    .select("id, email, confirmed_at, passphrase")
-    .eq("id", signupId)
+  const { data: row } = await eventSignups(supabase, "main")
+    .select("id:legacy_id, email, confirmed_at, passphrase")
+    .eq("legacy_id", signupId)
     .maybeSingle();
   if (!row) throw new Error("signup_not_found");
   if (!row.confirmed_at) return { skipped: "not_confirmed" };
@@ -147,20 +143,18 @@ async function sendWelcome(signupId: string) {
 }
 
 async function resendSignupConfirm(signupId: string) {
-  const { data: row, error } = await supabase
-    .from("signups")
-    .select("id, email, confirmed_at")
-    .eq("id", signupId)
+  const { data: row, error } = await eventSignups(supabase, "main")
+    .select("id:legacy_id, email, confirmed_at")
+    .eq("legacy_id", signupId)
     .maybeSingle();
   if (error || !row) throw new Error("signup_not_found");
   if (row.confirmed_at) return { skipped: "already_confirmed" };
 
   const token = generateToken();
   const expires = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
-  const { error: updErr } = await supabase
-    .from("signups")
+  const { error: updErr } = await eventSignups(supabase, "main")
     .update({ confirm_token: token, confirm_token_expires_at: expires })
-    .eq("id", row.id);
+    .eq("legacy_id", row.id);
   if (updErr) throw updErr;
 
   const cleanEmail = String(row.email).split("#")[0];
@@ -189,10 +183,9 @@ async function resendSignupConfirm(signupId: string) {
 }
 
 async function resendPassphrase(signupId: string) {
-  const { data: row, error } = await supabase
-    .from("signups")
-    .select("id, email, confirmed_at, passphrase, passphrase_issued_at")
-    .eq("id", signupId)
+  const { data: row, error } = await eventSignups(supabase, "main")
+    .select("id:legacy_id, email, confirmed_at, passphrase, passphrase_issued_at")
+    .eq("legacy_id", signupId)
     .maybeSingle();
   if (error || !row) throw new Error("signup_not_found");
   if (!row.confirmed_at || !row.passphrase) return { skipped: "no_passphrase" };
@@ -218,17 +211,16 @@ async function resendPassphrase(signupId: string) {
     }),
   });
   if (!res.ok) throw new Error("send_failed");
-  await supabase.from("signups")
+  await eventSignups(supabase, "main")
     .update({ last_passphrase_sent_at: new Date().toISOString() })
-    .eq("id", row.id);
+    .eq("legacy_id", row.id);
   return { sent: true };
 }
 
 async function deleteSignup(signupId: string) {
-  const { data: row } = await supabase
-    .from("signups")
-    .select("id, email, auth_user_id")
-    .eq("id", signupId)
+  const { data: row } = await eventSignups(supabase, "main")
+    .select("id:legacy_id, email, auth_user_id")
+    .eq("legacy_id", signupId)
     .maybeSingle();
   if (!row) throw new Error("signup_not_found");
   // verified_participants cascades on signup delete. Delete auth user first.
@@ -236,16 +228,15 @@ async function deleteSignup(signupId: string) {
     const { error: authErr } = await supabase.auth.admin.deleteUser(row.auth_user_id);
     if (authErr) console.error("auth deleteUser failed:", authErr.message);
   }
-  const { error } = await supabase.from("signups").delete().eq("id", row.id);
+  const { error } = await eventSignups(supabase, "main").delete().eq("legacy_id", row.id);
   if (error) throw error;
   return { deleted: true };
 }
 
 async function banEmail(signupId: string, reason?: string) {
-  const { data: row } = await supabase
-    .from("signups")
-    .select("id, email, auth_user_id")
-    .eq("id", signupId)
+  const { data: row } = await eventSignups(supabase, "main")
+    .select("id:legacy_id, email, auth_user_id")
+    .eq("legacy_id", signupId)
     .maybeSingle();
   if (!row) throw new Error("signup_not_found");
   const cleanEmail = String(row.email).split("#")[0].toLowerCase();
@@ -257,7 +248,7 @@ async function banEmail(signupId: string, reason?: string) {
     const { error: authErr } = await supabase.auth.admin.deleteUser(row.auth_user_id);
     if (authErr) console.error("auth deleteUser failed:", authErr.message);
   }
-  await supabase.from("signups").delete().eq("id", row.id);
+  await eventSignups(supabase, "main").delete().eq("legacy_id", row.id);
   return { banned: cleanEmail };
 }
 
@@ -315,10 +306,9 @@ Deno.serve(async (req) => {
       return Response.json({ ok: true, reports: data ?? [] }, { headers: corsHeaders });
     }
     if (action === "report_opt_ins") {
-      const { count } = await supabase
-        .from("signups")
-        .select("id", { count: "exact", head: true })
-        .eq("daily_report_opt_in", true)
+      const { count } = await eventSignups(supabase, "main")
+        .select("id:legacy_id", { count: "exact", head: true })
+        .eq("prefs->>daily_report_opt_in", true)
         .not("confirmed_at", "is", null);
       return Response.json({ ok: true, optIns: count ?? 0 }, { headers: corsHeaders });
     }
@@ -372,7 +362,7 @@ Deno.serve(async (req) => {
       return Response.json({ ok: true, matrix: await emailMatrix() }, { headers: corsHeaders });
     }
     if (action === "campaign_stats") {
-      const { data } = await supabase.from("campaign_sends").select("campaign_key, opened_at");
+      const { data } = await eventCampaigns(supabase, "main").select("campaign_key, opened_at");
       const counts: Record<string, number> = {};
       const opens: Record<string, number> = {};
       for (const r of data ?? []) {
@@ -407,9 +397,8 @@ Deno.serve(async (req) => {
       if (typeof ipPassword !== "string" || !ADMIN_IP_PASSWORD || !ctEq(ipPassword, ADMIN_IP_PASSWORD)) {
         return Response.json({ ok: false, error: "invalid_ip_password" }, { status: 401, headers: corsHeaders });
       }
-      const { data } = await supabase
-        .from("signups")
-        .select("id, signup_ip");
+      const { data } = await eventSignups(supabase, "main")
+        .select("id:legacy_id, signup_ip");
       const map: Record<string, string | null> = {};
       for (const r of (data ?? [])) map[r.id] = r.signup_ip ? String(r.signup_ip) : null;
       return Response.json({ ok: true, ips: map }, { headers: corsHeaders });
@@ -536,9 +525,8 @@ Deno.serve(async (req) => {
 
 
     // Default: overview
-    const { data: signups, error } = await supabase
-      .from("signups")
-      .select("id, email, created_at, confirmed_at")
+    const { data: signups, error } = await eventSignups(supabase, "main")
+      .select("id:legacy_id, email, created_at, confirmed_at")
       .order("created_at", { ascending: false });
     if (error) throw error;
 

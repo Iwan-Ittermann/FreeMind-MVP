@@ -1,3 +1,5 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventSignups } from "../_shared/event-store.ts";
 // Sends each participant one short, personal daily brief (21:00 Berlin):
 // your day, new opinions, a surprising encounter, top 5, winner of the day.
 // Scope: the real event topic only (never the /test topic).
@@ -6,29 +8,15 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadTemplate } from "../_shared/email-template-store.ts";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SITE_URL = Deno.env.get("SITE_URL") ?? "https://freemind.chat";
 
 const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
-
-/** Reads the `role` claim of a JWT without verifying the signature (gateway verifies it). */
-function jwtRole(token: string): string | null {
-  try {
-    const part = token.split(".")[1];
-    const json = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
-    return typeof json?.role === "string" ? json.role : null;
-  } catch {
-    return null;
-  }
-}
 
 function berlinDate(d = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -370,13 +358,12 @@ async function run(date: string, resend: boolean, onlySignupId?: string) {
 
   const snap = await snapshot(topicId, date);
 
-  let signupQuery = supabase
-    .from("signups")
-    .select("id, email, auth_user_id, confirmed_at, notification_digest_opt_in")
+  let signupQuery = eventSignups(supabase, "main")
+    .select("id:legacy_id, email, auth_user_id, confirmed_at, notification_digest_opt_in:prefs->notification_digest_opt_in")
     .not("confirmed_at", "is", null)
     .not("auth_user_id", "is", null)
-    .eq("notification_digest_opt_in", true);
-  if (onlySignupId) signupQuery = signupQuery.eq("id", onlySignupId);
+    .eq("prefs->>notification_digest_opt_in", true);
+  if (onlySignupId) signupQuery = signupQuery.eq("legacy_id", onlySignupId);
 
   const [{ data: signups }, { data: bans }, { data: suppressed }] = await Promise.all([
     signupQuery,
@@ -470,7 +457,7 @@ async function preview(date: string, signupId?: string) {
 
   let ownOpinionId: string | null = null;
   if (signupId) {
-    const { data } = await supabase.from("signups").select("auth_user_id").eq("id", signupId).maybeSingle();
+    const { data } = await eventSignups(supabase, "main").select("auth_user_id").eq("legacy_id", signupId).maybeSingle();
     const uid = data?.auth_user_id ? String(data.auth_user_id) : null;
     ownOpinionId = uid ? (snap.ownOpinionOf.get(uid) ?? null) : null;
   }
@@ -489,7 +476,7 @@ Deno.serve(async (req) => {
 
   const auth = req.headers.get("Authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (!token || (token !== SERVICE_ROLE && jwtRole(token) !== "service_role")) {
+  if (!token || (token !== SERVICE_ROLE && authenticateCronRequest(req) !== null)) {
     return Response.json({ ok: false, error: "unauthorized" }, { status: 401, headers: corsHeaders });
   }
 

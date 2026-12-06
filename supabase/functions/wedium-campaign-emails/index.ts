@@ -1,3 +1,5 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventCampaigns, eventSignups } from "../_shared/event-store.ts";
 // Sends the wedium event mails to confirmed wedium signups.
 // Invoked by pg_cron (every 15 min) and manually from admin3-overview.
 // Auth: requires the service role key as bearer token.
@@ -9,11 +11,7 @@ import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { unansweredChats } from "../_shared/unanswered-chat.ts";
 import { endspurtSegment, smartTruncate } from "../_shared/endspurt-segment.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -47,7 +45,7 @@ const PS_TEXT = "Wer hat dich gut verstanden? Wer hat dich beeindruckt? Sag es i
 async function sendReplyReminder(signupId: string, dryRun = false) {
   const key = "wedium-reply-reminder";
   if (!(await discussionOpen())) return { campaign: key, sent: 0, failed: 0, skipped: "discussion_closed" };
-  const { data: signup, error } = await supabase.from("wedium_signups").select("id, auth_user_id, confirmed_at").eq("id", signupId).maybeSingle();
+  const { data: signup, error } = await eventSignups(supabase, "wedium").select("id:legacy_id, auth_user_id, confirmed_at").eq("legacy_id", signupId).maybeSingle();
   if (error) throw error;
   if (!signup?.auth_user_id || !signup.confirmed_at) return { campaign: key, sent: 0, failed: 0, skipped: "not_confirmed" };
   const [recipient] = await loadRecipients(key, signupId);
@@ -80,7 +78,7 @@ async function sendReplyReminder(signupId: string, dryRun = false) {
   if (!res.ok) throw new Error(`reply_reminder_failed_${res.status}`);
   const outcome = await res.json();
   if (!outcome.success) return { campaign: key, sent: 0, failed: 0, skipped: outcome.reason ?? "not_sent" };
-  const { error: logError } = await supabase.from("wedium_campaign_sends").upsert({ campaign_key: key, signup_id: signupId, recipient_email: recipient.email }, { onConflict: "campaign_key,signup_id" });
+  const { error: logError } = await eventCampaigns(supabase, "wedium").upsert({ campaign_key: key, signup_id: signupId, recipient_email: recipient.email }, { onConflict: "campaign_key,signup_id" });
   if (logError) throw logError;
   return { campaign: key, sent: 1, failed: 0, queued: true, unanswered: pending.length };
 }
@@ -102,7 +100,7 @@ async function sendEndspurt(onlySignupId: string | undefined, resend: boolean, d
   const topicId = await eventTopicId();
   if (!topicId) throw new Error("missing_event_topic");
   const recipients = await loadRecipients(key, onlySignupId, resend || dryRun);
-  const { data: signups } = await supabase.from("wedium_signups").select("id, auth_user_id").not("confirmed_at", "is", null);
+  const { data: signups } = await eventSignups(supabase, "wedium").select("id:legacy_id, auth_user_id").not("confirmed_at", "is", null);
   const userBySignup = new Map((signups ?? []).map((s) => [s.id as string, s.auth_user_id as string | null]));
   const [{ data: opinions }, { data: chats }] = await Promise.all([
     supabase.from("opinions").select("id, user_id, text").eq("topic_id", topicId).eq("visible", true),
@@ -148,7 +146,7 @@ async function sendEndspurt(onlySignupId: string | undefined, resend: boolean, d
     const personal = { heading: intro.heading, body: end + intro.body };
     const out = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${SERVICE_ROLE}` }, body: JSON.stringify({ templateName: key, recipientEmail: r.email, idempotencyKey: resend ? `w-${key}-${r.id}-${attempt}` : `w-${key}-${r.id}`, templateData: { ...tpl, ...personal, ...data } }) });
     if (!out.ok) { failed++; console.error("endspurt failed", r.id, out.status, await out.text()); continue; }
-    const { error: logErr } = await supabase.from("wedium_campaign_sends").upsert({ campaign_key: key, signup_id: r.id, recipient_email: r.email }, { onConflict: "campaign_key,signup_id" });
+    const { error: logErr } = await eventCampaigns(supabase, "wedium").upsert({ campaign_key: key, signup_id: r.id, recipient_email: r.email }, { onConflict: "campaign_key,signup_id" });
     if (logErr) console.error("wedium_campaign_sends insert:", logErr.message);
     sent++;
   }
@@ -162,8 +160,10 @@ async function discussionOpen(): Promise<boolean> {
     .select("key, value")
     .in("key", ["discussion_open_at", "discussion_end_at"]);
   const cfg = new Map((data ?? []).map((r) => [r.key as string, String(r.value ?? "").trim()]));
-  const start = cfg.get("discussion_open_at") ? new Date(cfg.get("discussion_open_at")!).getTime() : null;
-  const end = cfg.get("discussion_end_at") ? new Date(cfg.get("discussion_end_at")!).getTime() : null;
+  const startValue = cfg.get("discussion_open_at");
+  const endValue = cfg.get("discussion_end_at");
+  const start = startValue ? new Date(startValue).getTime() : null;
+  const end = endValue ? new Date(endValue).getTime() : null;
   const now = Date.now();
   if (start && now < start) return false;
   if (end && now > end) return false;
@@ -186,7 +186,7 @@ async function nudgeAudience(stage: "opinion" | "rate" | "chat"): Promise<Set<st
   if (!topicId) return null;
 
   const [{ data: signups }, { data: opinions }, { data: chats }] = await Promise.all([
-    supabase.from("wedium_signups").select("id, auth_user_id, confirmed_at").not("confirmed_at", "is", null),
+    eventSignups(supabase, "wedium").select("id:legacy_id, auth_user_id, confirmed_at").not("confirmed_at", "is", null),
     supabase.from("opinions").select("id, user_id, created_at").eq("topic_id", topicId),
     supabase.from("chats").select("id").eq("topic_id", topicId),
   ]);
@@ -241,18 +241,17 @@ async function nudgeAudience(stage: "opinion" | "rate" | "chat"): Promise<Set<st
 const LATE_SIGNUP_GRACE_MS = 2 * 60 * 60 * 1000;
 
 async function loadRecipients(campaignKey: string, onlySignupId?: string, resend = false): Promise<Recipient[]> {
-  let query = supabase
-    .from("wedium_signups")
-    .select("id, email, passphrase, confirmed_at")
+  let query = eventSignups(supabase, "wedium")
+    .select("id:legacy_id, email, passphrase, confirmed_at")
     .not("confirmed_at", "is", null);
-  if (onlySignupId) query = query.eq("id", onlySignupId);
+  if (onlySignupId) query = query.eq("legacy_id", onlySignupId);
   const { data: signups, error } = await query;
   if (error) throw error;
 
   const [{ data: bans }, { data: suppressed }, { data: alreadySent }] = await Promise.all([
     supabase.from("banned_emails").select("email"),
     supabase.from("suppressed_emails").select("email"),
-    supabase.from("wedium_campaign_sends").select("signup_id").eq("campaign_key", campaignKey),
+    eventCampaigns(supabase, "wedium").select("signup_id").eq("campaign_key", campaignKey),
   ]);
 
   const blocked = new Set<string>();
@@ -267,8 +266,7 @@ async function loadRecipients(campaignKey: string, onlySignupId?: string, resend
     stageAllowed = await nudgeAudience(def.nudge);
     if (!stageAllowed) return [];
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { data: recent } = await supabase
-      .from("wedium_campaign_sends")
+    const { data: recent } = await eventCampaigns(supabase, "wedium")
       .select("signup_id")
       .in("campaign_key", WEDIUM_NUDGE_KEYS)
       .gte("sent_at", since);
@@ -336,8 +334,7 @@ async function sendCampaign(campaignKey: string, onlySignupId?: string, resend =
       continue;
     }
 
-    const { error: logErr } = await supabase
-      .from("wedium_campaign_sends")
+    const { error: logErr } = await eventCampaigns(supabase, "wedium")
       .upsert(
         { campaign_key: campaignKey, signup_id: r.id, recipient_email: r.email },
         { onConflict: "campaign_key,signup_id" },

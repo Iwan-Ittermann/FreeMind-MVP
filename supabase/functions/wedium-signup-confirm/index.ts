@@ -1,3 +1,5 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventParticipants, eventSignups } from "../_shared/event-store.ts";
 // Confirms a wedium signup: provisions a wedium-scoped auth account
 // (passphrase → *@wedium.local) and sends the wedium welcome mail.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -8,11 +10,7 @@ import {
 } from "../_shared/passphrase.ts";
 import { sendWediumWelcome } from "../_shared/wedium-welcome.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const ADMIN_NOTIFY_EMAIL = Deno.env.get("ADMIN_NOTIFY_EMAIL") ?? "iwan@freemind.chat";
 const SITE_URL = Deno.env.get("SITE_URL") ?? "https://freemind.chat";
@@ -61,9 +59,8 @@ Deno.serve(async (req) => {
       return Response.json({ status: "invalid" }, { status: 400, headers: corsHeaders });
     }
 
-    const { data: row } = await supabase
-      .from("wedium_signups")
-      .select("id, email, confirmed_at, confirm_token_expires_at")
+    const { data: row } = await eventSignups(supabase, "wedium")
+      .select("id:legacy_id, email, confirmed_at, confirm_token_expires_at")
       .eq("confirm_token", token)
       .maybeSingle();
     if (!row) return Response.json({ status: "invalid" }, { headers: corsHeaders });
@@ -79,18 +76,17 @@ Deno.serve(async (req) => {
     if (!provisioned) return Response.json({ status: "error" }, { status: 500, headers: corsHeaders });
 
     const confirmedAt = new Date().toISOString();
-    const { error: updateErr } = await supabase.from("wedium_signups").update({
+    const { error: updateErr } = await eventSignups(supabase, "wedium").update({
       confirmed_at: confirmedAt,
       confirm_token: null,
       confirm_token_expires_at: null,
       passphrase: provisioned.passphrase,
       passphrase_issued_at: confirmedAt,
       auth_user_id: provisioned.userId,
-    }).eq("id", row.id);
+    }).eq("legacy_id", row.id);
     if (updateErr) throw updateErr;
 
-    const { error: vpErr } = await supabase
-      .from("wedium_verified_participants")
+    const { error: vpErr } = await eventParticipants(supabase, "wedium")
       .upsert({ user_id: provisioned.userId, signup_id: row.id }, { onConflict: "user_id" });
     if (vpErr) console.error("wedium_verified_participants:", vpErr.message);
 

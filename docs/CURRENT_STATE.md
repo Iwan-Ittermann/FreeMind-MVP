@@ -11,15 +11,16 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 | `/gutefrage`, `/gutefrage/confirm`, `/gutefrage/admin` | Gutefrage, Confirm, GutefrageAdmin | Pre-registration funnel with attribution |
 | `/aug-test`, `/aug-test/admin` | Discussion(archive), Admin2 | August pilot archive / silent playground |
 | `/test`, `/sim` | Discussion(test), SimPage | Test topic, 72 h replay landing |
-| `/admin` | Admin | Legacy main admin |
+| `/admin`, `/admin/:slug` | Admin, EventAdmin | Role-gated master and event dashboards |
+| `/:slug/join`, `/:slug/confirm` | EventJoin, EventConfirm | Contact-free join and optional channel confirmation for database-created events |
 | `/confirm`, `/unsubscribe`, `/passphrase-vergessen`, `/legal`, `/faq`, `/sogehts`, `/bericht`, `/benachrichtigungen`, `/slide-assets` | misc | DOI, mail opt-out, recall, legal, help, report, notification prefs, slide export (noindex) |
 
 ## Events today
-There is **no `events` table**. An event is the combination of:
+The `events` table stores dashboard-created events; `useAllEvents()` merges them with the static registry (historic entries win). Landing pages remain hand-built. Historic event runtime is still the combination of:
 - a `topics` row (identified by short code),
 - `app_settings` keys read by `src/hooks/useEventPhaseSettings.ts` (`*_topic_short_code`, `opinions_open_at`, `discussion_open_at`, `discussion_end_at`, `archive_open`) → derived `EventPhase` = prelaunch | submission | discussion,
 - scoped text tokens `main_* / wedium_* / gutefrage_*` (`useEventTexts.ts`),
-- a separate signup table per funnel: `signups`, `wedium_signups`, `gutefrage_signups` (+ `verified_participants`, `wedium_verified_participants`),
+- unified signup/participant/campaign tables keyed by `event_slug`; historic tables remain compatibility mirrors for old readers,
 - its own edge functions (`signup-*`, `wedium-signup-*`, `gutefrage-*`) and campaign senders (`send-campaign-emails`, `wedium-campaign-emails`).
 
 Runtime phase settings use `EventPhaseSettings`/`useEventPhaseSettings()`; `EventConfig` names only the declarative registry type in `src/config/events/types.ts`.
@@ -29,7 +30,7 @@ Runtime phase settings use `EventPhaseSettings`/`useEventPhaseSettings()`; `Even
 - Scopes: one account space per event slug; the events that started before the events table keep their historic names (`main`/`gutefrage` → `freemind`, `wedium` → `wedium`), so their passphrases stay valid. Same passphrase ⇒ different accounts per space.
 - Device memory (`src/lib/device-passphrase.ts`, key `freemind_device_passphrase`): a successful login or signup remembers the passphrase so switching events needs no re-entry, and every logout forgets it for all events at once. Flows live in `src/lib/passphrase-login.ts` (`loginWithPassphrase`, `loginToEvent`, `signupToEvent`, `logoutEverywhere`); the shared block for new event pages is `src/components/EventAuthForm.tsx` + `src/hooks/useEventAuth.ts`, and the gear-menu `AuthForm` plus the global `VerificationDialog` offer "continue with the remembered passphrase".
 - Silent auth (`src/lib/silent-auth.ts`): creates a throwaway passphrase account on first contribution; used for sim/playground, not for real events.
-- Real access: signup → DOI mail → welcome mail with passphrase + `?p=` link (EventGo signs in and strips it). Verified status gates participation.
+- Historic real access: signup → DOI mail → welcome mail with passphrase + `?p=` link (EventGo signs in and strips it). New database events create/show the passphrase first and allow joining without contact; an optional confirmed e-mail channel can deliver access. Verified status gates participation.
 - Admin: `user_roles` + `has_role`, server-side admin secret (`verify-admin-password`).
 
 ## Data core
@@ -44,14 +45,14 @@ Queue: `enqueue_email` → `process-email-queue` (`email_send_log`, suppression,
 
 ## Known debt
 - Three admins (Admin, Admin2, Admin3, GutefrageAdmin) with overlapping logic.
-- Per-funnel signup tables/functions duplicate the same flow.
+- Per-funnel public functions preserve historic behavior but now share event storage; old frontend readers/preference RPCs still require compatibility mirrors.
 - Large files: Admin2 (887), Admin3 (641), Discussion (551) lines.
 - Stream feature is commented out (re-enable via `TTHeader onOpenStream` in Discussion).
 
 ## Update 2026-12-02: unified event tables
-Signups, verified participants and campaign sends exist both in legacy per-event tables (still written by edge functions) and in unified `event_*` tables (mirrored by triggers). Read from the unified tables in new code. Details: `docs/DATA_MODEL.md`.
+Signups, verified participants and campaign sends exist in unified `event_*` tables. Since 2026-12-06, all historic signup/confirm/admin/campaign/tracking functions use `supabase/functions/_shared/event-store.ts`; bidirectional mirrors preserve old readers and rolling deployments. Historic API IDs remain `legacy_id`; native flows use `id`. Details: `docs/DATA_MODEL.md`, `docs/EDGE_FUNCTION_REFACTOR.md`.
 
 ## Admin
 
 - `/admin` (role-gated via `user_roles`): Events tab, reporting/moderation, topics, themes.
-- `/admin/:slug` (`src/pages/EventAdmin.tsx`): per-event overview, signups and mail stats read from `event_*` tables. Sending, templates and texts still live in the legacy dashboards (`/wedium/admin`, `/aug-test/admin`, `/gutefrage/admin`) until they migrate.
+- `/admin/:slug` (`src/pages/EventAdmin.tsx`): overview/signups/mail stats use `event_*`; the tools tab embeds the historic dashboards (templates, sends, texts, reporting, bans, IP protection). Their functions now also use unified storage; splitting the dashboard UI remains open.

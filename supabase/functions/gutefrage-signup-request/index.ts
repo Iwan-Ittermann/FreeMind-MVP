@@ -1,14 +1,12 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { eventSignups } from "../_shared/event-store.ts";
 // Pre-registration for the freemind x Gutefrage.net event (November 2026).
-// Writes to public.gutefrage_signups and sends the confirmation mail.
+// Uses the shared event store, scoped to gutefrage, and sends the confirmation mail.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadTemplate } from "../_shared/email-template-store.ts";
 import { parseAttribution, cleanAnalyticsId, captureServer, eventProps } from "../_shared/gutefrage-attribution.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+
 
 const SITE_URL = Deno.env.get("SITE_URL") ?? "https://freemind.chat";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -72,9 +70,8 @@ Deno.serve(async (req) => {
 
     const clientIp = getClientIp(req);
 
-    const { data: existing } = await supabase
-      .from("gutefrage_signups")
-      .select("id, confirmed_at")
+    const { data: existing } = await eventSignups(supabase, "gutefrage")
+      .select("id:legacy_id, confirmed_at")
       .ilike("email", cleaned)
       .maybeSingle();
 
@@ -91,17 +88,19 @@ Deno.serve(async (req) => {
       // Resend only refreshes the token; attribution and IP of the original signup stay untouched,
       // so a third party who knows the address cannot rewrite them.
       const patch: Record<string, unknown> = { confirm_token: token, confirm_token_expires_at: expires };
-      const { error } = await supabase.from("gutefrage_signups").update(patch).eq("id", existing.id);
+      const { error } = await eventSignups(supabase, "gutefrage").update(patch).eq("legacy_id", existing.id);
       if (error) throw error;
     } else {
-      const { data, error } = await supabase.from("gutefrage_signups")
+      const { data, error } = await eventSignups(supabase, "gutefrage")
         .insert({ email: cleaned, confirm_token: token, confirm_token_expires_at: expires, signup_ip: clientIp, ...attr, analytics_id: analyticsId })
-        .select("id, post_id, utm_source, utm_medium, utm_campaign, utm_content, is_test, analytics_id").single();
+        .select("id:legacy_id, post_id:attribution->>post_id, utm_source:attribution->>utm_source, utm_medium:attribution->>utm_medium, utm_campaign:attribution->>utm_campaign, utm_content:attribution->>utm_content, is_test, analytics_id:attribution->>analytics_id").single();
       if (error) {
         // Concurrent retry hit the unique email index: treat as resend, not a new signup.
         if ((error as any).code !== "23505") throw error;
-        const { data: dup } = await supabase.from("gutefrage_signups").select("id").ilike("email", cleaned).single();
-        await supabase.from("gutefrage_signups").update({ confirm_token: token, confirm_token_expires_at: expires }).eq("id", dup!.id);
+        const { data: dup } = await eventSignups(supabase, "gutefrage").select("id:legacy_id").ilike("email", cleaned).single();
+        if (!dup) throw new Error("signup_retry_not_found");
+        const { error: retryError } = await eventSignups(supabase, "gutefrage").update({ confirm_token: token, confirm_token_expires_at: expires }).eq("legacy_id", dup.id);
+        if (retryError) throw retryError;
       } else { created = true; row = data; }
     }
 
