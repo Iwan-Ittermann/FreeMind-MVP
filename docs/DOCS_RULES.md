@@ -6,7 +6,7 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 1. **Ist vor Soll.** `CURRENT_STATE.md` describes what runs today; target designs live in `ARCHITECTURE.md`/`EVENTS.md`/`ATPROTO.md` and are marked *Target*.
 2. **Same change, same commit.** Any change to routes, tables, RPCs, edge functions, mails, cron, auth or event config updates the matching doc in the same commit.
 3. **Evidence, not memory.** Every claim names a file, table or function that exists. No chat-only knowledge.
-4. **Every DB table is documented** in `DATA_MODEL.md` with status: `active`, `legacy write path`, `archive candidate`.
+4. **Every DB table is documented** in `DATA_MODEL.md` with status: `active`, `legacy write path`, `compatibility mirror`, `archive candidate`.
 5. **Legacy is labelled.** Deprecated tables/code carry a DB `COMMENT` or code comment *and* a doc entry with its replacement.
 6. **No secrets, no IDs.** Never write keys, passwords, project refs or personal data into docs.
 7. **English, concise.** One topic per file; link instead of duplicating.
@@ -22,3 +22,20 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 |---|---|---|
 | 2026-12-02 | pass | Unified event tables introduced; DATA_MODEL.md added. |
 | 2026-12-05 | pass | Shared event join without e-mail, contact channels documented. |
+| 2026-12-06 | pass | 16 historic functions moved to unified storage; 92 Vitest + 6 Deno tests pass (1 pre-existing skip). Live test-user checks: all three dashboards, reporting, signup/retry, Wedium confirmation → login → membership → magic link, two campaign deliveries preserving IDs, old pixel opening, expired tokens and forged mail caller rejection. No browser runtime errors; build OK. Synthetic signup/account data removed; original event signup counts restored. Actual mailbox receipt was not verified. |
+
+### Documentation grading, 2026-12-06
+| Document | Grade | Evidence / correction |
+|---|---|---|
+| CURRENT_STATE.md | current | Corrected events-table, shared-join, dashboard and writer status. |
+| DATA_MODEL.md | current | Access fields, historic IDs, delivery RPC and temporary mirrors documented. |
+| EDGE_FUNCTION_REFACTOR.md | current | Lists all 16 migrated functions, tests and remaining reader cleanup. |
+| REFACTORING.md | current | Writer step complete; UI cleanup and mirror retirement still open. |
+| EVENTS.md | current | Removed obsolete code-only creation claim; manual landings retained. |
+| AUTH.md | current | Separates historic e-mail flow from contact-free joins and target HMAC. |
+| LOGIN_CONCEPT.md | current | Corrected flow/logout and privacy claims to match implementation caveats. |
+| ARCHITECTURE.md | current | Registry partly wired; graph strategy still target. |
+| ATPROTO.md | current target | No AT changes; explicit inference/privacy limitations remain authoritative. |
+| THEMES.md | current | Assets preserved; registry-wide theme selection marked target. |
+| README.md | current | New storage-refactor document linked. |
+| DOCS_RULES.md | current | Compatibility status and verification evidence recorded. |

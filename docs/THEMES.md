@@ -1,6 +1,6 @@
 # Graph themes (preserved for future events)
 
-All visual themes stay in the codebase so an event can pick one via `graph.visuals` in `src/config/events/registry.ts`. Nothing here is dead code; keep it when cleaning up.
+All visual themes stay in the codebase for future event selection via `graph.visuals` in `src/config/events/registry.ts` (full config-driven selection is still target). Nothing here is dead code; keep it when cleaning up.
 
 | Theme | Code | Assets | Notes |
 |---|---|---|---|
@@ -9,7 +9,7 @@ All visual themes stay in the codebase so an event can pick one via `graph.visua
 | Arcane | `src/themes/arcane` | `src/assets/arcane` | Transparent PNG towers/runes; fantasy metaphor. |
 | Wedium | presentation context + `src/assets/wedium-people` | `src/assets/wedium-graph-disc.webp.asset.json` | 20 rings, hashed person icons per node, own node painted last. |
 
-Selection: `active_theme` app setting via `src/components/admin/ThemePanel.tsx` (main topic); events use the registry `graph.visuals`.
+Current selection: `active_theme` app setting via `src/components/admin/ThemePanel.tsx` (main topic); registry-wide `graph.visuals` selection remains a refactoring step.
 
 Learnings worth keeping:
 - Shared features (YOU/online badges, speech bubbles) live in the shared layer, not per theme, so a new theme only draws nodes, edges and zones.

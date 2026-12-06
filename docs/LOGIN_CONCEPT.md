@@ -1,10 +1,10 @@
 # Login concept (draft, 2026-12-04)
 
-Status: **partly implemented**. The device-kept passphrase, one account space per event and logout-everywhere are live; server-side HMAC derivation, the mail flows and the recovery page below are still proposal.
+Status: **partly implemented**. Device memory, event account spaces, logout-everywhere, contact-free join and optional e-mail channels are live. Server-side HMAC derivation and cross-event recovery remain target; historic recall stays available.
 
 ## Starting point (as built)
-- `src/lib/passphrase.ts` already maps one passphrase to a different account per scope (`<words>@freemind.local`, `<words>@wedium.local`). That is the "master key with per-event sub-ID" model in small: same words, unlinkable accounts.
-- Two scopes are hardcoded; Gutefrage and main share `freemind`.
+- `src/lib/passphrase.ts` maps one passphrase to separate account spaces; pseudo-email derivation is not proof of cross-event unlinkability (see ATPROTO.md).
+- New spaces use the event slug; historic Gutefrage and main still share `freemind`.
 
 ## Core model
 ```text
@@ -14,23 +14,23 @@ passphrase (one per person, only on the person's device / in mails)
 ```
 - Scope becomes the event slug (registry or `events` table). Legacy scopes stay: `main`/`gutefrage` -> `freemind`, `wedium` -> `wedium`, so existing passphrases keep working.
 - Derivation moves server-side (HMAC with a server secret) so a leaked pseudo-email list cannot be brute-forced offline. Legacy events keep the old derivation.
-- The database never stores a link between a person's events.
+- Public event-local identities must not expose a global login identity. Optional `contact_channel_events` links exist privately for notifications; operator compromise and public text/timing remain risks.
 
 ## Flows
 | Flow | Behaviour |
 |---|---|
-| Signup to event X | E-mail -> confirmation mail -> welcome mail. New person: new passphrase. Already has one: mail says "use your existing passphrase" (Q1). |
+| Signup to new event X | Create/reuse and show passphrase -> participate without e-mail -> optionally choose/confirm a contact channel -> receive access link. Historic funnels keep their DOI-first flow. |
 | Magic link `?p=` | Signs into event X only, strips the parameter. |
 | Re-login | Passphrase field on every event discussion page; signs into that event's account. |
 | Silent login | Only for simulations/playground; throwaway accounts flagged as sim, never counted, never upgraded to real participants. |
 | Event switch | Homepage lists events; entering one derives that event's account from the passphrase kept on the device. |
-| Logout | "Log out here" (this event) and "Log out everywhere on this device" (forget the passphrase). |
+| Logout | Sign out everywhere on this device and forget the passphrase. |
 | Test accounts | Admin-issued test passphrases with `is_test`, excluded from stats in every event. |
 | Recovery | `/passphrase-vergessen` per e-mail and event; resend only the welcome mail for that event. |
 | Admin | Admin role on a normal account; admin pages never depend on an event passphrase. |
 
 ## AT Protocol
-One DID per person **and** event (model 3, see ATPROTO.md) maps 1:1 onto the derived event account; nothing in this model links DIDs.
+Target: an independent DID per person **and** event (see ATPROTO.md). Separate DIDs alone do not prevent inference from metadata, text or activity; no AT identity integration is implemented.
 
 ## Open questions
 - Q1 decided 2026-12-04: one passphrase per person for all events (identities stay unlinkable per event).
@@ -38,7 +38,7 @@ One DID per person **and** event (model 3, see ATPROTO.md) maps 1:1 onto the der
 - Q3 decided 2026-12-04: "log out" means everywhere on this device — it signs the person out and forgets the passphrase.
 
 ## As built (2026-12-04)
-- `src/lib/device-passphrase.ts` keeps the passphrase on the device (localStorage key `freemind_device_passphrase`). Nothing else is stored there, so the device alone never reveals which events a person took part in.
+- `src/lib/device-passphrase.ts` keeps the passphrase on the device (localStorage key `freemind_device_passphrase`). This helper does not store an event history, but browser sessions/history and a compromised device can reveal participation.
 - `src/lib/passphrase-login.ts` holds the four flows: `loginWithPassphrase`, `loginToEvent` (switch events without re-typing), `signupToEvent`, `logoutEverywhere`.
 - `src/lib/passphrase.ts` and `supabase/functions/_shared/passphrase.ts` map a passphrase to one account space per event slug; `main`/`gutefrage` keep the historic `freemind` space and `wedium` keeps `wedium`, so existing passphrases stay valid.
 - UI: `src/components/EventAuthForm.tsx` + `src/hooks/useEventAuth.ts` are the shared login/signup block for new event pages. On the live events the gear-menu form (`AuthForm`) and the global `VerificationDialog` offer "continue with the remembered passphrase" above the manual field.
@@ -48,7 +48,7 @@ One DID per person **and** event (model 3, see ATPROTO.md) maps 1:1 onto the der
 ## Caveats
 - Supabase keeps one session per browser tab: visiting another event shows the previous event's session until a new login happens.
 - Derivation is still the client-side pseudo-e-mail, not the server-side HMAC above.
-- `EventAuthForm` is not mounted on a live page yet; it is the drop-in for the next event's landing page.
+- `EventAuthForm` is mounted on `/:slug/join` for database events and can be embedded on their hand-built landing pages.
 
 ## Rules
 Every implementation step runs the auth loophole checklist (memory) and updates AUTH.md / CURRENT_STATE.md.

@@ -1,12 +1,12 @@
 # Auth
 
 ## Today (details: CURRENT_STATE.md)
-Anonymous passphrase login. Signup → double opt-in → welcome mail with passphrase and direct link (`?p=<passphrase>`, consumed and stripped by `EventGo`). Simulation uses silent login only.
+Passphrase login. Historic funnels: signup → double opt-in → welcome mail with passphrase and direct link (`?p=<passphrase>`, consumed and stripped by `EventGo`). New database events: create/show passphrase → participate without contact → optionally confirm a contact channel for access/reminder messages. Simulation uses silent login.
 
-## Decision: master key with per-event sub-IDs
+## Decision: master key with per-event sub-IDs (server-side derivation is target)
 - The user keeps **one passphrase** across events.
 - Per event an isolated identity is derived deterministically, e.g. `subId = HMAC-SHA256(passphrase, eventSlug)`.
-- Only the sub-ID is stored per event. Without the passphrase, identities of different events cannot be linked (not even by the database).
+- Event-local identities are the goal, not a proven absolute anonymity guarantee. Historic signup access data remains stored for compatibility; optional contact-channel membership links are visible internally. Public text/timing can still correlate identities; see ATPROTO.md.
 - Existing event passphrases (e.g. Wedium) stay valid as that event's identity (backward compatible).
 
 See LOGIN_CONCEPT.md for the full flow proposal.
