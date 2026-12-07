@@ -18,7 +18,7 @@ import { TutorialSettingsPanel } from '@/components/admin/TutorialSettingsPanel'
 import { FakeNodesPanel } from '@/components/admin/FakeNodesPanel';
 import { NodeManagementPanel } from '@/components/admin/NodeManagementPanel';
 import { ThemePanel } from '@/components/admin/ThemePanel';
-import { AIBotPanel } from '@/components/admin/AIBotPanel';
+// removed AIBotPanel // from '@/components/admin/AIBotPanel';
 import { AuthDialog } from '@/components/AuthDialog';
 import { useReports } from '@/hooks/useReports';
 import { useGrantAdminRole, useIsAdmin } from '@/hooks/useAdminRole';
@@ -232,10 +232,6 @@ export default function Admin() {
                       </Badge>
                     )}
                   </TabsTrigger>
-                  <TabsTrigger value="ai-bot" className="flex-shrink-0">
-                    <Bot className="w-4 h-4 mr-1" />
-                    AI Bot
-                  </TabsTrigger>
                   <TabsTrigger value="danger" className="text-destructive flex-shrink-0">
                     <Trash2 className="w-4 h-4 mr-1" />
                     Danger
@@ -348,10 +344,6 @@ export default function Admin() {
                       </div>
                     </TabsContent>
                   </Tabs>
-                </TabsContent>
-
-                <TabsContent value="ai-bot">
-                  <AIBotPanel />
                 </TabsContent>
 
                 <TabsContent value="danger">
