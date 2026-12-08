@@ -6,7 +6,7 @@ Noch nicht ganz. Die Aufräumarbeit ist fast fertig. Vor der Umstellung auf das 
 ## Was ich anlege
 Neue Datei `docs/OPEN_POINTS.md` (verlinkt aus `docs/REFACTORING.md` und `roadmap.md`) mit zwei Teilen:
 
-**A. Rest-Aufräumarbeit (blockiert den AT-Wechsel nicht)**
+**A. Rest-Aufräumarbeit (nur dokumentiert, wird jetzt nicht ausgeführt; blockiert den AT-Wechsel nicht)**
 1. Passphrase zurücksetzen bei neuen Events: neue Passphrase an die bestätigte Adresse, die alte wird ungültig. Wartet auf deine Freigabe.
 2. Knopf für Test-Zugänge in `/admin/:slug`.
 3. Theme und Tutorial pro Event (Tutorial braucht eine Tabellenänderung).
