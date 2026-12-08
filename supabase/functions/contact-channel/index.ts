@@ -56,11 +56,11 @@ async function sendConfirm(channelId: string, slug: string, address: string, lan
       : { subject: `Bestätige deinen Kontakt für ${info.title}`, heading: "Ein Klick zur Bestätigung", body: `Bitte bestätige diese Adresse. Danach bekommst du deine Passphrase und einen 1-Klick-Zugang.\n\n[Bestätigen](${confirmUrl})` });
 }
 
-async function sendAccess(channelId: string, slug: string, address: string, passphrase: string, language: string) {
+async function sendAccess(channelId: string, slug: string, address: string, passphrase: string, language: string, idempotencySuffix = "") {
   const info = await eventInfo(slug);
   const goUrl = `${SITE_URL}/${slug}/confirm?p=${encodeURIComponent(passphrase)}`;
   const en = language === "en";
-  await sendMail("event-access", address, `event-access-${channelId}-${slug}`,
+  await sendMail("event-access", address, `event-access-${channelId}-${slug}${idempotencySuffix}`,
     { passphrase, goUrl, eventTitle: info.title, eventQuestion: info.eventQuestion, eventDate: info.eventDate },
     en
       ? { subject: `Your access to ${info.title}`, heading: "You're in", body: `Your passphrase: \`${passphrase}\`\n\nThe same passphrase works for every freemind event; each event keeps a separate identity.\n\n[Open the discussion](${goUrl})` }
@@ -97,10 +97,17 @@ Deno.serve(async (req) => {
       const { data: link } = await supabase.from("contact_channel_events").select("channel_id, event_slug")
         .eq("event_signup_id", body.signupId).maybeSingle();
       if (!link) return json({ status: "no_channel" });
-      const { data: ch } = await supabase.from("contact_channels").select("id, kind, address_enc, confirmed_at, unsubscribed_at, language").eq("id", link.channel_id).single();
-      if (ch.unsubscribed_at || ch.kind !== "email" || !ch.address_enc) return json({ status: "no_channel" });
-      if (ch.confirmed_at) return json({ status: "already_confirmed" });
-      // pending access secret (if any) is still stored, so the new link delivers it.
+      const { data: ch } = await supabase.from("contact_channels").select("id, kind, address_enc, confirmed_at, unsubscribed_at, language").eq("id", link.channel_id).maybeSingle();
+      if (!ch || ch.unsubscribed_at || ch.kind !== "email" || !ch.address_enc) return json({ status: "no_channel" });
+      if (ch.confirmed_at) {
+        const { data: signup } = await supabase.from("event_signups").select("passphrase")
+          .eq("id", body.signupId).eq("event_slug", link.event_slug).eq("legacy_table", "native").maybeSingle();
+        if (!signup?.passphrase) return json({ status: "no_passphrase" });
+        // A fresh idempotency suffix makes this an explicit admin resend.
+        await sendAccess(ch.id, link.event_slug, await decryptAddress(ch.address_enc), signup.passphrase, ch.language, `-admin-${randomToken().slice(0, 12)}`);
+        return json({ status: "ok" });
+      }
+      // Pending access secret (if any) is still stored, so the new link delivers it.
       await sendConfirm(ch.id, link.event_slug, await decryptAddress(ch.address_enc), ch.language);
       return json({ status: "ok" });
     }

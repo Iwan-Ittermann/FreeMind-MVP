@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ExternalLink, Loader2, Shield } from 'lucide-react';
+import { ArrowLeft, Loader2, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAllEvents } from '@/hooks/useAllEvents';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,29 +11,13 @@ import { useIsAdmin } from '@/hooks/useAdminRole';
 import { fetchEventRows } from '@/lib/admin/fetch-event-rows';
 import { aggregateEventStats, emptyStats } from '@/lib/admin/event-stats';
 import { aggregateCampaigns } from '@/lib/admin/campaign-stats';
+import { EventUserManagement } from '@/components/admin/EventUserManagement';
+import { EventMailOverview } from '@/components/admin/EventMailOverview';
 import Admin2 from '@/pages/Admin2';
 import Admin3 from '@/pages/Admin3';
 import GutefrageAdmin from '@/pages/GutefrageAdmin';
 import { supabase } from '@/integrations/supabase/client';
-import { resendContactConfirm } from '@/lib/event-join';
-
-/** Channel kind + confirmation for one signup; addresses are never shown. */
-function ChannelCell({ channel, signupId }: { channel?: { kind: string; confirmed: boolean }; signupId: string }) {
-  const { t } = useTranslation();
-  const [status, setStatus] = useState<string | null>(null);
-  if (!channel) return <span className="text-muted-foreground">—</span>;
-  return (
-    <span className="flex items-center gap-2">
-      {t(`eventJoin.kind.${channel.kind}`)} {channel.confirmed ? '✓' : `· ${t('admin.eventAdmin.unconfirmed')}`}
-      {!channel.confirmed && (
-        <Button size="sm" variant="outline" className="h-7 text-xs" disabled={status === 'busy'}
-          onClick={async () => { setStatus('busy'); setStatus(await resendContactConfirm(signupId)); }}>
-          {status === 'ok' ? t('admin.eventAdmin.resent') : t('admin.eventAdmin.resend')}
-        </Button>
-      )}
-    </span>
-  );
-}
+import type { ContactChannelInfo, EventParticipantRow, EventSendRow, EventSignupRow } from '@/lib/admin/user-management';
 
 /** Full working toolset per event (templates, sends, resends, passphrases, IPs, bans, polarization). */
 const TOOLS: Record<string, () => JSX.Element> = {
@@ -43,53 +26,40 @@ const TOOLS: Record<string, () => JSX.Element> = {
   gutefrage: () => <GutefrageAdmin embedded />,
 };
 
-interface SignupRow { id: string; event_slug: string; email: string | null; created_at: string; confirmed_at: string | null; is_test: boolean }
-interface ParticipantRow { event_slug: string; signup_id: string }
-interface SendRow { event_slug: string; signup_id: string; campaign_key: string; opened_at: string | null }
-
-const fmt = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : '—';
-
 /** Role-gated per-event dashboard at /admin/:slug, fed only by unified event_* tables. */
 export default function EventAdmin() {
   const { slug = '' } = useParams();
   const { t } = useTranslation();
   const { data: allEvents, isLoading: eventsLoading } = useAllEvents();
-  const ev = allEvents?.find((e) => e.slug === slug);
+  const ev = allEvents?.find((event) => event.slug === slug);
   const { user, loading } = useAuth();
   const { data: isAdmin, isLoading: adminLoading } = useIsAdmin();
-  const [filter, setFilter] = useState('');
-  const [showTest, setShowTest] = useState(false);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['event-admin', slug],
     enabled: !!ev && !!isAdmin,
     queryFn: async () => {
       const [signups, participants, sends] = await Promise.all([
-        fetchEventRows<SignupRow>('event_signups', 'id, event_slug, email, created_at, confirmed_at, is_test', slug),
-        fetchEventRows<ParticipantRow>('event_participants', 'event_slug, signup_id', slug),
-        fetchEventRows<SendRow>('event_campaign_sends', 'event_slug, signup_id, campaign_key, opened_at', slug),
+        fetchEventRows<EventSignupRow>('event_signups', 'id, legacy_id, legacy_table, event_slug, email, created_at, confirmed_at, is_test, passphrase', slug),
+        fetchEventRows<EventParticipantRow>('event_participants', 'event_slug, signup_id', slug),
+        fetchEventRows<EventSendRow>('event_campaign_sends', 'event_slug, signup_id, campaign_key, opened_at', slug),
       ]);
-      // Contact channel kinds (never addresses) for dashboard-created events.
-      const { data: kinds } = await supabase.rpc('event_signup_channel_kinds', { _event_slug: slug });
-      const channels = new Map<string, { kind: string; confirmed: boolean }>();
-      for (const k of kinds ?? []) channels.set(k.event_signup_id, { kind: k.kind, confirmed: k.confirmed });
+      // Contact channel kinds only; addresses remain encrypted and are never exposed here.
+      const { data: kinds, error: channelError } = await supabase.rpc('event_signup_channel_kinds', { _event_slug: slug });
+      if (channelError) throw channelError;
+      const channels = new Map<string, ContactChannelInfo>();
+      for (const channel of kinds ?? []) channels.set(channel.event_signup_id, { kind: channel.kind, confirmed: channel.confirmed });
       return { signups, participants, sends, channels };
     },
   });
 
   const view = useMemo(() => {
     if (!data) return null;
-    const stats = aggregateEventStats(data.signups, data.participants, data.sends)[slug] ?? emptyStats();
-    const participantIds = new Set(data.participants.map((p) => p.signup_id));
-    const mailsBySignup = new Map<string, number>();
-    for (const s of data.sends) mailsBySignup.set(s.signup_id, (mailsBySignup.get(s.signup_id) ?? 0) + 1);
-    const q = filter.trim().toLowerCase();
-    const rows = data.signups
-      .filter((s) => (showTest || !s.is_test) && (!q || (s.email ?? '').toLowerCase().includes(q)))
-      .sort((a, b) => b.created_at.localeCompare(a.created_at));
-    return { stats, participantIds, mailsBySignup, rows, campaigns: aggregateCampaigns(data.sends) };
-  }, [data, slug, filter, showTest]);
+    return {
+      stats: aggregateEventStats(data.signups, data.participants, data.sends)[slug] ?? emptyStats(),
+      campaigns: aggregateCampaigns(data.sends),
+    };
+  }, [data, slug]);
 
   if (loading || adminLoading || eventsLoading) {
     return <div className="min-h-screen bg-background flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>;
@@ -105,15 +75,13 @@ export default function EventAdmin() {
       </div>
     );
   }
-  if (!ev) {
-    return <div className="min-h-screen bg-background p-8 text-foreground">{t('admin.eventAdmin.unknown', { slug })}</div>;
-  }
+  if (!ev) return <div className="min-h-screen bg-background p-8 text-foreground">{t('admin.eventAdmin.unknown', { slug })}</div>;
 
-  const s = view?.stats ?? emptyStats();
+  const stats = view?.stats ?? emptyStats();
   const funnel: [string, number][] = [
-    [t('admin.events.signups'), s.signups],
-    [t('admin.events.confirmed'), s.confirmed],
-    [t('admin.events.participants'), s.participants],
+    [t('admin.events.signups'), stats.signups],
+    [t('admin.events.confirmed'), stats.confirmed],
+    [t('admin.events.participants'), stats.participants],
   ];
 
   return (
@@ -128,8 +96,8 @@ export default function EventAdmin() {
       <main className="container mx-auto px-4 py-6">
         {isLoading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
         {error && <p className="text-sm text-destructive">{t('admin.events.loadError')}</p>}
-        {view && (
-          <Tabs defaultValue={TOOLS[slug] ? "tools" : "overview"}>
+        {view && data && (
+          <Tabs defaultValue={TOOLS[slug] ? 'tools' : 'people'}>
             <TabsList className="mb-4 flex-wrap h-auto">
               {TOOLS[slug] && <TabsTrigger value="tools">{t('admin.eventAdmin.tabTools')}</TabsTrigger>}
               <TabsTrigger value="overview">{t('admin.eventAdmin.tabOverview')}</TabsTrigger>
@@ -137,91 +105,28 @@ export default function EventAdmin() {
               <TabsTrigger value="mails">{t('admin.eventAdmin.tabMails')}</TabsTrigger>
             </TabsList>
 
-            {TOOLS[slug] && (
-              <TabsContent value="tools" className="rounded-lg overflow-hidden">
-                {TOOLS[slug]()}
-              </TabsContent>
-            )}
+            {TOOLS[slug] && <TabsContent value="tools" className="rounded-lg overflow-hidden">{TOOLS[slug]()}</TabsContent>}
 
             <TabsContent value="overview" className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-4">
-                {funnel.map(([label, value], i) => (
+                {funnel.map(([label, value], index) => (
                   <div key={label} className="rounded-lg border border-border bg-card p-4 min-w-0">
                     <div className="text-xs text-muted-foreground truncate">{label}</div>
                     <div className="text-2xl font-semibold text-foreground">{value}</div>
-                    {i > 0 && funnel[i - 1][1] > 0 && (
-                      <div className="text-xs text-muted-foreground">{Math.round((value / funnel[i - 1][1]) * 100)}%</div>
-                    )}
+                    {index > 0 && funnel[index - 1][1] > 0 && <div className="text-xs text-muted-foreground">{Math.round((value / funnel[index - 1][1]) * 100)}%</div>}
                   </div>
                 ))}
                 <div className="rounded-lg border border-border bg-card p-4 min-w-0">
                   <div className="text-xs text-muted-foreground truncate">{t('admin.events.mails')}</div>
-                  <div className="text-2xl font-semibold text-foreground">{s.mailsSent} ({s.mailsOpened})</div>
+                  <div className="text-2xl font-semibold text-foreground">{stats.mailsSent} ({stats.mailsOpened})</div>
                 </div>
               </div>
             </TabsContent>
 
-            <TabsContent value="people" className="space-y-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t('admin.eventAdmin.search')} className="max-w-xs" />
-                <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <input type="checkbox" checked={showTest} onChange={(e) => setShowTest(e.target.checked)} />
-                  {t('admin.eventAdmin.showTest')}
-                </label>
-                <span className="text-sm text-muted-foreground">{view.rows.length}</span>
-              </div>
-              <div className="overflow-x-auto rounded-lg border border-border">
-                <table className="w-full text-sm">
-                  <thead className="bg-muted text-muted-foreground">
-                    <tr>
-                      <th className="text-left p-2">{t('admin.eventAdmin.email')}</th>
-                      <th className="text-left p-2">{t('admin.eventAdmin.signedUp')}</th>
-                      <th className="text-left p-2">{t('admin.events.confirmed')}</th>
-                      <th className="text-left p-2">{t('admin.events.participants')}</th>
-                      <th className="text-right p-2">{t('admin.eventAdmin.mailCount')}</th>
-                      <th className="text-left p-2">{t('admin.eventAdmin.channel')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {view.rows.map((r) => (
-                      <tr key={r.id} className="border-t border-border text-foreground">
-                        <td className="p-2 break-all">{r.email ?? t('admin.eventAdmin.noEmail')}{r.is_test ? ' · test' : ''}</td>
-                        <td className="p-2 whitespace-nowrap">{fmt(r.created_at)}</td>
-                        <td className="p-2 whitespace-nowrap">{fmt(r.confirmed_at)}</td>
-                        <td className="p-2">{view.participantIds.has(r.id) ? '✓' : '—'}</td>
-                        <td className="p-2 text-right">{view.mailsBySignup.get(r.id) ?? 0}</td>
-                        <td className="p-2 whitespace-nowrap">
-                          <ChannelCell channel={data?.channels.get(r.id)} signupId={r.id} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <TabsContent value="people">
+              <EventUserManagement slug={slug} signups={data.signups} participants={data.participants} sends={data.sends} channels={data.channels} onRefresh={() => refetch()} />
             </TabsContent>
-
-            <TabsContent value="mails">
-              <div className="overflow-x-auto rounded-lg border border-border">
-                <table className="w-full text-sm">
-                  <thead className="bg-muted text-muted-foreground">
-                    <tr>
-                      <th className="text-left p-2">{t('admin.eventAdmin.campaign')}</th>
-                      <th className="text-right p-2">{t('admin.eventAdmin.sent')}</th>
-                      <th className="text-right p-2">{t('admin.eventAdmin.opened')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {view.campaigns.map((c) => (
-                      <tr key={c.key} className="border-t border-border text-foreground">
-                        <td className="p-2 break-all">{c.key}</td>
-                        <td className="p-2 text-right">{c.sent}</td>
-                        <td className="p-2 text-right">{c.opened}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </TabsContent>
+            <TabsContent value="mails"><EventMailOverview campaigns={view.campaigns} /></TabsContent>
           </Tabs>
         )}
       </main>

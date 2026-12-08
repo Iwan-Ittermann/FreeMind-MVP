@@ -49,4 +49,6 @@ export const confirmContactChannel = async (token: string) => {
   const { data, error } = await supabase.functions.invoke('contact-channel', { body: { action: 'confirm', token } });
   return { status: await readStatus(data, error), eventSlug: data?.eventSlug as string | undefined };
 };
-export const resendContactConfirm = (signupId: string) => channelCall({ action: 'resend', signupId });
+export const resendContactMessage = (signupId: string) => channelCall({ action: 'resend', signupId });
+// Kept for callers from the first shared-dashboard iteration.
+export const resendContactConfirm = resendContactMessage;
