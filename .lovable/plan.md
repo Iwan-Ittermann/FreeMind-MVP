@@ -1,34 +1,48 @@
-# AT-Protocol-Switch – mit Rückweg
+# AT-Protocol-Switch als Add-on (Weg 2)
 
-## Grundidee: "Daneben bauen, nicht umbauen"
-Freemind bleibt exakt wie heute die führende Quelle. AT Protocol kommt als **zusätzlicher, abschaltbarer Ausgang** dazu. Zurück zur heutigen Version = Schalter aus. Nichts Bestehendes wird gelöscht oder umgeschrieben.
+## Grundprinzip: jederzeit zurück
+- Freemind (Diskussion, Chats, Graph, Login) bleibt unverändert. AT Protocol ist nur ein zusätzlicher Ausgang nach außen.
+- Keine bestehende Tabelle wird umgebaut. Alles AT-Bezogene liegt in neuen Tabellen (Präfix `atproto_`) und neuen Funktionen.
+- Pro Event ein Schalter `features.atprotoMirror` (Standard: aus) plus ein globaler Not-Aus in den App-Einstellungen.
+- Rückweg: Schalter aus → nichts geht mehr nach außen. Zusätzlich Git-Stand und tägliches Datenbank-Backup. Vor Phase 4 ein manueller Datenexport.
+- Grenze: Was einmal öffentlich im AT-Netz steht, kann ein Rückweg nicht zurückholen (Kopien). Deshalb geht vor Phase 6 nichts live nach außen.
 
-```text
-Freemind (wie heute) --> private Warteschlange --> Batch/Mix --> eigener PDS --> Firehose
-                          ^ Schalter pro Event (Standard: AUS)
-```
+## Phase 0 – Sicherheitsprüfung (blockiert alles Weitere)
+- Prüfen, ob öffentliche IDs, Hashes, Texte, Zeitstempel oder Profildaten in Freemind eine Person über Events verknüpfbar machen.
+- Ergebnis als Bericht in `docs/ATPROTO_AUDIT.md`, mit Restrisiken. Fundstellen werden behoben, bevor Phase 1 startet.
 
-## Rückweg-Garantien
-1. **Schalter**: globaler Not-Aus + Schalter pro Event im Admin (`/admin/:slug`). Standard AUS.
-2. **Nur neue Tabellen/Funktionen**, keine Änderung an bestehenden Tabellen, Logins, Mails oder Diskussion.
-3. **Git-Marker**: vor dem Start Commit-Stand "pre-atproto" notieren; jede Phase ein eigener Commit, einzeln rückgängig machbar.
-4. **Rückbau-Anleitung** in `docs/ATPROTO.md`: Schalter aus, Funktionen entfernen, neue Tabellen ins Archiv.
-5. Hinweis: Was einmal auf der Firehose veröffentlicht wurde, lässt sich nicht vollständig zurückholen (nur Löschanfragen). Darum zuerst nur mit Test-Event.
+## Phase 1 – Grundlage (nur intern, nichts öffentlich)
+- Private Warteschlange `atproto_outbox`: neue Meinungen, Chatnachrichten und Bewertungen eines aktivierten Events werden per Trigger zusätzlich dort eingetragen. Freemind selbst schreibt wie bisher.
+- Eventlokale öffentliche Identität `atproto_identities`: je Person und Event eine eigene, nicht ableitbare Identität (kein globaler Login-Bezug nach außen).
+- Admin unter `/admin/:slug`: Schalter, Füllstand der Warteschlange, Not-Aus.
 
-## Phasen (jede einzeln stopp-fähig)
-1. **Sicherheitsprüfung (nur Doku/Tests)**: Kann man eine Person über Events verknüpfen (IDs, Text, Zeit, DID-Daten)? Simulation mit wenig und viel Verkehr. Ergebnis entscheidet, ob wir weitergehen.
-2. **Private Warteschlange**: neue Tabelle für zu veröffentlichende Beiträge mit Zufallsverzögerung; füllt sich nur bei eingeschaltetem Event. Noch keine Veröffentlichung.
-3. **Batch-Regel**: mind. 10 Beiträge von mind. 5 Identitäten, frühestens 6 h, spätestens 48 h, zufällige Reihenfolge, Zeitstempel gerundet; pro Event einstellbar. Trockenlauf-Ansicht im Admin ("was würde veröffentlicht").
-4. **Eigener PDS + eventlokale Identitäten**: pro Event und Person eine eigene öffentliche Kennung, nie mit Login verknüpft.
-5. **Veröffentlichung**: zuerst nur Test-Event, dann Klimawandel-Space. Wiederholungen ohne Doppelposts.
-6. **Interoperabilitätstest** mit einer zweiten App; Doku, Audit, Tests.
+## Phase 2 – Sammeln und Mischen
+- Regel pro Event einstellbar (Vorschlag): Gruppe ab 10 Beiträgen von 5 Identitäten, frühestens 6 h, spätestens 48 h; zufällige Reihenfolge, Zeitstempel auf die Gruppe gerundet; darunter weiter warten.
+- Löschungen durch Moderation gehen sofort raus, ohne Verzögerung.
+- Wiederholungen sind idempotent: ein Beitrag wird nie doppelt veröffentlicht.
+- Trockenlauf: Gruppen werden gebildet und angezeigt, aber nicht veröffentlicht.
 
-## Offene Fragen vor Phase 4
-- Wer betreibt den eigenen PDS (Server außerhalb dieser App nötig)?
-- Name/Domain für die Kennungen.
+## Phase 3 – Eigenes Datenformat
+- Eigene Freemind-Datenformate (Meinung, Chatnachricht, Bewertung, Diskussionsthema) in `docs/lexicons/`, versioniert.
+- Test mit einer zweiten App: kann sie die Daten lesen?
+
+## Phase 4 – Eigener PDS (Testbetrieb)
+- Eigenen PDS-Server außerhalb dieser App aufsetzen (braucht einen Server/Anbieter und eine Domain; deine Entscheidung und Zugangsdaten nötig).
+- Kontoanlage pro eventlokaler Identität, Schlüssel sicher verwahrt.
+- Veröffentlichung zunächst nur mit Test-Accounts und einem Test-Event.
+
+## Phase 5 – Klimawandel-Pilot vorbereiten
+- Neues Event mit Klimawandel-Thema (Landingpage baust du wie immer manuell), Schalter an, zunächst Trockenlauf.
+- Zustimmungstext bei der Anmeldung: Beiträge werden zeitverzögert öffentlich im AT-Netz gespiegelt. Ohne Zustimmung keine Spiegelung. Alte Events werden nie gespiegelt.
+
+## Phase 6 – Live-Gang und Beobachtung
+- Freigabe nur nach grünem Sicherheitsbericht, grünem Trockenlauf und deinem Ja.
+- Beobachtung im Admin: veröffentlichte Gruppen, Fehler, Wartezeiten. Not-Aus jederzeit.
+- Optional später: Bluesky-Ansicht/Feed oder Partner-Space als eigener Schritt.
 
 ## Technische Details
-- Neue Tabellen z.B. `at_outbox`, `at_batches`, `at_identities`, Setting `atproto_enabled_<slug>` + global `atproto_kill_switch`; nur service_role.
-- Edge Function `at-publish` prüft Not-Aus bei jedem Lauf; stündlicher Zeitplan (24 Läufe/Tag).
-- Eigenes Lexicon; keine Opinion-Texte vor Batch-Freigabe außerhalb der Warteschlange.
-- Docs: `ATPROTO.md`, `DATA_MODEL.md`, `OPEN_POINTS.md`; `docs-audit` grün pro Phase.
+- Tabellen: `atproto_outbox` (status pending/batched/published/retracted, `release_after`, `batch_id`, `idempotency_key`), `atproto_batches`, `atproto_identities` (event_slug, verschlüsselte Schlüsselreferenz, DID). Nur `service_role`; RLS ohne Client-Policies.
+- Trigger auf `event_*`-Tabellen fügen nur ein, wenn Event-Flag und globaler Schalter an sind und Zustimmung vorliegt; Fehler im Trigger dürfen Freemind-Schreibvorgänge nie blockieren (Ausnahme abfangen).
+- Edge-Functions: `atproto-batcher` (Gruppenbildung, Zeitplan-Aufruf), `atproto-publisher` (schreibt in den PDS, idempotent), `atproto-retract` (Löschungen). Geplante Aufrufe über die bestehende authentifizierte Zeitplan-Mechanik.
+- Rückbau: Flag aus genügt; komplette Entfernung = Trigger/Funktionen löschen, Tabellen ins `legacy_archive` verschieben, Git-Revert.
+- Je Phase: Tests (Idempotenz, Mindestgruppe, keine Zeitstempel-Leaks, Not-Aus), Doku (`docs/ATPROTO.md`, `DATA_MODEL.md`), Doku-Audit grün, eigener Commit.
