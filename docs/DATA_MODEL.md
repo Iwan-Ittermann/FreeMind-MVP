@@ -91,3 +91,10 @@ Migration path: edge functions now write unified tables. Temporary bidirectional
 |---|---|---|
 | contact_channels | active | Optional contact per person: `kind` email/telegram/whatsapp, keyed by `master_key_hash` (HMAC of the passphrase, never an event identity). `address_enc` AES-GCM, `address_hash` for dedupe, single-use `confirm_token_hash`, `pending_access_enc` holds the passphrase encrypted only until the access mail is sent. Service role only. |
 | contact_channel_events | active | Which events a channel gets notices for (`event_signup_id`). Server-side link only; admins read channel kinds via `event_signup_channel_kinds()`, never addresses. |
+
+## AT Protocol add-on (2026-12-08, nothing published)
+| Table | Status | Purpose |
+|---|---|---|
+| atproto_identities | foundation | Event-local public identity (`event_slug`, opaque `internal_ref`, later `did`/`handle`/`key_ref`). Service role only. |
+| atproto_batches | foundation | Mixed publication groups with item/identity counts and rounded timestamp. Service role only. |
+| atproto_outbox | foundation | Private queue: `record_kind`, `source_id`, `payload`, `release_after`/`release_deadline`, unique `idempotency_key`. Service role only; gated by `app_settings.atproto_enabled` (default `false`). |

@@ -84,6 +84,141 @@ export type Database = {
           },
         ]
       }
+      atproto_batches: {
+        Row: {
+          created_at: string
+          event_slug: string
+          id: string
+          identity_count: number
+          item_count: number
+          published_at: string | null
+          rounded_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_slug: string
+          id?: string
+          identity_count?: number
+          item_count?: number
+          published_at?: string | null
+          rounded_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          event_slug?: string
+          id?: string
+          identity_count?: number
+          item_count?: number
+          published_at?: string | null
+          rounded_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      atproto_identities: {
+        Row: {
+          created_at: string
+          did: string | null
+          event_slug: string
+          handle: string | null
+          id: string
+          internal_ref: string
+          key_ref: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          did?: string | null
+          event_slug: string
+          handle?: string | null
+          id?: string
+          internal_ref: string
+          key_ref?: string | null
+        }
+        Update: {
+          created_at?: string
+          did?: string | null
+          event_slug?: string
+          handle?: string | null
+          id?: string
+          internal_ref?: string
+          key_ref?: string | null
+        }
+        Relationships: []
+      }
+      atproto_outbox: {
+        Row: {
+          batch_id: string | null
+          created_at: string
+          event_slug: string
+          id: string
+          idempotency_key: string
+          identity_id: string
+          last_error: string | null
+          payload: NonNullable<Json>
+          published_uri: string | null
+          record_kind: string
+          release_after: string
+          release_deadline: string
+          source_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id?: string | null
+          created_at?: string
+          event_slug: string
+          id?: string
+          idempotency_key: string
+          identity_id: string
+          last_error?: string | null
+          payload?: NonNullable<Json>
+          published_uri?: string | null
+          record_kind: string
+          release_after: string
+          release_deadline: string
+          source_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          batch_id?: string | null
+          created_at?: string
+          event_slug?: string
+          id?: string
+          idempotency_key?: string
+          identity_id?: string
+          last_error?: string | null
+          payload?: NonNullable<Json>
+          published_uri?: string | null
+          record_kind?: string
+          release_after?: string
+          release_deadline?: string
+          source_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "atproto_outbox_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "atproto_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "atproto_outbox_identity_id_fkey"
+            columns: ["identity_id"]
+            isOneToOne: false
+            referencedRelation: "atproto_identities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string

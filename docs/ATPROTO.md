@@ -1,4 +1,4 @@
-# AT Protocol — Target, not implemented
+# AT Protocol — Add-on in progress (nothing published)
 
 Updated 2026-12-05. Full German concept (Files): `/mnt/documents/freemind_atproto_bluesky_konzept_v2.md`; v1 is historical. No AT integration, outbox, Spaces adapter or timing protection has been implemented by this update.
 
@@ -45,3 +45,7 @@ A PDS endpoint is normally discoverable through the public DID document. A share
 Audit public IDs/hashes, text matching, timestamps and DID metadata across Freemind and AT; test pre-release confidentiality, retry idempotency and conversation references. Evaluate timing attacks under sparse and busy traffic, known user actions and operator/device compromise. Verify schema portability with a second app and explicitly document residual inference risk.
 
 Existing configuration candidate: `features.atprotoMirror` in `src/config/events/types.ts`; it is not evidence of a working mirror. Login implementation and remaining limitations: [LOGIN_CONCEPT.md](LOGIN_CONCEPT.md). Decisions: see [OPEN_POINTS.md](OPEN_POINTS.md).
+
+## Implementation status
+
+Plan: add-on beside Freemind; per-event `features.atprotoMirror` plus global `app_settings.atproto_enabled` (default `false`) kill switch. Phase 0 audit: [ATPROTO_AUDIT.md](ATPROTO_AUDIT.md). Phase 1 foundation: service-role-only tables `atproto_identities`, `atproto_batches`, `atproto_outbox` (idempotency key, release window). No triggers, publisher or PDS yet. Rollback: switch off; full removal = drop the `atproto_*` tables and revert code.
