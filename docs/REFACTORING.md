@@ -32,3 +32,5 @@
    - [x] Shared join without e-mail + optional contact channels (e-mail live; Telegram/WhatsApp wait for connections).
    - [ ] Server-side HMAC derivation, silent login for sims, `/passphrase-vergessen` recovery flow, admin-issued test accounts.
 7. [ ] Split monoliths: `TTHeader` and `TTSideTabs` modularized (2026-12-08); `Discussion` remains.
+
+- Open points: [OPEN_POINTS.md](OPEN_POINTS.md)

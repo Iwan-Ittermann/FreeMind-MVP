@@ -44,4 +44,4 @@ A PDS endpoint is normally discoverable through the public DID document. A share
 
 Audit public IDs/hashes, text matching, timestamps and DID metadata across Freemind and AT; test pre-release confidentiality, retry idempotency and conversation references. Evaluate timing attacks under sparse and busy traffic, known user actions and operator/device compromise. Verify schema portability with a second app and explicitly document residual inference risk.
 
-Existing configuration candidate: `features.atprotoMirror` in `src/config/events/types.ts`; it is not evidence of a working mirror. Login implementation and remaining limitations: [LOGIN_CONCEPT.md](LOGIN_CONCEPT.md). Decisions still open: delay only the export or also Freemind visibility; release/mixing policy; initial partner/Space; account hosting.
+Existing configuration candidate: `features.atprotoMirror` in `src/config/events/types.ts`; it is not evidence of a working mirror. Login implementation and remaining limitations: [LOGIN_CONCEPT.md](LOGIN_CONCEPT.md). Decisions: see [OPEN_POINTS.md](OPEN_POINTS.md).

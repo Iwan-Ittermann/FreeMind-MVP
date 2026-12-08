@@ -206,10 +206,5 @@
 - [x] /admin nur Events + Reporting; Fake/Theme/Tutorial nach /admin/:slug; Topics, Nodes, Danger entfernt
 - [ ] Theme/Tutorial pro Event speichern statt global
 
-## Gelbe Punkte (2026-12-08)
-- [x] Schwebende Chats, /test, /sim entfernt; Tour ausgelagert
-- [x] Passphrase vergessen für main/wedium/gutefrage
-- [ ] Recovery für neue DB-Events (nur HMAC gespeichert → braucht Reset-Flow statt Zusenden) — Entscheidung Nutzer
-- [ ] Test-Zugang per Knopf in /admin/:slug
-- [ ] Theme und Tutorial pro Event (Tutorial braucht Tabellenänderung)
-- [ ] AT-Protocol-Bereitschaftscheck
+## Offene Punkte
+Siehe [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) (Rest-Aufräumen nur dokumentiert; AT-Voraussetzungen).
