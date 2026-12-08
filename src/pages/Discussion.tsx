@@ -41,11 +41,14 @@ import { setVerificationBypass } from '@/lib/verification';
 import { useSandboxBots } from '@/hooks/useSandboxBots';
 import { useTranslation } from 'react-i18next';
 import { useArrowModePref } from '@/hooks/useArrowModePref';
-import { TTDemoAccessPanel, openDemoAccess, useDemoAccess } from '@/components/tt/TTDemoAccessPanel';
+import { TTDemoAccessPanel, useDemoAccess } from '@/components/tt/TTDemoAccessPanel';
 import { PASSPHRASE_LOGIN_ENABLED } from '@/lib/constants';
 import { TTSimControl } from '@/components/tt/TTSimControl';
 import type { SimDataset } from '@/hooks/useSimDataset';
 import { cn } from '@/lib/utils';
+import { resolveGateVariant } from '@/lib/discussion/gate';
+import { useDiscussionViewportLock } from '@/hooks/useDiscussionViewportLock';
+import { TTRegisterPrompt } from '@/components/tt/discussion/TTRegisterPrompt';
 import { DiscussionPresentationContext, resolveDiscussionPresentation } from '@/contexts/DiscussionPresentationContext';
 import wediumScreenBg from '@/assets/wedium-screen-bg.webp.asset.json';
 import wediumGraphDisc from '@/assets/wedium-graph-disc.webp.asset.json';
@@ -257,44 +260,14 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
     }
   }, [hasOwnOpinion, ownOpinionKnown, activeTopicId]);
 
-  // Lock viewport for this route only
-  useEffect(() => {
-    const meta = document.querySelector('meta[name="viewport"]');
-    const original = meta?.getAttribute('content') ?? '';
-    meta?.setAttribute(
-      'content',
-      'width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1',
-    );
-    document.documentElement.classList.add('tt-mode');
-    return () => {
-      meta?.setAttribute('content', original);
-      document.documentElement.classList.remove('tt-mode');
-    };
-  }, []);
+  useDiscussionViewportLock();
 
   // Which blocking gate (if any) applies right now.
   // /test requires a passphrase login first, then the mandatory opinion.
-  const gateVariant: 'countdown' | 'submit' | 'waiting' | 'login' | null = (() => {
-    if (!ownOpinionKnown || !activeTopicId) return null;
-    if (readOnly) return null;
-    // Playground: ask for the opinion first, but it can be closed with a small cross.
-    // /sim: the simulation provides activity, so no opinion-first gate.
-    if (isSim) return null;
-    if (isPlayground) return !hasOwnOpinion && !sandboxGateClosed ? 'submit' : null;
-    if (gated) {
-      if (phase === 'prelaunch') return 'countdown';
-      if (!isVerified) return null; // unverified users may browse read-only
-      if (!hasOwnOpinion) return 'submit';
-      if (phase === 'submission') return 'waiting';
-      return null;
-    }
-    if (mode === 'test' && !isVerified) return PASSPHRASE_LOGIN_ENABLED ? 'login' : null;
-    if (!isVerified) return null;
-    if (!hasOwnOpinion) return 'submit';
-    return null;
-  })();
-
-
+  const gateVariant = resolveGateVariant({
+    ownOpinionKnown, hasTopic: !!activeTopicId, readOnly, isSim, isPlayground, sandboxGateClosed,
+    gated, phase, isVerified, hasOwnOpinion, mode, passphraseLoginEnabled: PASSPHRASE_LOGIN_ENABLED,
+  });
 
   return (
     <ReadOnlyProvider value={readOnly}>
@@ -404,39 +377,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
               }}
             />
           ) : (
-            <div className="absolute left-1/2 bottom-[125px] -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-[360px] flex justify-center">
-              <div className="pointer-events-auto flex flex-col items-center gap-1 px-4 py-2.5 rounded-2xl bg-background/95 backdrop-blur-md border border-border/40 shadow-lg text-sm text-foreground text-center">
-                <div className="inline-flex flex-wrap justify-center items-center gap-x-1.5">
-                  <span>{t('tt.registerToParticipate')}</span>
-                  {partnerLink && (
-                    <a
-                      href={partnerLink.href}
-                      className="text-primary hover:underline font-medium"
-                    >
-                      {partnerLink.label}
-                    </a>
-                  )}
-                  <span>{t('tt.registerToParticipateSuffix')}</span>
-                </div>
-                {PASSPHRASE_LOGIN_ENABLED && (
-                  <button
-                    type="button"
-                    onClick={() => window.dispatchEvent(new CustomEvent('tt:open-login'))}
-                    className="text-xs text-primary hover:underline font-medium"
-                  >
-                    {t('tt.alreadyHavePassphrase')}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={openDemoAccess}
-                  className="text-xs text-primary hover:underline font-medium"
-                >
-                  {t('tt.demo.openLink')}
-                </button>
-              </div>
-            </div>
-
+            <TTRegisterPrompt partnerLink={partnerLink} />
           )
         )}
         {mode === 'real' && !gateVariant && !discussionEnded && (
