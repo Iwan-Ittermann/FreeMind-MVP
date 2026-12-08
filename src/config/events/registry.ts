@@ -1,6 +1,8 @@
 import type { EventConfig, EventGraphConfig } from './types';
 
-const defaultGraph: EventGraphConfig = {
+export const WEDIUM_PARTNER_LINK = { href: '/wedium', label: 'freemind.chat/wedium' };
+
+export const defaultGraph: EventGraphConfig = {
   layoutAlgorithm: 'disagreement-polar',
   metrics: { radiusFormula: 'understanding_x_disagreement', angleFormula: 'averaged_disagreement' },
   visuals: { nodeStyle: 'signal-dots', background: 'cosmic-eye', ringCount: 10, showNodePoints: true },
@@ -33,6 +35,7 @@ export const EVENTS: EventConfig[] = [
       ...defaultGraph,
       visuals: { nodeStyle: 'wedium-avatars', background: 'wedium-rings', ringCount: 20, showNodePoints: true },
     },
+    links: { partner: WEDIUM_PARTNER_LINK },
     simulation: { dataset: 'ai', speed: 180 },
     mail: { templatePrefix: 'campaign-wedium-', campaignFunction: 'wedium-campaign-emails' },
     features: { polarizationPoll: true, lateSignup: true, atprotoMirror: false },

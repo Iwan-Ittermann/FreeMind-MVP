@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWediumPresentation } from '@/contexts/WediumPresentationContext';
+import { useWediumPresentation } from '@/contexts/DiscussionPresentationContext';
 import { SemanticZoneToken } from '../types';
 import { LayoutConfig } from '@/types/graph';
 

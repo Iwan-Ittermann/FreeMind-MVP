@@ -2,7 +2,7 @@ import { memo, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { SemanticNodeToken, SemanticZone } from '../types';
-import { useWediumPresentation } from '@/contexts/WediumPresentationContext';
+import { useWediumPresentation } from '@/contexts/DiscussionPresentationContext';
 import wediumNode from '@/assets/wedium-node.png.asset.json';
 import { wediumPersonUrl } from '@/lib/wedium-people';
 import type { OpinionAnimationData } from '@/hooks/useTopicData';

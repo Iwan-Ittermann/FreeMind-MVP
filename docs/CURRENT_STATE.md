@@ -7,7 +7,7 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 |---|---|---|
 | `/` | Landing | Main landing + embedded `/go` sim iframe |
 | `/go` | EventGo | Main event: sim before start, real topic once phase = discussion |
-| `/wedium`, `/wedium/go`, `/wedium/confirm`, `/wedium/admin`→`/admin/wedium` | Wedium, EventGo(standaloneWedium), Confirm, redirect | Wedium event (own look, own account scope) |
+| `/wedium`, `/wedium/go`, `/wedium/confirm`, `/wedium/admin`→`/admin/wedium` | Wedium, EventGo(eventSlug="wedium"), Confirm, redirect | Wedium event (own look, own account scope) |
 | `/gutefrage`, `/gutefrage/confirm`, `/gutefrage/admin`→`/admin/gutefrage` | Gutefrage, Confirm, redirect | Pre-registration funnel with attribution |
 | `/aug-test`, `/aug-test/admin`→`/admin/main` | Discussion(archive), redirect | August pilot archive / silent playground |
 | `/test`, `/sim` | Discussion(test), SimPage | Test topic, 72 h replay landing |

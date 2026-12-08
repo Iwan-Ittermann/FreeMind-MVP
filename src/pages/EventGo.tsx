@@ -8,10 +8,13 @@ import { toast } from 'sonner';
 import { loginWithPassphrase } from '@/lib/passphrase-login';
 
 /** Switch entire discussion instances, never their topic IDs in place. */
-export default function EventGo({ standaloneWedium = false }: { standaloneWedium?: boolean }) {
+/** `eventSlug` pins the route to one event's presentation; /go resolves it from embed parameters. */
+export default function EventGo({ eventSlug }: { eventSlug?: string }) {
   const [params] = useSearchParams();
   const embedded = params.get('embed') === '1';
-  const wediumPresentation = standaloneWedium || (embedded && params.get('presentation') === 'wedium');
+  const standalone = !!eventSlug;
+  const presentationSlug = eventSlug ?? (embedded && params.get('presentation') === 'wedium' ? 'wedium' : undefined);
+  const wediumPresentation = presentationSlug === 'wedium';
   // Dataset choice only applies to the embedded freemind player; /go and every Wedium view show the AI simulation.
   const dataset = embedded && !wediumPresentation && params.get('dataset') === 'august' ? 'august' : 'social';
   const { i18n } = useTranslation();
@@ -19,7 +22,7 @@ export default function EventGo({ standaloneWedium = false }: { standaloneWedium
   const [embedInteractive, setEmbedInteractive] = useState(false);
   // /go defaults to the eye artwork, but the gear-menu toggle must keep working.
   useState(() => {
-    if (embedded || standaloneWedium) return;
+    if (embedded || standalone) return;
     try { if (!localStorage.getItem('tt-bg-style')) localStorage.setItem('tt-bg-style', 'eye'); } catch { /* ignore */ }
   });
   useEffect(() => {
@@ -57,5 +60,5 @@ export default function EventGo({ standaloneWedium = false }: { standaloneWedium
   const { phase } = useEventPhase(config);
   if (isLoading || !config || magicBusy) return <div className="fixed inset-0 bg-background" aria-busy="true" />;
   const preview = embedded || !config.realShortCode || phase !== 'discussion';
-  return <Discussion key={preview ? `event-preview-${dataset}` : 'event-live'} simDataset={dataset} mode={preview ? 'sim' : 'real'} eventPreview={preview} embedded={embedded} embedInteractive={embedInteractive} wediumPresentation={wediumPresentation} />;
+  return <Discussion key={preview ? `event-preview-${dataset}` : 'event-live'} simDataset={dataset} mode={preview ? 'sim' : 'real'} eventPreview={preview} embedded={embedded} embedInteractive={embedInteractive} presentationSlug={presentationSlug} />;
 }

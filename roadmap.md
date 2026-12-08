@@ -1,5 +1,13 @@
 # Roadmap
 
+## Diskussion/Graph/Sim an Config koppeln (8. Dezember 2026)
+- [x] Diskussion und Graph lesen Darstellung, Graph und Partner-Link aus der Event-Config
+- [x] Eigene Config für die Showcase-Sim (kein Hauptevent)
+- [x] /go und /wedium/go übergeben nur noch den Event-Slug; Einbettungslinks bleiben gültig
+- [x] Layout-Strategien mit Rückfall auf das heutige Layout
+- [ ] Graph zeichnet Ringzahl/Node-Stil/Hintergrund direkt aus der Config (heute noch über Wedium-Darstellung)
+- [ ] Lesendes Playback abgeschlossener Events (zuerst August-Test) plus Dashboard-Schalter
+
 ## Gemeinsame User-Verwaltung (8. Dezember 2026)
 - [x] Teilnehmer- und Mail-Verwaltung als gemeinsame Bausteine für historische und neue Events
 - [x] Suche, Testfilter, Teilnahme-/Mailstatus, Einzel-Maildetails und erneutes Senden

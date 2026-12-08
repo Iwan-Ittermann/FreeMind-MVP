@@ -46,7 +46,7 @@ import { PASSPHRASE_LOGIN_ENABLED } from '@/lib/constants';
 import { TTSimControl } from '@/components/tt/TTSimControl';
 import type { SimDataset } from '@/hooks/useSimDataset';
 import { cn } from '@/lib/utils';
-import { WediumPresentationContext } from '@/contexts/WediumPresentationContext';
+import { DiscussionPresentationContext, resolveDiscussionPresentation } from '@/contexts/DiscussionPresentationContext';
 import wediumScreenBg from '@/assets/wedium-screen-bg.webp.asset.json';
 import wediumGraphDisc from '@/assets/wedium-graph-disc.webp.asset.json';
 import type { TTBackgroundStyle } from '@/hooks/useBackgroundPref';
@@ -56,7 +56,7 @@ import type { TTBackgroundStyle } from '@/hooks/useBackgroundPref';
  * Single-topic mobile UI. This build is locked to the Helsinki event topic (7mm9);
  * multi-topic swipe/loop logic has been removed.
  */
-export default function TT({ mode = 'real', eventPreview = false, embedded = false, embedInteractive = false, wediumPresentation = false, simDataset = 'social', graphBackground }: { simDataset?: SimDataset; mode?: 'test' | 'real' | 'sandbox' | 'archive' | 'sim'; eventPreview?: boolean; embedded?: boolean; embedInteractive?: boolean; wediumPresentation?: boolean; graphBackground?: TTBackgroundStyle }) {
+export default function TT({ mode = 'real', eventPreview = false, embedded = false, embedInteractive = false, presentationSlug, simDataset = 'social', graphBackground }: { simDataset?: SimDataset; mode?: 'test' | 'real' | 'sandbox' | 'archive' | 'sim'; eventPreview?: boolean; embedded?: boolean; embedInteractive?: boolean; presentationSlug?: string; graphBackground?: TTBackgroundStyle }) {
   useParams<{ topicId?: string }>(); // single-topic routes; params ignored
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -75,6 +75,9 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
   const [sandboxGateClosed, setSandboxGateClosed] = useState(false);
   const isArchive = mode === 'archive';
   const isSim = mode === 'sim';
+  const presentation = resolveDiscussionPresentation(presentationSlug);
+  const wediumPresentation = presentation.presentation === 'wedium';
+  const partnerLink = presentation.links?.partner;
   // The August archive can be reopened as a second playground: writable for
   // everyone, while everything created during the event stays frozen server-side.
   const archiveOpen = isArchive && !!eventConfig?.archiveOpen;
@@ -295,7 +298,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
 
   return (
     <ReadOnlyProvider value={readOnly}>
-    <WediumPresentationContext.Provider value={wediumPresentation}>
+    <DiscussionPresentationContext.Provider value={presentation}>
     <div
       className={cn('fixed inset-0 discussion-surround flex items-center justify-center', wediumPresentation && 'wedium-discussion')}
       style={wediumPresentation ? ({
@@ -405,12 +408,14 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
               <div className="pointer-events-auto flex flex-col items-center gap-1 px-4 py-2.5 rounded-2xl bg-background/95 backdrop-blur-md border border-border/40 shadow-lg text-sm text-foreground text-center">
                 <div className="inline-flex flex-wrap justify-center items-center gap-x-1.5">
                   <span>{t('tt.registerToParticipate')}</span>
-                  <a
-                    href="/wedium"
-                    className="text-primary hover:underline font-medium"
-                  >
-                    freemind.chat/wedium
-                  </a>
+                  {partnerLink && (
+                    <a
+                      href={partnerLink.href}
+                      className="text-primary hover:underline font-medium"
+                    >
+                      {partnerLink.label}
+                    </a>
+                  )}
                   <span>{t('tt.registerToParticipateSuffix')}</span>
                 </div>
                 {PASSPHRASE_LOGIN_ENABLED && (
@@ -545,7 +550,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
 
       </div>
     </div>
-    </WediumPresentationContext.Provider>
+    </DiscussionPresentationContext.Provider>
     </ReadOnlyProvider>
   );
 }

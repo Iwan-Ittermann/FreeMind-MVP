@@ -44,3 +44,13 @@ Admins create events in `/admin` → Events → "New event". They are stored in 
 
 ## Joining dashboard-created events
 Every dashboard event gets two shared pages: `/:slug/join` (neutral join form, embeddable as `EventAuthForm` on hand-built landing pages) and `/:slug/confirm` (contact confirmation and one-click login). Joining is open only in phases `preregistration` and `live`. Mails: `event-channel-confirm`, `event-access` (editable templates, tokens `{{eventTitle}}`, `{{eventQuestion}}`, `{{eventDate}}` from `<slug>_question_de` / `<slug>_date_de`). See `docs/LOGIN_CONCEPT.md`.
+
+## Discussion presentation coupling
+
+`Discussion` receives an event slug (`presentationSlug`) and resolves it through
+`resolveDiscussionPresentation` (`src/contexts/DiscussionPresentationContext.tsx`).
+Renderer components read `presentation`, `graph` and `links.partner` from that context.
+Without a slug the standalone showcase simulation config (`src/config/simulation.ts`, slug
+`showcase-sim`) is used; it is not an event. Graph layout strategies resolve through
+`src/lib/graph-algorithms` (only `disagreement-polar` is implemented; others fall back).
+`playback` on `EventConfig` is reserved for a planned read-only replay of ended events.

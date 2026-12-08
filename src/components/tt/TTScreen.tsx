@@ -10,7 +10,7 @@ import { useChatArrows } from '@/hooks/useChatArrows';
 import { useBackgroundPref, type TTBackgroundStyle } from '@/hooks/useBackgroundPref';
 import { useStreamFocus } from '@/hooks/useStreamFocus';
 import { useStreamSpiralPref } from '@/hooks/useStreamSpiralPref';
-import { useWediumPresentation } from '@/contexts/WediumPresentationContext';
+import { useWediumPresentation } from '@/contexts/DiscussionPresentationContext';
 
 interface TTScreenInnerProps {
   topicId: string;

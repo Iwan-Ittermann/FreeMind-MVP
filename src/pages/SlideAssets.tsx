@@ -15,7 +15,8 @@ import type { ChatRating, Opinion } from '@/types/graph';
 import { cn } from '@/lib/utils';
 import { Bell, CircleDot, HelpCircle, List, MessagesSquare, Settings } from 'lucide-react';
 import { calculateTTLayout } from '@/lib/tt-layout';
-import { WediumPresentationContext } from '@/contexts/WediumPresentationContext';
+import { DiscussionPresentationContext } from '@/contexts/DiscussionPresentationContext';
+import { getEvent } from '@/config/events/registry';
 
 /** Hidden, noindex screenshot frames for slides. Demo data only; reuses real components. */
 
@@ -276,9 +277,9 @@ function GraphFrame({ size, annotate, opinions = DEMO_OPINIONS, ratings = DEMO_R
       {anchors.hasCentreNode && (
         <style>{`.slide-frame [data-tt-node-id="${anchors.centre.id}"] { display: none !important; }`}</style>
       )}
-      <WediumPresentationContext.Provider value>
+      <DiscussionPresentationContext.Provider value={getEvent('wedium')!}>
         <OpinionGraph opinions={opinions} ratings={ratings} width={size} height={size} showLabels="none" chrome="naked" ttMode ttLandmarks={lm} nodePoints={points} showNodePoints={false} />
-      </WediumPresentationContext.Provider>
+      </DiscussionPresentationContext.Provider>
       <svg className="pointer-events-none absolute inset-0 text-foreground" width={size} height={size} aria-hidden>
         <defs>
           <filter id="slide-centre-star-glow" x="-70%" y="-70%" width="240%" height="240%">

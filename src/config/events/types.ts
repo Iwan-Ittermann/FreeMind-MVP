@@ -41,6 +41,13 @@ export interface EventConfig {
   simulation?: { dataset: 'ai' | 'august'; speed: number };
   mail: { templatePrefix: string; campaignFunction?: string };
   features: { polarizationPoll: boolean; lateSignup: boolean; atprotoMirror: boolean };
+  /** Optional partner/registration link shown to visitors without access. */
+  links?: { partner?: { href: string; label: string } };
+  /** Read-only time-lapse of the recorded discussion once the event has ended (planned). */
+  playback?: { enabled: boolean; speed: number };
   /** Set for dashboard-created events; registry events use app_settings phase. */
   phase?: EventPhase;
 }
+
+/** What the shared discussion renderer needs to style itself (events and the showcase sim). */
+export type DiscussionPresentation = Pick<EventConfig, 'slug' | 'presentation' | 'graph' | 'links'>;
