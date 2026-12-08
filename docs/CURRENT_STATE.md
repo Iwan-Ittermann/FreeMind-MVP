@@ -61,3 +61,5 @@ Signups, verified participants and campaign sends exist in unified `event_*` tab
 
 ## Discussion UI modules (2026-12-08)
 `src/components/tt/TTHeader.tsx` orchestrates the header and the menus in `src/components/tt/header`. `src/components/tt/TTSideTabs.tsx` orchestrates navigation and the opinion/chat/stream panels in `src/components/tt/panels`. Each keeps its controller mounted, preserving search, sort, expanded opinions, selected chats, notification preferences and the existing imperative handle. Views retain the existing markup, animations and translations; no auth, storage, rating or replay behavior changed.
+
+- `Discussion.tsx` delegates gate rules to `src/lib/discussion/gate.ts` (tested), viewport lock to `useDiscussionViewportLock`, and the unverified register prompt to `components/tt/discussion/TTRegisterPrompt`.
