@@ -15,10 +15,10 @@ Neue Datei `docs/OPEN_POINTS.md` (verlinkt aus `docs/REFACTORING.md` und `roadma
 
 **B. Voraussetzungen für den AT-Protocol-Wechsel**
 1. Entscheidungen von dir:
-   - Wird nur die Veröffentlichung nach außen verzögert oder auch die Anzeige in freemind?
-   - Regel für Freigabe und Mischen (Zeitfenster, Mindestgröße einer Gruppe).
-   - Erster Partner bzw. erster Space.
-   - Wer hostet die Accounts (eigener PDS oder fremder)?
+   - Entschieden: Nur die Veröffentlichung nach außen wird verzögert; in freemind bleibt alles sofort sichtbar.
+   - Vorschlag (flexibel, pro Event einstellbar): Beiträge sammeln, bis mindestens 10 aus mindestens 5 verschiedenen Identitäten vorliegen, frühestens nach 6 und spätestens nach 48 Stunden; Reihenfolge innerhalb der Gruppe zufällig, Zeitstempel auf die Gruppe gerundet. Unter der Mindestgröße wird weiter gewartet statt veröffentlicht.
+   - Entschieden: Erster Partner bzw. erster Space mit einem Klimawandel-Thema.
+   - Entschieden: Accounts laufen auf einem eigenen PDS.
 2. Sicherheitsprüfung vor dem Bau: Lässt sich über öffentliche Kennungen, Texte, Zeitpunkte oder DID-Daten erkennen, dass dieselbe Person in zwei Events geschrieben hat? Getestet bei wenig und viel Betrieb.
 3. Technische Grundlage: private Warteschlange (Outbox) mit festem Zufallsverzug, gemischte Veröffentlichung in Gruppen, Schutz vor doppelten Wiederholungen, eigenes Datenformat, Test mit einer zweiten App.
 
