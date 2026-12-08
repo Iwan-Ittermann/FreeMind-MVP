@@ -26,6 +26,7 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 | 2026-12-08 | pass | Shared participant/mail administration for historic and native events. 95 Vitest + 6 focused Deno tests pass (1 pre-existing skip); docs audit and typecheck pass. Browser verified Wedium rows/mail details and native join without e-mail → admin visibility → deletion, with no browser errors and zero remaining test signup/participant/delivery rows. Forged admin deletion rejected with 403. Synthetic event/roles removed. Actual access-mail delivery was not triggered. |
 | 2026-12-08 | pass | Legacy admin pages replaced by declarative `EventToolsPanel`; old admin routes redirect to `/admin/:slug`. Focused Vitest, docs audit and browser check of the tools tab. |
 | 2026-12-08 | pass | Admin-only PDS status and content-free test client documented. Four Deno tests, 21 focused Vitest tests, typecheck, docs audit and signed-in browser status pass; forged caller gets 403. Live identity creation remains blocked by PDS 401 at invite creation; no account/content/outbox row created. |
+| 2026-12-08 | pass | PDS admin secret corrected and generated test-handle length fixed. Five Deno tests pass; live invite creation, account creation, password sign-in and `getSession` succeed. One `atproto-test` identity exists, zero outbox rows, global publication switch remains `false`. |
 
 ### Documentation grading, 2026-12-06
 | Document | Grade | Evidence / correction |

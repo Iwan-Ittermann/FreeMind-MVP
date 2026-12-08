@@ -209,7 +209,7 @@
 ## AT Protocol: eigener PDS und sicherer Testlauf (8. Dezember 2026)
 - [x] Eigenen PDS erreichen und Version/Handle-Domain auslesen
 - [x] Admin-only Statusfunktion mit Outbox-Zählern und unverändert deaktiviertem Hauptschalter
-- [ ] Explizite Test-Identität mit Einmal-Invite, zufälligem Handle und verifizierter Sitzung ist gebaut; Live-Lauf blockiert durch PDS 401 beim Einmal-Invite (kein Konto, keine Beiträge oder Outbox-Einträge erzeugt)
+- [x] Explizite Test-Identität mit Einmal-Invite, zufälligem Handle und verifizierter Sitzung live erfolgreich; Handle-Längenregel korrigiert, fünf Deno-Tests bestanden, keine Beiträge oder Outbox-Einträge erzeugt
 - [ ] Nächste Phase: freiwillige Zustimmung, Übernahme ausgewählter Beiträge in die private Outbox und gemischte Freigabe
 
 ## Offene Punkte

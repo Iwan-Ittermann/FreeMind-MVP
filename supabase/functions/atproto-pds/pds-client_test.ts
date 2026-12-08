@@ -7,6 +7,14 @@ Deno.test("test identity uses only a PDS-provided handle domain", () => {
   assertEquals(input.email, "atproto-test-abc123@accounts.freemind.chat");
 });
 
+Deno.test("test identity keeps the PDS local handle part within 18 characters", () => {
+  const token = "abcdefghijklmnopqrstuvwx";
+  const input = testAccountInput({ availableUserDomains: [".pds.freemind.chat"] }, token, "not-a-real-password");
+  assertEquals(input.handle, "test-abcdefghijkl.pds.freemind.chat");
+  assertEquals(input.handle.split(".")[0].length <= 18, true);
+  assertEquals(input.email, `atproto-test-${token}@accounts.freemind.chat`);
+});
+
 Deno.test("test identity rejects a missing handle domain", () => {
   assertThrows(() => testAccountInput({}, "abc123", "secret"));
 });

@@ -23,7 +23,8 @@ export function testAccountInput(description: PdsDescription, token: string, pas
   const domain = description.availableUserDomains?.find((entry) => /^\.[a-z0-9.-]+$/i.test(entry));
   if (!domain) throw new Error("pds_handle_domain_missing");
   return {
-    handle: `test-${token}${domain}`,
+    // PDS service handles allow at most 18 characters before the domain.
+    handle: `test-${token.slice(0, 12)}${domain}`,
     email: `atproto-test-${token}@accounts.freemind.chat`,
     password,
   };
