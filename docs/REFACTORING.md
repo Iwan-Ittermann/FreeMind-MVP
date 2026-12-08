@@ -20,11 +20,12 @@
 - [x] Master dashboard: `/admin` opens on an Events tab (`src/components/admin/EventsOverviewPanel.tsx`) with one tile per registry event, fed only by `event_*` tables.
 - [x] Signup/confirm/admin/campaign/email-open functions use shared event storage; historic access fields are backfilled.
 - [x] `/admin/:slug` embeds the existing tools with role-based access; legacy routes remain aliases until component cleanup.
+- [x] Shared participant/mail administration (`EventUserManagement`, `EventMailOverview`) works for historic and native events, including legacy resend/ban/passphrase/IP actions and native resend/delete. Historic template/campaign/text/reporting tools remain embedded.
 
 ## Open steps (as of 2026-12-04)
 1. [x] Create-event dialog in the master dashboard (instead of editing `registry.ts`).
 2. [x] Edge-function writers write `event_*` tables directly (2026-12-06); historic ids, mail links and reporting preserved.
-3. [ ] Remove superfluous legacy dashboard tools; move kept tools into shared admin components; retire legacy admin routes.
+3. [ ] Participant/mail management is shared; move the remaining template, bulk-campaign, text and reporting tools into shared admin components, then retire legacy admin routes.
 4. [ ] Migrate remaining frontend/RPC readers, then retire compatibility mirrors and legacy signup/participant/campaign tables.
 5. [ ] Discussion, sim and graph strategy read the event config (landing pages stay hand-built).
 6. [x] Top-level auth concept decided and its core built: one passphrase per person, one account space per event, the device keeps the passphrase, logout forgets it everywhere (docs/LOGIN_CONCEPT.md).

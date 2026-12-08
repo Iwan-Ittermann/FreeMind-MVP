@@ -15,7 +15,12 @@
 | Campaigns and tracking | send-campaign-emails, wedium-campaign-emails, email-open |
 | Reporting/notifications | send-daily-brief, send-notification-digest |
 
-Reporting, moderation, templates, phase cutoffs, throttles, suppression, existing scopes and links stay available. New contact-free signup/contact functions were already on unified storage and remain unchanged. No campaigns or daily schedules were enabled by this refactor.
+Reporting, moderation, templates, phase cutoffs, throttles, suppression, existing scopes and links stay available. No campaigns or daily schedules were enabled by this refactor.
+
+## Shared user administration (2026-12-08)
+- `src/components/admin/EventUserManagement.tsx` uses unified rows and `signupAccessId()` to keep historic `legacy_id` references separate from native `id` references.
+- `contact-channel` admin resend now sends either a new confirmation (unconfirmed channel) or a fresh access mail (confirmed channel), without exposing addresses to the dashboard.
+- `event-user-admin` is admin-only and deletes only native signups scoped by both event slug and canonical signup ID. It removes that event's account, membership, deliveries and channel link while preserving a contact channel used by other events.
 
 ## Security and verification
 - All historic reads/updates/deletes include event and source filters; inserts force that scope server-side.
@@ -25,4 +30,4 @@ Reporting, moderation, templates, phase cutoffs, throttles, suppression, existin
 
 ## Remaining work
 - Replace frontend legacy readers and preference RPCs, then retire mirror triggers/tables.
-- Move retained admin tools into shared UI components; no tool removal was performed here.
+- Move retained template, bulk-campaign, text and reporting admin tools into shared UI components; participant/mail management is now shared.

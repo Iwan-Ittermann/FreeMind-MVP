@@ -39,8 +39,9 @@ export default function EventAdmin() {
     queryKey: ['event-admin', slug],
     enabled: !!ev && !!isAdmin,
     queryFn: async () => {
+      const signupColumns = `id, legacy_id, legacy_table, event_slug, email, created_at, confirmed_at, is_test${TOOLS[slug] ? ', passphrase' : ''}`;
       const [signups, participants, sends] = await Promise.all([
-        fetchEventRows<EventSignupRow>('event_signups', 'id, legacy_id, legacy_table, event_slug, email, created_at, confirmed_at, is_test, passphrase', slug),
+        fetchEventRows<EventSignupRow>('event_signups', signupColumns, slug),
         fetchEventRows<EventParticipantRow>('event_participants', 'event_slug, signup_id', slug),
         fetchEventRows<EventSendRow>('event_campaign_sends', 'event_slug, signup_id, campaign_key, opened_at', slug),
       ]);

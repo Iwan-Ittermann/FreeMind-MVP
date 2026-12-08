@@ -55,4 +55,4 @@ Signups, verified participants and campaign sends exist in unified `event_*` tab
 ## Admin
 
 - `/admin` (role-gated via `user_roles`): Events tab, reporting/moderation, topics, themes.
-- `/admin/:slug` (`src/pages/EventAdmin.tsx`): overview/signups/mail stats use `event_*`; the tools tab embeds the historic dashboards (templates, sends, texts, reporting, bans, IP protection). Their functions now also use unified storage; splitting the dashboard UI remains open.
+- `/admin/:slug` (`src/pages/EventAdmin.tsx`): overview and campaign stats use `event_*`. The shared `src/components/admin/EventUserManagement.tsx` provides search, test filtering, participant status, per-user mail history, resend/delete actions and (for historic events) bans, passphrase reveal and separately protected IP reveal. Native dashboard events use `event-user-admin` for admin-only deletion and `contact-channel` for confirmation/access resends; contact addresses stay hidden. The tools tab still embeds historic dashboards for templates, campaign sending, texts and reporting; splitting those remaining tools remains open.

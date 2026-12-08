@@ -23,6 +23,7 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 | 2026-12-02 | pass | Unified event tables introduced; DATA_MODEL.md added. |
 | 2026-12-05 | pass | Shared event join without e-mail, contact channels documented. |
 | 2026-12-06 | pass | 16 historic functions moved to unified storage; 92 Vitest + 6 Deno tests pass (1 pre-existing skip). Live test-user checks: all three dashboards, reporting, signup/retry, Wedium confirmation → login → membership → magic link, two campaign deliveries preserving IDs, old pixel opening, expired tokens and forged mail caller rejection. No browser runtime errors; build OK. Synthetic signup/account data removed; original event signup counts restored. Actual mailbox receipt was not verified. |
+| 2026-12-08 | pass | Shared participant/mail administration for historic and native events. 95 Vitest + 6 focused Deno tests pass (1 pre-existing skip); docs audit and typecheck pass. Browser verified Wedium rows/mail details and native join without e-mail → admin visibility → deletion, with no browser errors and zero remaining test signup/participant/delivery rows. Forged admin deletion rejected with 403. Synthetic event/roles removed. Actual access-mail delivery was not triggered. |
 
 ### Documentation grading, 2026-12-06
 | Document | Grade | Evidence / correction |
@@ -39,3 +40,13 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 | THEMES.md | current | Assets preserved; registry-wide theme selection marked target. |
 | README.md | current | New storage-refactor document linked. |
 | DOCS_RULES.md | current | Compatibility status and verification evidence recorded. |
+
+### Documentation grading, 2026-12-08
+| Document | Grade | Evidence / correction |
+|---|---|---|
+| CURRENT_STATE.md | current | Shared user administration and remaining embedded tools described as built. |
+| EVENTS.md | current | Per-event actions, native deletion and contact privacy match the UI/functions. |
+| REFACTORING.md | current | Participant/mail consolidation marked complete; remaining admin scope explicit. |
+| EDGE_FUNCTION_REFACTOR.md | current | Native ID boundary, resend behavior and admin-only deletion documented. |
+| DATA_MODEL.md | current | No schema change; unified tables and contact-channel model remain accurate. |
+| AUTH.md / LOGIN_CONCEPT.md | current | Admin login and passphrase/contact model unchanged. |

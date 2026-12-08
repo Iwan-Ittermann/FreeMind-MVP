@@ -36,3 +36,4 @@
 - Record historic campaign deliveries through the service-only `record_event_campaign_delivery` RPC, so retries preserve row IDs and opening history atomically.
 - Any change to routes, tables, RPCs, functions, mails or event config updates `docs/` in the same commit and passes `bun scripts/docs-audit.ts` (rules: `docs/DOCS_RULES.md`), so docs never drift from code.
 - Contact channels hang on the passphrase HMAC (`contact_channels`), never on an event identity, and carry no opinion text; login never depends on a channel, so joining without e-mail always works.
+- Event user administration uses `EventUserManagement` over unified IDs; native destructive actions go only through admin-only `event-user-admin`, while historic mail actions retain their scoped APIs, so every event shares UI without weakening compatibility.

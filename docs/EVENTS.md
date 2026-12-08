@@ -22,7 +22,7 @@ Defined in `src/config/events/types.ts`, registered in `src/config/events/regist
 - `/admin` – master: all events, status, signups, conversion, mail health.
 - `/admin/:slug` – per event: participants, mails/resend, text tokens, survey stats. Same components for every event, parameterized by slug.
 
-Today: `/admin/:slug` embeds the historic toolsets; component-level consolidation is still open (see REFACTORING.md). Historic aliases remain available.
+Today: `/admin/:slug` uses the shared participant/mail components below and still embeds historic template, campaign, text and reporting toolsets. Historic aliases remain available.
 
 ## Adding an event
 1. Create a draft in the master dashboard (stored in `events`, no code change).
@@ -33,7 +33,9 @@ Today: `/admin/:slug` embeds the historic toolsets; component-level consolidatio
 ## Event dashboards (`/admin/:slug`)
 
 - Each registry event has a `title` and an admin dashboard at `/admin/<slug>`. `main` is the August test (`/`, legacy admin `/aug-test/admin`).
-- The default "Werkzeuge" tab embeds the full legacy toolset (`src/pages/Admin2.tsx`, `src/pages/Admin3.tsx`, `src/pages/GutefrageAdmin.tsx`) with `embedded`, so templates, campaign sends, resends, passphrases, bans and polarization stay available.
+- The default "Werkzeuge" tab embeds the legacy toolset (`src/pages/Admin2.tsx`, `src/pages/Admin3.tsx`, `src/pages/GutefrageAdmin.tsx`) with `embedded`, so templates, bulk campaign sends, texts, reporting and polarization stay available.
+- "Anmeldungen" uses `src/components/admin/EventUserManagement.tsx` for every event: search/test filters, confirmation and participation, mail counts/details, resend and delete. Main/Wedium/Gutefrage keep their scoped resend/ban APIs; main/Wedium also retain passphrase and separately protected IP reveal. Native events can resend confirmation/access through `contact-channel` and delete their own signup through the admin-only `event-user-admin` function. Shared contact channels are never deleted with one event membership.
+- "Mails" uses `src/components/admin/EventMailOverview.tsx` for unified campaign delivery/open counts.
 - `admin2-overview`, `admin3-overview` and `gutefrage-admin` accept either the legacy password or a signed-in user with the `admin` role (`supabase/functions/_shared/admin-role.ts`). IP reveal still requires the separate IP password.
 - New events are created in the dashboard; historic events remain in `src/config/events/registry.ts`.
 

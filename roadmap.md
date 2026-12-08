@@ -1,5 +1,11 @@
 # Roadmap
 
+## Gemeinsame User-Verwaltung (8. Dezember 2026)
+- [x] Teilnehmer- und Mail-Verwaltung als gemeinsame Bausteine für historische und neue Events
+- [x] Suche, Testfilter, Teilnahme-/Mailstatus, Einzel-Maildetails und erneutes Senden
+- [x] Historische Passphrasen, IP-Schutz, Löschen und Sperren erhalten; native Zugänge admin-geschützt löschbar
+- [x] Wedium-Anzeige und nativer Ablauf „ohne E-Mail anmelden → im Admin sehen → löschen“ im Browser geprüft; Testdaten entfernt
+
 ## Edge-Function-Refactoring (6. Dezember 2026)
 - [x] Gemeinsame Event-Schreibwege mit stabilen alten IDs und getrennten Event-Abfragen
 - [x] 16 Funktionen für Anmeldung, Bestätigung, Admin-Werkzeuge, Kampagnen und Tracking umgestellt; Reporting erhalten
