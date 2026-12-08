@@ -3,6 +3,8 @@ import type { TTChatItem } from '@/hooks/useTTChats';
 
 export interface TTSideTabsHandle {
   openChat: (opinionId: string) => void;
+  /** Open any public chat read-only in the chat panel (replaces floating windows). */
+  openReadOnlyChat: (opinionAId: string, opinionBId: string) => void;
   openPanel: (panel: 'opinions' | 'stream' | 'chats') => void;
 }
 

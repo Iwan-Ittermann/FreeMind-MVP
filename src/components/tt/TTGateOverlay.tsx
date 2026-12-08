@@ -269,12 +269,6 @@ export function TTGateOverlay({
                 {countdownLine}
               </p>
             )}
-            <p className="mt-4 text-xs text-muted-foreground">
-              {t('tt.event.tryTestTopic')}{' '}
-              <a href="/test" className="text-primary hover:underline font-medium">
-                /test
-              </a>
-            </p>
           </>
         )}
       </div>

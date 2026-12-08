@@ -22,10 +22,9 @@ import { getPrefs, setPrefs } from '@/lib/tt-notification-prefs';
 import { GraphEdge, GraphNode } from '@/types/graph';
 import { supabase } from '@/integrations/supabase/client';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { FloatingChatManager, FloatingChatManagerHandle } from '@/components/chat/FloatingChatManager';
 import { TTHelpOverlay } from '@/components/tt/TTHelpOverlay';
 import { TTOnboardingTour } from '@/components/tt/TTOnboardingTour';
-import { useTutorialSteps } from '@/hooks/useTutorialSteps';
+import { useDiscussionTour } from '@/hooks/useDiscussionTour';
 
 import { TTGateOverlay } from '@/components/tt/TTGateOverlay';
 import { TTPolarizationPoll } from '@/components/tt/TTPolarizationPoll';
@@ -59,18 +58,17 @@ import type { TTBackgroundStyle } from '@/hooks/useBackgroundPref';
  * Single-topic mobile UI. This build is locked to the Helsinki event topic (7mm9);
  * multi-topic swipe/loop logic has been removed.
  */
-export default function TT({ mode = 'real', eventPreview = false, embedded = false, embedInteractive = false, presentationSlug, simDataset = 'social', graphBackground }: { simDataset?: SimDataset; mode?: 'test' | 'real' | 'sandbox' | 'archive' | 'sim'; eventPreview?: boolean; embedded?: boolean; embedInteractive?: boolean; presentationSlug?: string; graphBackground?: TTBackgroundStyle }) {
+export default function TT({ mode = 'real', eventPreview = false, embedded = false, embedInteractive = false, presentationSlug, simDataset = 'social', graphBackground }: { simDataset?: SimDataset; mode?: 'real' | 'sandbox' | 'archive' | 'sim'; eventPreview?: boolean; embedded?: boolean; embedInteractive?: boolean; presentationSlug?: string; graphBackground?: TTBackgroundStyle }) {
   useParams<{ topicId?: string }>(); // single-topic routes; params ignored
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user, loading: authLoading } = useAuth();
   const { isVerified } = useIsVerified();
   const isMobile = useIsMobile();
-  const chatManagerRef = useRef<FloatingChatManagerHandle>(null);
   const { topic, isLoading: topicLoading, config: eventConfig } = useEventTopic(mode === 'sim' && simDataset === 'august' ? 'sim-august' : mode);
   const { phase, gated: phaseGated, now } = useEventPhase(eventConfig);
   const { arrowMode } = useArrowModePref();
-  // Time phases apply to the real question only — /test stays open at all times.
+  // Time phases apply to the real question only.
   // Partner demo accounts (password-gated) may use the event topic before it opens.
   const demoAccess = useDemoAccess();
   const gated = mode === 'real' && phaseGated && !demoAccess;
@@ -91,10 +89,9 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
 
 
   const [helpOpen, setHelpOpen] = useState(false);
-  const [tourStep, setTourStep] = useState(0);
+  const tour = useDiscussionTour();
   const sideTabsRef = useRef<TTSideTabsHandle>(null);
-  const { steps: tourSteps, totalSteps: tourTotalSteps } = useTutorialSteps();
-  const activeTourStep = tourStep > 0 ? tourSteps[tourStep - 1] ?? null : null;
+  const activeTourStep = tour.active;
 
 
 
@@ -232,7 +229,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
 
   const handleEdgeClick = useCallback((edge: GraphEdge) => {
     if (isMobile) return;
-    chatManagerRef.current?.openReadOnlyChat(edge.source, edge.target);
+    sideTabsRef.current?.openReadOnlyChat(edge.source, edge.target);
   }, [isMobile]);
   const totalUnread = useMemo(() => {
     if (!unreadMap) return 0;
@@ -311,12 +308,6 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
           </div>
         )}
 
-        <FloatingChatManager
-          ref={chatManagerRef}
-          topicId={activeTopicId}
-          myOpinionId={ownOpinionId ?? undefined}
-          unreadMessageCounts={unreadMap}
-        />
 
         {/* Persistent chrome */}
         {!controlsVisible && <p className="absolute inset-x-6 top-7 z-20 text-center font-stream-editorial text-xl leading-snug text-foreground">{activeTopicTitle}</p>}
@@ -326,7 +317,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
           onMarkAllRead={markAllRead}
           activeTopicId={activeTopicId}
           onOpenHelp={() => setHelpOpen(true)}
-          onRestartTour={() => setTourStep(1)}
+          onRestartTour={() => tour.start()}
           onDeleteOpinion={isPlayground && hasOwnOpinion ? handleDeleteOwnOpinion : undefined}
           passphraseSwitch={isSim && !eventPreview}
           hideEventChannels={eventPreview}
@@ -343,7 +334,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
           nodePoints={activeData?.nodePoints}
           unreadCount={totalUnread}
           onActiveChatChange={setChatNodeId}
-          onPanelOpen={() => { setTourStep(0); setSelectedNode(null); }}
+          onPanelOpen={() => { tour.close(); setSelectedNode(null); }}
           onStreamActiveChange={setStreamActive}
           onGraphActiveChange={setGraphActive}
 
@@ -469,12 +460,12 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
 
 
         <TTOnboardingTour
-          open={tourStep > 0 && !!activeTourStep}
-          step={tourStep}
-          totalSteps={tourTotalSteps}
+          open={tour.open}
+          step={tour.step}
+          totalSteps={tour.totalSteps}
           text={activeTourStep?.text ?? ''}
-          onNext={() => setTourStep((s) => (s >= tourTotalSteps ? 0 : s + 1))}
-          onDone={() => setTourStep(0)}
+          onNext={tour.next}
+          onDone={tour.close}
         />
 
 

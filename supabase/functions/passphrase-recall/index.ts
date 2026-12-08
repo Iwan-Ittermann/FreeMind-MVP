@@ -1,5 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { eventSignups } from "../_shared/event-store.ts";
+import { eventSignups, type HistoricEvent } from "../_shared/event-store.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { loadTemplate } from "../_shared/email-template-store.ts";
 
@@ -17,6 +17,8 @@ function isValidEmail(e: string) {
 
 /** Throttle: at most one recall mail per address every 5 minutes. */
 const THROTTLE_MS = 5 * 60 * 1000;
+const RECALL_EVENTS: HistoricEvent[] = ["main", "wedium", "gutefrage"];
+const APP_PATH: Record<HistoricEvent, string> = { main: "/go", wedium: "/wedium/go", gutefrage: "/go" };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -31,10 +33,18 @@ Deno.serve(async (req) => {
       return Response.json({ status: "error", reason: "invalid_email" }, { status: 400, headers: corsHeaders });
     }
 
-    const { data: row } = await eventSignups(supabase, "main")
-      .select("id:legacy_id, email, confirmed_at, passphrase, last_passphrase_sent_at")
-      .ilike("email", cleaned)
-      .maybeSingle();
+    // Search every historic event; native events keep only a passphrase HMAC, so they cannot be recalled.
+    let row: { id: string; email: string; confirmed_at: string | null; passphrase: string | null; last_passphrase_sent_at: string | null } | null = null;
+    let event: HistoricEvent = "main";
+    for (const slug of RECALL_EVENTS) {
+      const { data } = await eventSignups(supabase, slug)
+        .select("id:legacy_id, email, confirmed_at, passphrase, last_passphrase_sent_at")
+        .ilike("email", cleaned)
+        .limit(1)
+        .maybeSingle();
+      if ((data as typeof row)?.confirmed_at && (data as typeof row)?.passphrase) { row = data as typeof row; event = slug; break; }
+    }
+    const appUrl = `${SITE_URL}${APP_PATH[event]}`;
 
     // Always answer the same way — no email enumeration.
     const ok = Response.json({ status: "ok" }, { headers: corsHeaders });
@@ -47,11 +57,11 @@ Deno.serve(async (req) => {
     const recipient = String(row.email).split("#")[0];
     const tpl = await loadTemplate(supabase, "signup-passphrase", {
       passphrase: row.passphrase,
-      appUrl: `${SITE_URL}/go`,
+      appUrl,
     }, {
       subject: "Deine Passphrase für freemind",
       heading: "Deine Passphrase",
-      body: `Hier ist deine Passphrase:\n\n\`${row.passphrase}\`\n\nEs braucht nur einen Satz von dir, damit jemand anders die Welt kurz anders sieht.\n\n[Zur Diskussion](${SITE_URL}/go)`,
+      body: `Hier ist deine Passphrase:\n\n\`${row.passphrase}\`\n\nEs braucht nur einen Satz von dir, damit jemand anders die Welt kurz anders sieht.\n\n[Zur Diskussion](${appUrl})`,
     });
 
     const res = await fetch(`${SUPABASE_URL}/functions/v1/send-transactional-email`, {
@@ -60,8 +70,8 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         templateName: "signup-passphrase",
         recipientEmail: recipient,
-        idempotencyKey: `passphrase-recall-${row.id}-${Math.floor(Date.now() / THROTTLE_MS)}`,
-        templateData: { ...tpl, passphrase: row.passphrase, appUrl: `${SITE_URL}/go` },
+        idempotencyKey: `passphrase-recall-${event}-${row.id}-${Math.floor(Date.now() / THROTTLE_MS)}`,
+        templateData: { ...tpl, passphrase: row.passphrase, appUrl },
       }),
     });
     if (!res.ok) {
@@ -69,7 +79,7 @@ Deno.serve(async (req) => {
       return ok;
     }
 
-    await eventSignups(supabase, "main")
+    await eventSignups(supabase, event)
       .update({ last_passphrase_sent_at: new Date().toISOString() })
       .eq("legacy_id", row.id);
 

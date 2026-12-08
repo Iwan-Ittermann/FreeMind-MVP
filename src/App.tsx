@@ -26,7 +26,6 @@ import Sogehts from "./pages/Sogehts";
 import Bericht from "./pages/Bericht";
 import NotificationsPage from "./pages/Notifications";
 import PassphraseRecall from "./pages/PassphraseRecall";
-import SimPage from "./pages/SimPage";
 import SlideAssets from "./pages/SlideAssets";
 
 
@@ -66,8 +65,8 @@ function AppRoutes() {
       <Route path="/gutefrage/admin" element={<Navigate to="/admin/gutefrage" replace />} />
       <Route path="/go" element={<EventGo />} />
       <Route path="/aug-test" element={<Discussion mode="archive" />} />
-      <Route path="/test" element={<Discussion mode="test" />} />
-      <Route path="/sim" element={<SimPage />} />
+      <Route path="/test" element={<Navigate to="/" replace />} />
+      <Route path="/sim" element={<Navigate to="/go" replace />} />
       <Route path="/confirm" element={<Confirm />} />
 
       <Route path="/unsubscribe" element={<Unsubscribe />} />

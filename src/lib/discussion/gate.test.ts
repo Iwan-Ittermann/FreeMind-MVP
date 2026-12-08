@@ -21,7 +21,4 @@ describe('resolveGateVariant', () => {
     expect(resolveGateVariant({ ...base, isPlayground: true, isVerified: false })).toBe('submit');
     expect(resolveGateVariant({ ...base, isPlayground: true, sandboxGateClosed: true })).toBeNull();
   });
-  it('asks for the passphrase on /test when unverified', () => {
-    expect(resolveGateVariant({ ...base, mode: 'test', isVerified: false })).toBe('login');
-  });
 });

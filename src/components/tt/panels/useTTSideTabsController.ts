@@ -62,6 +62,13 @@ export function useTTSideTabsController(
         setActiveAllChat(null);
         setActiveChatOpinionId(opinionId);
       },
+      openReadOnlyChat(opinionAId: string, opinionBId: string) {
+        setTab('chats');
+        setChatScope('all');
+        setActiveChatOpinionId(null);
+        setActiveAllChat({ id: `${opinionAId}:${opinionBId}`, opinionAId, opinionBId, title: null, opinionAText: '', opinionBText: '', lastMessage: null, lastMessageAt: null, messageCount: 0 });
+        onPanelOpen?.();
+      },
       openPanel(panel: 'opinions' | 'stream' | 'chats') {
         setActiveAllChat(null);
         setActiveChatOpinionId(null);

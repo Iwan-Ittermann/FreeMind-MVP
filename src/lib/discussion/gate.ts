@@ -30,7 +30,6 @@ export function resolveGateVariant(i: GateInput): GateVariant {
     if (i.phase === 'submission') return 'waiting';
     return null;
   }
-  if (i.mode === 'test' && !i.isVerified) return i.passphraseLoginEnabled ? 'login' : null;
   if (!i.isVerified) return null;
   if (!i.hasOwnOpinion) return 'submit';
   return null;

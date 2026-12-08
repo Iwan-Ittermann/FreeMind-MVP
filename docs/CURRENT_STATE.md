@@ -10,7 +10,7 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 | `/wedium`, `/wedium/go`, `/wedium/confirm`, `/wedium/admin`→`/admin/wedium` | Wedium, EventGo(eventSlug="wedium"), Confirm, redirect | Wedium event (own look, own account scope) |
 | `/gutefrage`, `/gutefrage/confirm`, `/gutefrage/admin`→`/admin/gutefrage` | Gutefrage, Confirm, redirect | Pre-registration funnel with attribution |
 | `/aug-test`, `/aug-test/admin`→`/admin/main` | Discussion(archive), redirect | August pilot archive / silent playground |
-| `/test`, `/sim` | Discussion(test), SimPage | Test topic, 72 h replay landing |
+| `/test`, `/sim` | Redirects | Retired; redirect to `/` and `/go` |
 | `/admin`, `/admin/:slug` | Admin, EventAdmin | Role-gated master and event dashboards |
 | `/:slug/join`, `/:slug/confirm` | EventJoin, EventConfirm | Contact-free join and optional channel confirmation for database-created events |
 | `/confirm`, `/unsubscribe`, `/passphrase-vergessen`, `/legal`, `/faq`, `/sogehts`, `/bericht`, `/benachrichtigungen`, `/slide-assets` | misc | DOI, mail opt-out, recall, legal, help, report, notification prefs, slide export (noindex) |
@@ -63,3 +63,8 @@ Signups, verified participants and campaign sends exist in unified `event_*` tab
 `src/components/tt/TTHeader.tsx` orchestrates the header and the menus in `src/components/tt/header`. `src/components/tt/TTSideTabs.tsx` orchestrates navigation and the opinion/chat/stream panels in `src/components/tt/panels`. Each keeps its controller mounted, preserving search, sort, expanded opinions, selected chats, notification preferences and the existing imperative handle. Views retain the existing markup, animations and translations; no auth, storage, rating or replay behavior changed.
 
 - `Discussion.tsx` delegates gate rules to `src/lib/discussion/gate.ts` (tested), viewport lock to `useDiscussionViewportLock`, and the unverified register prompt to `components/tt/discussion/TTRegisterPrompt`.
+
+## Cleanup 2026-12-08
+- Floating desktop chat windows removed; clicking a graph edge opens that chat read-only in the chat side panel (`TTSideTabsHandle.openReadOnlyChat`).
+- `/test` and `/sim` retired (redirects); Discussion `mode="test"` removed. Tour state lives in `useDiscussionTour`.
+- `passphrase-recall` searches confirmed signups of main, wedium and gutefrage. Native DB events store only a passphrase HMAC, so their passphrase cannot be re-sent; recovery there needs a reset flow.
