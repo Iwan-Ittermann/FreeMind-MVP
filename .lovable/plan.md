@@ -7,7 +7,7 @@
 ## 2. Fake-Tab neu
 - Bezieht sich nur auf das eine Thema des Events. Das Thema wird über die bestehende Zuordnung des Events ermittelt (Einstellung `<scope>_topic_short_code`). Gibt es kein Thema, erscheint ein Hinweis statt des Formulars.
 - Eingabe: „Anzahl" (1–50) + Knopf „Generieren". Die KI schreibt passend zur Eventfrage so viele unterschiedliche, kurze Meinungen und legt sie als Fake-Nodes an.
-- Darunter steht eine Liste aller Fake-Nodes des Themas mit Text und einem Löschknopf pro Eintrag (mit Rückfrage). Die alte Einzel-Eingabe, Bearbeitung und Themenauswahl entfallen. Der vorhandene Schalter „Fake-Nodes ausblenden" bleibt.
+- Darunter steht eine Liste aller Fake-Nodes des Themas mit Text und einem Löschknopf pro Eintrag (mit Rückfrage). Die Einzeleingabe bleibt zusätzlich erhalten; Bearbeitung und Themenauswahl entfallen. Der vorhandene Schalter „Fake-Nodes ausblenden" bleibt.
 
 ## 3. Endspurt-Fokus ausgegraut
 - Der Endspurt-Block im Werkzeuge-Tab bleibt sichtbar, ist aber deaktiviert (ausgegraut, nicht klickbar) und trägt den Hinweis „vorerst deaktiviert". Die Endspurt-Mailvorlage selbst bleibt unverändert.
