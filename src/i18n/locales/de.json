@@ -643,6 +643,28 @@
       "deleted": "Event gelöscht",
       "deleteError": "Event konnte nicht gelöscht werden"
     },
+    "atproto": {
+      "title": "AT Protocol / PDS",
+      "description": "Infrastruktur-Test für den eigenen PDS. Es werden keine Meinungen, Chats oder Bewertungen veröffentlicht.",
+      "publicationOff": "Keine automatische Veröffentlichung",
+      "server": "Server",
+      "health": "Status",
+      "reachable": "Erreichbar · Version {{version}}",
+      "unreachable": "Nicht erreichbar",
+      "outbox": "Warteschlange",
+      "outboxValue": "{{total}} gesamt · {{pending}} wartend · {{published}} veröffentlicht · {{failed}} fehlgeschlagen",
+      "switch": "Hauptschalter",
+      "on": "An",
+      "off": "Aus",
+      "notConfigured": "Das PDS-Admin-Passwort ist nicht hinterlegt.",
+      "createTest": "Test-Identität anlegen",
+      "testing": "Test-Identität wird geprüft …",
+      "refresh": "Status aktualisieren",
+      "statusError": "Der PDS-Status konnte nicht geladen werden.",
+      "testError": "Der PDS-Test ist fehlgeschlagen. Es wurde kein Inhalt veröffentlicht.",
+      "testSuccess": "Test-Identität angelegt und Anmeldung verifiziert.",
+      "noContentPublished": "Sitzung bestätigt · kein Inhalt veröffentlicht"
+    },
     "eventAdmin": {
       "tabTools": "Werkzeuge",
       "title": "Event-Dashboard: {{slug}}",

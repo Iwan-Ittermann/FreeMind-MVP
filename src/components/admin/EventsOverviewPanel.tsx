@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { fetchEventRows as fetchAll } from '@/lib/admin/fetch-event-rows';
 import { useAllEvents } from '@/hooks/useAllEvents';
 import { CreateEventDialog } from './CreateEventDialog';
+import { AtprotoStatusPanel } from './AtprotoStatusPanel';
 import { aggregateEventStats, emptyStats } from '@/lib/admin/event-stats';
 
 /** Master dashboard: one tile per registry event, fed only by unified event_* tables. */
@@ -40,6 +41,7 @@ export function EventsOverviewPanel() {
 
   return (
     <div className="space-y-4">
+    <AtprotoStatusPanel />
     <div className="flex items-center justify-end gap-3 flex-wrap">{msg && <p role={msg.ok ? 'status' : 'alert'} className={`text-sm ${msg.ok ? 'text-primary' : 'text-destructive'}`}>{msg.text}</p>}<CreateEventDialog existing={events.map((e) => e.slug)} /></div>
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {events.map((ev) => {

@@ -95,6 +95,6 @@ Migration path: edge functions now write unified tables. Temporary bidirectional
 ## AT Protocol add-on (2026-12-08, nothing published)
 | Table | Status | Purpose |
 |---|---|---|
-| atproto_identities | foundation | Event-local public identity (`event_slug`, opaque `internal_ref`, later `did`/`handle`/`key_ref`). Service role only. |
+| atproto_identities | active | Event-local public identity (`event_slug`, opaque `internal_ref`, `did`/`handle`, later `key_ref`). Service role only. Explicit PDS tests use reserved scope `atproto-test`; no credentials are stored. |
 | atproto_batches | foundation | Mixed publication groups with item/identity counts and rounded timestamp. Service role only. |
 | atproto_outbox | foundation | Private queue: `record_kind`, `source_id`, `payload`, `release_after`/`release_deadline`, unique `idempotency_key`. Service role only; gated by `app_settings.atproto_enabled` (default `false`). |

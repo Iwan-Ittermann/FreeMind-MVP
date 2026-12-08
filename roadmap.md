@@ -206,5 +206,11 @@
 - [x] /admin nur Events + Reporting; Fake/Theme/Tutorial nach /admin/:slug; Topics, Nodes, Danger entfernt
 - [ ] Theme/Tutorial pro Event speichern statt global
 
+## AT Protocol: eigener PDS und sicherer Testlauf (8. Dezember 2026)
+- [x] Eigenen PDS erreichen und Version/Handle-Domain auslesen
+- [x] Admin-only Statusfunktion mit Outbox-Zählern und unverändert deaktiviertem Hauptschalter
+- [x] Explizite Test-Identität mit Einmal-Invite, zufälligem Handle und verifizierter Sitzung; keine Beiträge oder Outbox-Einträge
+- [ ] Nächste Phase: freiwillige Zustimmung, Übernahme ausgewählter Beiträge in die private Outbox und gemischte Freigabe
+
 ## Offene Punkte
 Siehe [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) (Rest-Aufräumen nur dokumentiert; AT-Voraussetzungen).
