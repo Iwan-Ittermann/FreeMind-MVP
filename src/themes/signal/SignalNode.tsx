@@ -2,7 +2,7 @@ import { memo, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { SemanticNodeToken, SemanticZone } from '../types';
-import { useWediumPresentation } from '@/contexts/DiscussionPresentationContext';
+import { useGraphVisuals } from '@/contexts/DiscussionPresentationContext';
 import wediumNode from '@/assets/wedium-node.png.asset.json';
 import { wediumPersonUrl } from '@/lib/wedium-people';
 import type { OpinionAnimationData } from '@/hooks/useTopicData';
@@ -147,7 +147,7 @@ export const SignalNode = memo(function SignalNode({
   onClick, onPointerDown, onMouseEnter, onMouseLeave,
 }: SignalNodeProps) {
   const { t } = useTranslation();
-  const wedium = useWediumPresentation();
+  const wedium = useGraphVisuals().nodeStyle === 'wedium-avatars';
   const shapeSet = ZONE_SHAPE;
   const showInactive = ttMode && token.isInactive && !token.isCurrentUser && !token.isBot;
   // TT mode: every opinion is a star, brightness by highscore rank.

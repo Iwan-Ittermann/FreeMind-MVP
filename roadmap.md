@@ -5,8 +5,8 @@
 - [x] Eigene Config für die Showcase-Sim (kein Hauptevent)
 - [x] /go und /wedium/go übergeben nur noch den Event-Slug; Einbettungslinks bleiben gültig
 - [x] Layout-Strategien mit Rückfall auf das heutige Layout
-- [ ] Graph zeichnet Ringzahl/Node-Stil/Hintergrund direkt aus der Config (heute noch über Wedium-Darstellung)
-- [ ] Lesendes Playback abgeschlossener Events (zuerst August-Test) plus Dashboard-Schalter
+- [x] Graph zeichnet Ringzahl, Hintergrund und Node-Stil direkt aus der Config
+- [ ] SPÄTER (Erinnerung am 10. Dezember 2026): Lesendes Playback abgeschlossener Events (zuerst August-Test) plus Dashboard-Schalter
 
 ## Gemeinsame User-Verwaltung (8. Dezember 2026)
 - [x] Teilnehmer- und Mail-Verwaltung als gemeinsame Bausteine für historische und neue Events

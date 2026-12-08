@@ -14,7 +14,7 @@ import type { ChatArrow } from '@/hooks/useChatArrows';
 import { useBackgroundPref } from '@/hooks/useBackgroundPref';
 import type { SpiralPoint } from '@/lib/stream-spiral';
 import { SPIRAL_MAX_R, STREAM_ARM_COUNT, STREAM_ARM_TURNS, spiralArmPosition } from '@/lib/stream-spiral';
-import { useWediumPresentation } from '@/contexts/DiscussionPresentationContext';
+import { useGraphVisuals } from '@/contexts/DiscussionPresentationContext';
 
 /** Daten für die Stream-Spirale (Einheitsraum, Zentrum 0/0, blauer Ring = 300). */
 export interface StreamSpiralOverlay {
@@ -72,7 +72,7 @@ export function SignalRenderer({
   chatArrows,
   streamSpiral,
 }: SignalRendererProps) {
-  const wedium = useWediumPresentation();
+  const wedium = useGraphVisuals().background === 'wedium-rings';
   const nodeMap = useMemo(() => new Map(nodes.map(n => [n.id, n])), [nodes]);
   const { bgStyle } = useBackgroundPref();
   const [hidePendingEdges] = useHidePendingEdges();

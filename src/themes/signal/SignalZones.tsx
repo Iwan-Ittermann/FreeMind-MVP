@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWediumPresentation } from '@/contexts/DiscussionPresentationContext';
+import { useGraphVisuals } from '@/contexts/DiscussionPresentationContext';
 import { SemanticZoneToken } from '../types';
 import { LayoutConfig } from '@/types/graph';
 
@@ -11,7 +11,8 @@ interface SignalZonesProps {
 
 export const SignalZones = forwardRef<SVGGElement, SignalZonesProps>(function SignalZones({ zones, config }, ref) {
   const { t } = useTranslation();
-  const wedium = useWediumPresentation();
+  const visuals = useGraphVisuals();
+  const wedium = visuals.background === 'wedium-rings';
   const cx = config.centerX;
   const cy = config.centerY;
   const r = config.outerRadius;
@@ -119,7 +120,7 @@ export const SignalZones = forwardRef<SVGGElement, SignalZonesProps>(function Si
           Wedium presentation: 20 rings at slightly thicker stroke (decorative only). */}
       {(() => {
         const minR = config.nodeRadius * 2;
-        const ringCount = wedium ? 20 : 10;
+        const ringCount = visuals.ringCount;
         const zoneColors: Record<string, string> = {
           respectful: 'rgba(255, 255, 255, 0.16)',
           moderate: 'rgba(255, 255, 255, 0.12)',

@@ -10,7 +10,7 @@ import { useChatArrows } from '@/hooks/useChatArrows';
 import { useBackgroundPref, type TTBackgroundStyle } from '@/hooks/useBackgroundPref';
 import { useStreamFocus } from '@/hooks/useStreamFocus';
 import { useStreamSpiralPref } from '@/hooks/useStreamSpiralPref';
-import { useWediumPresentation } from '@/contexts/DiscussionPresentationContext';
+import { useGraphVisuals } from '@/contexts/DiscussionPresentationContext';
 
 interface TTScreenInnerProps {
   topicId: string;
@@ -52,7 +52,7 @@ function TTScreenInnerImpl({
   fitScale = 1,
 }: TTScreenInnerProps) {
   const { t } = useTranslation();
-  const wedium = useWediumPresentation();
+  const wedium = useGraphVisuals().background === 'wedium-rings';
   const { user } = useAuth();
   const { data, activeChats, messageAnimations, opinionAnimations } = useTopicData(topicId);
   const { data: chatArrows } = useChatArrows(topicId);

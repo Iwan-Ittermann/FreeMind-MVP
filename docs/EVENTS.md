@@ -49,7 +49,7 @@ Every dashboard event gets two shared pages: `/:slug/join` (neutral join form, e
 
 `Discussion` receives an event slug (`presentationSlug`) and resolves it through
 `resolveDiscussionPresentation` (`src/contexts/DiscussionPresentationContext.tsx`).
-Renderer components read `presentation`, `graph` and `links.partner` from that context.
+Renderer components read `presentation`, `graph` and `links.partner` from that context; graph rings (`ringCount`), backdrop (`background`) and node look (`nodeStyle`) come from `useGraphVisuals()`.
 Without a slug the standalone showcase simulation config (`src/config/simulation.ts`, slug
 `showcase-sim`) is used; it is not an event. Graph layout strategies resolve through
 `src/lib/graph-algorithms` (only `disagreement-polar` is implemented; others fall back).

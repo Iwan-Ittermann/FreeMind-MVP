@@ -13,3 +13,6 @@ export function resolveDiscussionPresentation(slug?: string): DiscussionPresenta
 
 export const useDiscussionPresentation = () => useContext(DiscussionPresentationContext);
 export const useWediumPresentation = () => useContext(DiscussionPresentationContext).presentation === 'wedium';
+
+/** Graph visuals of the current discussion (rings, backdrop, node style). */
+export const useGraphVisuals = () => useContext(DiscussionPresentationContext).graph.visuals;
