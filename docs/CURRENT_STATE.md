@@ -54,5 +54,6 @@ Signups, verified participants and campaign sends exist in unified `event_*` tab
 
 ## Admin
 
-- `/admin` (role-gated via `user_roles`): Events tab, reporting/moderation, topics, themes.
+- `/admin` (role-gated via `user_roles`): only the Events tab and cross-event Reporting/moderation, so flags from all events are seen in one place. Topics, node deletion and the global database reset (`reset-database`) were removed 2026-12-08.
+- `/admin/:slug` also hosts Fake, Theme and Tutorial tabs; Theme and Tutorial still write global settings and show a warning that they affect all events.
 - `/admin/:slug` (`src/pages/EventAdmin.tsx`): overview and campaign stats use `event_*`. The shared `src/components/admin/EventUserManagement.tsx` provides search, test filtering, participant status, per-user mail history, resend/delete actions and (for historic events) bans, passphrase reveal and separately protected IP reveal. Native dashboard events use `event-user-admin` for admin-only deletion and `contact-channel` for confirmation/access resends; contact addresses stay hidden. The tools tab still embeds historic dashboards for templates, campaign sending, texts and reporting; splitting those remaining tools remains open.

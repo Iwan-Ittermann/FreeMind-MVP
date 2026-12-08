@@ -14,6 +14,10 @@ import { aggregateCampaigns } from '@/lib/admin/campaign-stats';
 import { EventUserManagement } from '@/components/admin/EventUserManagement';
 import { EventMailOverview } from '@/components/admin/EventMailOverview';
 import { EventToolsPanel } from '@/components/admin/EventToolsPanel';
+import { FakeNodesPanel } from '@/components/admin/FakeNodesPanel';
+import { ThemePanel } from '@/components/admin/ThemePanel';
+import { TutorialSettingsPanel } from '@/components/admin/TutorialSettingsPanel';
+import { AlertTriangle } from 'lucide-react';
 import { EVENT_TOOLS } from '@/lib/admin/event-tools';
 import { supabase } from '@/integrations/supabase/client';
 import type { ContactChannelInfo, EventParticipantRow, EventSendRow, EventSignupRow } from '@/lib/admin/user-management';
@@ -96,6 +100,9 @@ export default function EventAdmin() {
               <TabsTrigger value="overview">{t('admin.eventAdmin.tabOverview')}</TabsTrigger>
               <TabsTrigger value="people">{t('admin.eventAdmin.tabPeople')}</TabsTrigger>
               <TabsTrigger value="mails">{t('admin.eventAdmin.tabMails')}</TabsTrigger>
+              <TabsTrigger value="fake">{t('admin.eventAdmin.tabFake')}</TabsTrigger>
+              <TabsTrigger value="theme">{t('admin.eventAdmin.tabTheme')}</TabsTrigger>
+              <TabsTrigger value="tutorial">{t('admin.eventAdmin.tabTutorial')}</TabsTrigger>
             </TabsList>
 
             {EVENT_TOOLS[slug] && <TabsContent value="tools"><EventToolsPanel slug={slug} /></TabsContent>}
@@ -120,6 +127,9 @@ export default function EventAdmin() {
               <EventUserManagement slug={slug} signups={data.signups} participants={data.participants} sends={data.sends} channels={data.channels} onRefresh={() => refetch()} />
             </TabsContent>
             <TabsContent value="mails"><EventMailOverview campaigns={view.campaigns} /></TabsContent>
+            <TabsContent value="fake"><div className="max-w-2xl"><FakeNodesPanel /></div></TabsContent>
+            <TabsContent value="theme"><div role="alert" className="mb-4 flex gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"><AlertTriangle className="h-4 w-4 shrink-0" />{t('admin.eventAdmin.globalWarning')}</div><ThemePanel /></TabsContent>
+            <TabsContent value="tutorial"><div className="max-w-2xl"><div role="alert" className="mb-4 flex gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"><AlertTriangle className="h-4 w-4 shrink-0" />{t('admin.eventAdmin.globalWarning')}</div><TutorialSettingsPanel /></div></TabsContent>
           </Tabs>
         )}
       </main>

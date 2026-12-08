@@ -188,3 +188,7 @@
 - [x] Event-Dashboard zeigt Kontakt-Art (ohne Adressen) mit „Erneut senden"
 - [ ] Telegram-Kanal — wartet auf Verbindung eines Telegram-Bots
 - [ ] WhatsApp-Kanal — wartet auf WhatsApp-Business- oder Twilio-Konto
+
+## Admin-Aufräumen (8. Dezember 2026)
+- [x] /admin nur Events + Reporting; Fake/Theme/Tutorial nach /admin/:slug; Topics, Nodes, Danger entfernt
+- [ ] Theme/Tutorial pro Event speichern statt global

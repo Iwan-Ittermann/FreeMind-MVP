@@ -9,16 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { ReportCard } from '@/components/moderation/ReportCard';
 import { AuditLogTable } from '@/components/moderation/AuditLogTable';
-import { TopicPanel } from '@/components/admin/TopicPanel';
-import { EventTextsEditor } from '@/components/admin/EventTextsEditor';
-import { supabase as sbClient } from '@/integrations/supabase/client';
 import { EventsOverviewPanel } from '@/components/admin/EventsOverviewPanel';
-import { EventPhasePanel } from '@/components/admin/EventPhasePanel';
-import { TutorialSettingsPanel } from '@/components/admin/TutorialSettingsPanel';
-import { FakeNodesPanel } from '@/components/admin/FakeNodesPanel';
-import { NodeManagementPanel } from '@/components/admin/NodeManagementPanel';
-import { ThemePanel } from '@/components/admin/ThemePanel';
-// removed AIBotPanel // from '@/components/admin/AIBotPanel';
 import { AuthDialog } from '@/components/AuthDialog';
 import { useReports } from '@/hooks/useReports';
 import { useGrantAdminRole, useIsAdmin } from '@/hooks/useAdminRole';
@@ -34,7 +25,6 @@ export default function Admin() {
   const { user, loading: authLoading } = useAuth();
   const { data: isAdmin, isLoading: isAdminLoading } = useIsAdmin();
   const [password, setPassword] = useState('');
-  const [isResetting, setIsResetting] = useState(false);
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const grantAdminRole = useGrantAdminRole();
   const queryClient = useQueryClient();
@@ -55,30 +45,6 @@ export default function Admin() {
     }
   };
 
-  const handleResetDatabase = async () => {
-    const enteredPassword = prompt('Enter admin password to confirm database reset:');
-    if (!enteredPassword) return;
-    
-    if (!confirm('Are you sure you want to reset the database? This will delete ALL opinions, chats, messages, ratings, and requests. This cannot be undone!')) {
-      return;
-    }
-
-    setIsResetting(true);
-    try {
-      const { error } = await supabase.functions.invoke('reset-database', {
-        body: { password: enteredPassword },
-      });
-
-      if (error) throw error;
-
-      toast.success(t('admin.toast.dbReset'));
-      queryClient.invalidateQueries();
-    } catch (err: any) {
-      toast.error(err.message || t('admin.toast.failedToReset'));
-    } finally {
-      setIsResetting(false);
-    }
-  };
 
   const pendingReports = reports.filter((r) => r.status === 'Unreviewed' || r.status === 'In-Review');
   const reviewedReports = reports.filter((r) => r.status === 'No-Suspicion' || r.status === 'Suspicion');
@@ -200,26 +166,6 @@ export default function Admin() {
                     <LayoutGrid className="w-4 h-4 mr-1" />
                     {t('admin.events.tab')}
                   </TabsTrigger>
-                  <TabsTrigger value="topics" className="flex-shrink-0">
-                    <Layers className="w-4 h-4 mr-1" />
-                    Topics
-                  </TabsTrigger>
-                  <TabsTrigger value="nodes" className="flex-shrink-0">
-                    <CircleDot className="w-4 h-4 mr-1" />
-                    Nodes
-                  </TabsTrigger>
-                  <TabsTrigger value="fake-nodes" className="flex-shrink-0">
-                    <Bot className="w-4 h-4 mr-1" />
-                    Fake
-                  </TabsTrigger>
-                  <TabsTrigger value="theme" className="flex-shrink-0">
-                    <Palette className="w-4 h-4 mr-1" />
-                    Theme
-                  </TabsTrigger>
-                  <TabsTrigger value="tutorials" className="flex-shrink-0">
-                    <GraduationCap className="w-4 h-4 mr-1" />
-                    Tutorials
-                  </TabsTrigger>
                   <TabsTrigger value="reporting" className="relative flex-shrink-0">
                     <AlertTriangle className="w-4 h-4 mr-1" />
                     Reporting
@@ -232,55 +178,16 @@ export default function Admin() {
                       </Badge>
                     )}
                   </TabsTrigger>
-                  <TabsTrigger value="danger" className="text-destructive flex-shrink-0">
-                    <Trash2 className="w-4 h-4 mr-1" />
-                    Danger
-                  </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="events">
                   <EventsOverviewPanel />
                 </TabsContent>
 
-                <TabsContent value="topics">
-                  <div className="mb-6">
-                    <EventPhasePanel />
-                  </div>
-                  <EventTextsEditor
-                    scope="main"
-                    hint="Gilt nur für die Startseite / und allgemeine freemind-Mails ({{eventQuestion}}, {{eventDate}}). wedium und Gutefrage haben eigene Admin-Seiten."
-                    load={async () => {
-                      const { data } = await sbClient.from('app_settings').select('key, value').like('key', 'main_%');
-                      return Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
-                    }}
-                    save={async (values) => {
-                      const rows = Object.entries(values).map(([key, value]) => ({ key, value: value.trim() }));
-                      const { error } = await sbClient.from('app_settings').upsert(rows, { onConflict: 'key' });
-                      return !error;
-                    }}
-                  />
-                  <TopicPanel />
-                </TabsContent>
 
-                <TabsContent value="nodes">
-                  <NodeManagementPanel />
-                </TabsContent>
 
-                <TabsContent value="fake-nodes">
-                  <div className="max-w-2xl">
-                    <FakeNodesPanel />
-                  </div>
-                </TabsContent>
 
-                <TabsContent value="theme">
-                  <ThemePanel />
-                </TabsContent>
 
-                <TabsContent value="tutorials">
-                  <div className="max-w-2xl">
-                    <TutorialSettingsPanel />
-                  </div>
-                </TabsContent>
 
                 <TabsContent value="reporting">
                   <Tabs defaultValue="pending" className="w-full">
@@ -346,37 +253,6 @@ export default function Admin() {
                   </Tabs>
                 </TabsContent>
 
-                <TabsContent value="danger">
-                  <div className="max-w-md">
-                    <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-6">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
-                          <Trash2 className="w-5 h-5 text-destructive" />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-destructive">Danger Zone</h3>
-                          <p className="text-sm text-muted-foreground">
-                            Irreversible actions
-                          </p>
-                        </div>
-                      </div>
-                      
-                      <p className="text-sm text-muted-foreground mb-4">
-                        This will permanently delete all opinions, chats, messages, ratings, and requests. This action cannot be undone.
-                      </p>
-                      
-                      <Button
-                        onClick={handleResetDatabase}
-                        disabled={isResetting}
-                        variant="destructive"
-                        className="w-full"
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" />
-                        {isResetting ? 'Resetting...' : 'Reset Database'}
-                      </Button>
-                    </div>
-                  </div>
-                </TabsContent>
               </Tabs>
             </motion.div>
           )}
