@@ -1,6 +1,6 @@
 # AT Protocol — Add-on in progress (nothing published)
 
-Updated 2026-12-05. Full German concept (Files): `/mnt/documents/freemind_atproto_bluesky_konzept_v2.md`; v1 is historical. No AT integration, outbox, Spaces adapter or timing protection has been implemented by this update.
+Updated 2026-12-08. Full German concept (Files): `/mnt/documents/freemind_atproto_bluesky_konzept_v2.md`; v1 is historical. The private outbox foundation and an admin-only PDS test client exist; no Freemind content export, Spaces adapter or timing protection is active.
 
 ## Product requirements
 
@@ -50,4 +50,4 @@ Existing configuration candidate: `features.atprotoMirror` in `src/config/events
 
 Plan: add-on beside Freemind; per-event `features.atprotoMirror` plus global `app_settings.atproto_enabled` (default `false`) kill switch. Phase 0 audit: [ATPROTO_AUDIT.md](ATPROTO_AUDIT.md). Phase 1 foundation: service-role-only tables `atproto_identities`, `atproto_batches`, `atproto_outbox` (idempotency key, release window). No triggers, publisher or content export yet.
 
-Phase 2 connection: `supabase/functions/atproto-pds/index.ts` is admin-only and reports PDS health, version, switch state and outbox counts in `src/components/admin/AtprotoStatusPanel.tsx`. An explicit button creates one single-use invite, a random test account under the reserved `atproto-test` scope, verifies password sign-in and `getSession`, then stores only its public DID/handle mapping. Passwords, access tokens and invites are not persisted or returned. The test creates no post, record or outbox row and works while the global switch remains off. `PDS_ADMIN_PASSWORD` is required; `PDS_HOST` is optional and defaults to the public Freemind PDS origin. Rollback: switch off; full removal = drop the `atproto_*` tables and revert code.
+Phase 2 connection: `supabase/functions/atproto-pds/index.ts` is admin-only and reports PDS health, version, switch state and outbox counts in `src/components/admin/AtprotoStatusPanel.tsx`. An explicit button creates one single-use invite, a random test account under the reserved `atproto-test` scope, verifies password sign-in and `getSession`, then stores only its public DID/handle mapping. Passwords, access tokens and invites are not persisted or returned. The test is designed to create no post, record or outbox row and to work while the global switch remains off. `PDS_ADMIN_PASSWORD` is required; `PDS_HOST` is optional and defaults to the public Freemind PDS origin. Live status and 403 rejection are verified; live account provisioning is still blocked by the PDS returning 401 for `createInviteCode`, so no test identity has been created. Rollback: switch off; full removal = drop the `atproto_*` tables and revert code.

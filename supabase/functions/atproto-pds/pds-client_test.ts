@@ -14,6 +14,8 @@ Deno.test("test identity rejects a missing handle domain", () => {
 Deno.test("admin password accepts a value or a pasted env assignment", () => {
   assertEquals(normalizeAdminPassword("value"), "value");
   assertEquals(normalizeAdminPassword("PDS_ADMIN_PASSWORD=value\n"), "value");
+  assertEquals(normalizeAdminPassword('PDS_ADMIN_PASSWORD="value"'), "value");
+  assertEquals(normalizeAdminPassword("'value'"), "value");
 });
 
 Deno.test("PDS host is HTTPS origin only", () => {

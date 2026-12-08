@@ -55,7 +55,11 @@ export async function pdsRequest<T>(
 
 export function normalizeAdminPassword(value: string): string {
   const trimmed = value.trim();
-  return trimmed.startsWith("PDS_ADMIN_PASSWORD=") ? trimmed.slice("PDS_ADMIN_PASSWORD=".length) : trimmed;
+  const assigned = trimmed.startsWith("PDS_ADMIN_PASSWORD=") ? trimmed.slice("PDS_ADMIN_PASSWORD=".length).trim() : trimmed;
+  if (assigned.length >= 2 && ((assigned.startsWith('"') && assigned.endsWith('"')) || (assigned.startsWith("'") && assigned.endsWith("'")))) {
+    return assigned.slice(1, -1);
+  }
+  return assigned;
 }
 
 export function adminAuthorization(adminPassword: string): string {
