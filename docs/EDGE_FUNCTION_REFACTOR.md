@@ -29,5 +29,5 @@ Reporting, moderation, templates, phase cutoffs, throttles, suppression, existin
 - Integration verification and limitations are recorded in the documentation audit log.
 
 ## Remaining work
-- Replace frontend legacy readers and preference RPCs, then retire mirror triggers/tables.
+- Done 2026-12-08: preference RPCs moved, mirror triggers removed, legacy tables archived in `legacy_archive`.
 - Move retained template, bulk-campaign, text and reporting admin tools into shared UI components; participant/mail management is now shared.

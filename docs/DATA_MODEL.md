@@ -10,9 +10,9 @@ Status legend: **active** · **compatibility mirror** (retained for old readers/
 | event_campaign_sends | active | Campaign delivery and opening history, unique per event/campaign/signup. Service-only `record_event_campaign_delivery()` atomically inserts or updates the recipient without replacing existing IDs, timestamps or opening history. |
 | events | active | Events created in the master dashboard; merged with the static registry (registry wins). Public read, admin write. |
 
-Migration path: edge functions now write unified tables. Temporary bidirectional mirrors keep old dashboards, preference RPCs and in-flight deployments compatible; recursion guards stop round trips. Signup deletion removes matching unified membership/delivery rows and mirrors the historic cascades. Remove mirrors only after remaining frontend/RPC readers migrate; do not drop tables yet. Historic participant/campaign `signup_id` still references `event_signups.legacy_id`; native participation references `event_signups.id`.
+Migration path: edge functions now write unified tables. Temporary bidirectional mirrors keep old dashboards, preference RPCs and in-flight deployments compatible; recursion guards stop round trips. Signup deletion removes matching unified membership/delivery rows and mirrors the historic cascades. Mirrors were removed on 2026-12-08; the old tables live frozen in the locked `legacy_archive` schema for rollback only and are not part of `public`. Historic participant/campaign `signup_id` still references `event_signups.legacy_id`; native participation references `event_signups.id`.
 
-## Compatibility mirrors
+## Archived in `legacy_archive` (frozen, no mirrors)
 | Table | Replaced by |
 |---|---|
 | signups | event_signups (main) |

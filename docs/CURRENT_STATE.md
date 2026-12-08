@@ -20,7 +20,7 @@ The `events` table stores dashboard-created events; `useAllEvents()` merges them
 - a `topics` row (identified by short code),
 - `app_settings` keys read by `src/hooks/useEventPhaseSettings.ts` (`*_topic_short_code`, `opinions_open_at`, `discussion_open_at`, `discussion_end_at`, `archive_open`) → derived `EventPhase` = prelaunch | submission | discussion,
 - scoped text tokens `main_* / wedium_* / gutefrage_*` (`useEventTexts.ts`),
-- unified signup/participant/campaign tables keyed by `event_slug`; historic tables remain compatibility mirrors for old readers,
+- unified signup/participant/campaign tables keyed by `event_slug`; historic tables are frozen in the locked `legacy_archive` schema (no mirrors),
 - its own edge functions (`signup-*`, `wedium-signup-*`, `gutefrage-*`) and campaign senders (`send-campaign-emails`, `wedium-campaign-emails`).
 
 Runtime phase settings use `EventPhaseSettings`/`useEventPhaseSettings()`; `EventConfig` names only the declarative registry type in `src/config/events/types.ts`.
@@ -45,7 +45,7 @@ Queue: `enqueue_email` → `process-email-queue` (`email_send_log`, suppression,
 
 ## Known debt
 - Admin is unified: `/admin` plus `/admin/:slug` (EventToolsPanel, EventUserManagement); legacy admin pages removed 2026-12-08.
-- Per-funnel public functions preserve historic behavior but now share event storage; old frontend readers/preference RPCs still require compatibility mirrors.
+- Per-funnel public functions preserve historic behavior but now share event storage; preference RPCs read `event_signups.prefs`; no compatibility mirrors remain.
 - Large files: Discussion (551) lines.
 - Stream feature is commented out (re-enable via `TTHeader onOpenStream` in Discussion).
 

@@ -26,7 +26,7 @@
 1. [x] Create-event dialog in the master dashboard (instead of editing `registry.ts`).
 2. [x] Edge-function writers write `event_*` tables directly (2026-12-06); historic ids, mail links and reporting preserved.
 3. [x] Template, bulk-campaign, text, report and polarization tools live in `EventToolsPanel` (`src/lib/admin/event-tools.ts`); `Admin2`/`Admin3`/`GutefrageAdmin` removed, legacy admin routes redirect (2026-12-08).
-4. [ ] Migrate remaining frontend/RPC readers, then retire compatibility mirrors and legacy signup/participant/campaign tables.
+4. [x] Mirrors removed and legacy signup/participant/campaign tables moved to the locked `legacy_archive` schema (2026-12-08); opt-in RPCs read `event_signups.prefs`.
 5. [x] Discussion presentation, showcase sim and graph strategy read the shared config (landing pages stay hand-built); read-only event playback is deferred.
 6. [x] Top-level auth concept decided and its core built: one passphrase per person, one account space per event, the device keeps the passphrase, logout forgets it everywhere (docs/LOGIN_CONCEPT.md).
    - [x] Shared join without e-mail + optional contact channels (e-mail live; Telegram/WhatsApp wait for connections).
