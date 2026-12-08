@@ -51,3 +51,10 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 | EDGE_FUNCTION_REFACTOR.md | current | Native ID boundary, resend behavior and admin-only deletion documented. |
 | DATA_MODEL.md | current | No schema change; unified tables and contact-channel model remain accurate. |
 | AUTH.md / LOGIN_CONCEPT.md | current | Admin login and passphrase/contact model unchanged. |
+
+### Documentation grading, UI split 2026-12-08
+- ARCHITECTURE.md / CURRENT_STATE.md: current; header and side-tab controllers/panels documented, obsolete embedded-admin claim corrected.
+- REFACTORING.md: current; header and tabs complete, Discussion decomposition remains open; presentation coupling marked built.
+- EVENTS.md / DATA_MODEL.md / EDGE_FUNCTION_REFACTOR.md / AUTH.md / LOGIN_CONCEPT.md / THEMES.md: unchanged by this UI-only split.
+- ATPROTO.md: unchanged target. README.md / DOCS_RULES.md: current for this change.
+- Evidence: 86 frontend Vitest tests passed, one existing live test skipped. Signed-in test-user browser checks on desktop and 390×844: 29 opinions, persisted search, 53 public chats, opening/back, notification filters persisted and restored, menu switching; no page errors or horizontal overflow. Existing graph/stream tests pass. No mail sent or event records modified.

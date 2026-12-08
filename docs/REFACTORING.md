@@ -6,7 +6,7 @@
 3. [x] Master dashboard `/admin` + per-event `/admin/:slug` from shared components.
 4. [ ] Pages/routes read the registry; graph layout via strategy registry.
 5. [ ] Master key with per-event sub-IDs (auth migration).
-6. [ ] Split monoliths (`TTHeader`, `TTSideTabs`, `Discussion`).
+6. [ ] Split monoliths: `TTHeader` and `TTSideTabs` modularized (2026-12-08); `Discussion` remains.
 
 ## Step 3a — Schema consolidation (2026-12-02) ✅
 - Added `event_signups`, `event_participants`, `event_campaign_sends` with `event_slug`; backfilled and kept in sync by mirror triggers from legacy tables.
@@ -27,8 +27,8 @@
 2. [x] Edge-function writers write `event_*` tables directly (2026-12-06); historic ids, mail links and reporting preserved.
 3. [x] Template, bulk-campaign, text, report and polarization tools live in `EventToolsPanel` (`src/lib/admin/event-tools.ts`); `Admin2`/`Admin3`/`GutefrageAdmin` removed, legacy admin routes redirect (2026-12-08).
 4. [ ] Migrate remaining frontend/RPC readers, then retire compatibility mirrors and legacy signup/participant/campaign tables.
-5. [ ] Discussion, sim and graph strategy read the event config (landing pages stay hand-built).
+5. [x] Discussion presentation, showcase sim and graph strategy read the shared config (landing pages stay hand-built); read-only event playback is deferred.
 6. [x] Top-level auth concept decided and its core built: one passphrase per person, one account space per event, the device keeps the passphrase, logout forgets it everywhere (docs/LOGIN_CONCEPT.md).
    - [x] Shared join without e-mail + optional contact channels (e-mail live; Telegram/WhatsApp wait for connections).
    - [ ] Server-side HMAC derivation, silent login for sims, `/passphrase-vergessen` recovery flow, admin-issued test accounts.
-7. [ ] Split monoliths (`TTHeader`, `TTSideTabs`, `Discussion`).
+7. [ ] Split monoliths: `TTHeader` and `TTSideTabs` modularized (2026-12-08); `Discussion` remains.

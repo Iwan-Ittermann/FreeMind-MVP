@@ -1,5 +1,10 @@
 # Roadmap
 
+## Kopfzeile und Tab-Ansichten modularisieren (8. Dezember 2026)
+- [x] TTHeader in Steuerung, Benachrichtigungen und Einstellungen aufteilen
+- [x] TTSideTabs in Steuerung, Meinungs-, Chat- und Streamansicht aufteilen
+- [x] Desktop/Mobil mit angemeldetem Testzugang: 29 Meinungen, Suche, 53 öffentliche Chats, Chat öffnen/zurück, Filter speichern und Menüwechsel geprüft; 86 Tests bestanden, 1 bestehender Test übersprungen, Doku-Audit grün
+
 ## Diskussion/Graph/Sim an Config koppeln (8. Dezember 2026)
 - [x] Diskussion und Graph lesen Darstellung, Graph und Partner-Link aus der Event-Config
 - [x] Eigene Config für die Showcase-Sim (kein Hauptevent)
