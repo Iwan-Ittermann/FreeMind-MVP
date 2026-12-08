@@ -1,212 +1,110 @@
 import { useState } from 'react';
-import { Bot, Plus, Trash2, Edit2, Save, X, Loader2, EyeOff, Eye } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { 
-  useFakeNodes, 
-  useCreateFakeNode, 
-  useUpdateFakeNode, 
-  useDeleteFakeNode 
-} from '@/hooks/useFakeNodes';
+import { supabase } from '@/integrations/supabase/client';
 import { useAppSetting, useUpdateAppSetting } from '@/hooks/useAppSettings';
-import { useAllTopics } from '@/hooks/useTopics';
-import { TopicTitleWithLinks } from '@/components/TopicTitleWithLinks';
+import { useCreateFakeNode, useDeleteFakeNode, useFakeNodes } from '@/hooks/useFakeNodes';
 
-interface TopicFakeNodesProps {
-  topicId: string;
-  topicTitle: string;
+/** Resolves the event's single topic from its app_settings short-code key. */
+function useEventTopic(settingKey?: string) {
+  return useQuery({
+    queryKey: ['event-topic', settingKey],
+    enabled: !!settingKey,
+    queryFn: async () => {
+      const { data: setting } = await supabase.from('app_settings').select('value').eq('key', settingKey!).maybeSingle();
+      if (!setting?.value) return null;
+      const { data: topic } = await supabase.from('topics').select('id, title').eq('short_code', setting.value).maybeSingle();
+      return topic ?? null;
+    },
+  });
 }
 
-function TopicFakeNodes({ topicId, topicTitle }: TopicFakeNodesProps) {
-  const { data: fakeNodes = [], isLoading } = useFakeNodes(topicId);
-  const createFakeNode = useCreateFakeNode();
-  const updateFakeNode = useUpdateFakeNode();
-  const deleteFakeNode = useDeleteFakeNode();
+/** Fake nodes of exactly one event topic: AI batch generation, manual add, single delete. */
+export function FakeNodesPanel({ topicSettingKey }: { topicSettingKey?: string }) {
+  const { t, i18n } = useTranslation();
+  const { data: topic, isLoading } = useEventTopic(topicSettingKey);
+  if (isLoading) return <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />;
+  if (!topic) return <p className="text-sm text-muted-foreground">{t('admin.fake.noTopic')}</p>;
+  return <TopicFakeNodes topicId={topic.id} title={topic.title} language={i18n.language.startsWith('en') ? 'en' : 'de'} />;
+}
 
-  const [newOpinionText, setNewOpinionText] = useState('');
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editText, setEditText] = useState('');
-  const [expanded, setExpanded] = useState(false);
-
+function TopicFakeNodes({ topicId, title, language }: { topicId: string; title: string; language: 'de' | 'en' }) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const { data: nodes = [], isLoading } = useFakeNodes(topicId);
+  const create = useCreateFakeNode();
+  const remove = useDeleteFakeNode();
   const { data: hideSetting } = useAppSetting(`hide_fake_nodes_${topicId}`);
   const updateSetting = useUpdateAppSetting();
-  const hideFakeNodes = hideSetting?.value === 'true';
+  const hidden = hideSetting?.value === 'true';
+  const [count, setCount] = useState(5);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  const handleToggleHide = () => {
-    const newValue = hideFakeNodes ? 'false' : 'true';
-    updateSetting.mutate({ key: `hide_fake_nodes_${topicId}`, value: newValue });
-  };
-
-  const handleCreate = () => {
-    if (!newOpinionText.trim()) return;
-    createFakeNode.mutate({
-      topicId,
-      opinionText: newOpinionText.trim(),
-    });
-    setNewOpinionText('');
-  };
-
-  const handleStartEdit = (id: string, currentText: string) => {
-    setEditingId(id);
-    setEditText(currentText);
-  };
-
-  const handleSaveEdit = (id: string) => {
-    if (!editText.trim()) return;
-    updateFakeNode.mutate({
-      id,
-      topicId,
-      opinionText: editText.trim(),
-    });
-    setEditingId(null);
-    setEditText('');
-  };
-
-  const handleCancelEdit = () => {
-    setEditingId(null);
-    setEditText('');
-  };
-
-  const handleDelete = (id: string) => {
-    if (!confirm('Delete this fake node?')) return;
-    deleteFakeNode.mutate({ id, topicId });
+  const generate = async () => {
+    setBusy(true); setStatus(null);
+    const { data, error } = await supabase.functions.invoke('generate-fake-nodes', { body: { topicId, count, language } });
+    setBusy(false);
+    if (error || !data?.created) {
+      const code = (data?.error as string | undefined) ?? 'ai_failed';
+      setStatus({ ok: false, msg: t(`admin.fake.error.${code}`, { defaultValue: t('admin.fake.error.ai_failed') }) });
+      return;
+    }
+    setStatus({ ok: true, msg: t('admin.fake.created', { count: data.created }) });
+    qc.invalidateQueries({ queryKey: ['fake-nodes', topicId] });
+    qc.invalidateQueries();
   };
 
   return (
-    <div className="border border-border rounded-lg p-4 space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <h3 className="font-medium text-sm text-foreground truncate">
-            <TopicTitleWithLinks title={topicTitle} />
-          </h3>
-          <Badge variant="secondary" className="text-xs">
-            {fakeNodes.length} nodes
-          </Badge>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-xs">
-            {hideFakeNodes ? <EyeOff className="w-3.5 h-3.5 text-muted-foreground" /> : <Eye className="w-3.5 h-3.5 text-muted-foreground" />}
-            <span className="text-muted-foreground">{hideFakeNodes ? 'Hidden' : 'Visible'}</span>
-          </div>
-          <Switch checked={!hideFakeNodes} onCheckedChange={handleToggleHide} />
-        </div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-medium text-foreground min-w-0 break-words">{title} · {t('admin.fake.total', { count: nodes.length })}</h3>
+        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          {t('admin.fake.visible')}
+          <Switch checked={!hidden} onCheckedChange={() => updateSetting.mutate({ key: `hide_fake_nodes_${topicId}`, value: hidden ? 'false' : 'true' })} />
+        </label>
       </div>
 
-      {expanded && (
-        <>
-          {/* Add new fake node */}
-          <div className="flex gap-2">
-            <Textarea
-              placeholder="Enter fake opinion text..."
-              value={newOpinionText}
-              onChange={(e) => setNewOpinionText(e.target.value)}
-              className="min-h-[60px]"
-            />
-            <Button
-              onClick={handleCreate}
-              disabled={!newOpinionText.trim() || createFakeNode.isPending}
-              size="icon"
-              className="shrink-0"
-            >
-              {createFakeNode.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Plus className="w-4 h-4" />
-              )}
-            </Button>
-          </div>
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="text-xs text-muted-foreground">{t('admin.fake.count')}
+          <Input type="number" min={1} max={50} value={count} onChange={(e) => setCount(Math.max(1, Math.min(50, Number(e.target.value) || 1)))} className="w-24 mt-1" />
+        </label>
+        <Button onClick={generate} disabled={busy}>
+          {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+          {t('admin.fake.generate')}
+        </Button>
+      </div>
+      {status && <p role="status" className={`text-sm ${status.ok ? 'text-primary' : 'text-destructive'}`}>{status.msg}</p>}
 
-          {/* List of fake nodes */}
-          <div className="space-y-2 max-h-[300px] overflow-y-auto">
-            {fakeNodes.map((node, index) => (
-              <div
-                key={node.id}
-                className="flex items-start gap-2 p-2 rounded-lg border border-border bg-card text-xs"
-              >
-                <Badge variant="outline" className="shrink-0 mt-0.5 text-xs">
-                  #{index + 1}
-                </Badge>
-                
-                {editingId === node.id ? (
-                  <>
-                    <Textarea
-                      value={editText}
-                      onChange={(e) => setEditText(e.target.value)}
-                      className="flex-1 min-h-[40px] text-xs"
-                      autoFocus
-                    />
-                    <div className="flex flex-col gap-1">
-                      <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => handleSaveEdit(node.id)} disabled={updateFakeNode.isPending}>
-                        {updateFakeNode.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3 text-green-600" />}
-                      </Button>
-                      <Button size="icon" variant="ghost" className="h-6 w-6" onClick={handleCancelEdit}>
-                        <X className="w-3 h-3 text-muted-foreground" />
-                      </Button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className="flex-1 text-xs">{node.opinion_text}</p>
-                    <div className="flex flex-col gap-1">
-                      <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => handleStartEdit(node.id, node.opinion_text)}>
-                        <Edit2 className="w-3 h-3 text-muted-foreground" />
-                      </Button>
-                      <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => handleDelete(node.id)} disabled={deleteFakeNode.isPending}>
-                        <Trash2 className="w-3 h-3 text-destructive" />
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-        </>
+      <div className="flex gap-2">
+        <Textarea placeholder={t('admin.fake.manualPlaceholder')} value={text} onChange={(e) => setText(e.target.value)} className="min-h-[60px]" />
+        <Button size="icon" className="shrink-0" aria-label={t('admin.fake.add')} disabled={!text.trim() || create.isPending}
+          onClick={() => { create.mutate({ topicId, opinionText: text.trim() }); setText(''); }}>
+          {create.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+        </Button>
+      </div>
+
+      {isLoading ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /> : (
+        <ul className="space-y-2">
+          {nodes.map((node, i) => (
+            <li key={node.id} className="flex items-start gap-2 rounded-lg border border-border bg-card p-2 text-xs">
+              <span className="shrink-0 text-muted-foreground">#{i + 1}</span>
+              <p className="flex-1 min-w-0 break-words text-foreground">{node.opinion_text}</p>
+              <Button size="icon" variant="ghost" className="h-6 w-6 shrink-0" aria-label={t('admin.fake.delete')}
+                onClick={() => { if (confirm(t('admin.fake.confirmDelete'))) remove.mutate({ id: node.id, topicId }); }}>
+                <Trash2 className="w-3 h-3 text-destructive" />
+              </Button>
+            </li>
+          ))}
+          {nodes.length === 0 && <li className="text-sm text-muted-foreground">{t('admin.fake.empty')}</li>}
+        </ul>
       )}
-
-      <Button variant="ghost" size="sm" className="text-xs w-full" onClick={() => setExpanded(!expanded)}>
-        {expanded ? 'Collapse' : fakeNodes.length === 0 ? 'Add fake nodes' : `Show ${fakeNodes.length} fake nodes`}
-      </Button>
     </div>
-  );
-}
-
-export function FakeNodesPanel() {
-  const { data: topics = [], isLoading: topicsLoading } = useAllTopics(true);
-
-  if (topicsLoading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  const activeTopics = topics.filter(t => t.status === 'Active');
-
-  return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <Bot className="w-5 h-5 text-primary" />
-          <CardTitle className="text-lg">Fake Nodes</CardTitle>
-        </div>
-        <CardDescription>
-          Manage fake opinion nodes per topic. Toggle visibility to hide them once real engagement starts.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {activeTopics.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-4">No active topics</p>
-        ) : (
-          activeTopics.map(topic => (
-            <TopicFakeNodes key={topic.id} topicId={topic.id} topicTitle={topic.title} />
-          ))
-        )}
-      </CardContent>
-    </Card>
   );
 }

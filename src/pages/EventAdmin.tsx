@@ -94,10 +94,19 @@ export default function EventAdmin() {
         {isLoading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
         {error && <p className="text-sm text-destructive">{t('admin.events.loadError')}</p>}
         {view && data && (
+          <>
+          <dl aria-label={t('admin.eventAdmin.stats')} className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            {funnel.map(([label, value], index) => (
+              <div key={label} className="flex gap-1 min-w-0">
+                <dt>{label}</dt>
+                <dd className="font-semibold text-foreground">{value}{index > 0 && funnel[index - 1][1] > 0 && <span className="font-normal text-muted-foreground"> ({Math.round((value / funnel[index - 1][1]) * 100)}%)</span>}</dd>
+              </div>
+            ))}
+            <div className="flex gap-1"><dt>{t('admin.events.mails')}</dt><dd className="font-semibold text-foreground">{stats.mailsSent} ({stats.mailsOpened})</dd></div>
+          </dl>
           <Tabs defaultValue={EVENT_TOOLS[slug] ? 'tools' : 'people'}>
             <TabsList className="mb-4 flex-wrap h-auto">
               {EVENT_TOOLS[slug] && <TabsTrigger value="tools">{t('admin.eventAdmin.tabTools')}</TabsTrigger>}
-              <TabsTrigger value="overview">{t('admin.eventAdmin.tabOverview')}</TabsTrigger>
               <TabsTrigger value="people">{t('admin.eventAdmin.tabPeople')}</TabsTrigger>
               <TabsTrigger value="mails">{t('admin.eventAdmin.tabMails')}</TabsTrigger>
               <TabsTrigger value="fake">{t('admin.eventAdmin.tabFake')}</TabsTrigger>
@@ -107,30 +116,16 @@ export default function EventAdmin() {
 
             {EVENT_TOOLS[slug] && <TabsContent value="tools"><EventToolsPanel slug={slug} /></TabsContent>}
 
-            <TabsContent value="overview" className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-4">
-                {funnel.map(([label, value], index) => (
-                  <div key={label} className="rounded-lg border border-border bg-card p-4 min-w-0">
-                    <div className="text-xs text-muted-foreground truncate">{label}</div>
-                    <div className="text-2xl font-semibold text-foreground">{value}</div>
-                    {index > 0 && funnel[index - 1][1] > 0 && <div className="text-xs text-muted-foreground">{Math.round((value / funnel[index - 1][1]) * 100)}%</div>}
-                  </div>
-                ))}
-                <div className="rounded-lg border border-border bg-card p-4 min-w-0">
-                  <div className="text-xs text-muted-foreground truncate">{t('admin.events.mails')}</div>
-                  <div className="text-2xl font-semibold text-foreground">{stats.mailsSent} ({stats.mailsOpened})</div>
-                </div>
-              </div>
-            </TabsContent>
 
             <TabsContent value="people">
               <EventUserManagement slug={slug} signups={data.signups} participants={data.participants} sends={data.sends} channels={data.channels} onRefresh={() => refetch()} />
             </TabsContent>
             <TabsContent value="mails"><EventMailOverview campaigns={view.campaigns} /></TabsContent>
-            <TabsContent value="fake"><div className="max-w-2xl"><FakeNodesPanel /></div></TabsContent>
+            <TabsContent value="fake"><div className="max-w-2xl"><FakeNodesPanel topicSettingKey={ev.topicSettingKey} /></div></TabsContent>
             <TabsContent value="theme"><div role="alert" className="mb-4 flex gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"><AlertTriangle className="h-4 w-4 shrink-0" />{t('admin.eventAdmin.globalWarning')}</div><ThemePanel /></TabsContent>
             <TabsContent value="tutorial"><div className="max-w-2xl"><div role="alert" className="mb-4 flex gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"><AlertTriangle className="h-4 w-4 shrink-0" />{t('admin.eventAdmin.globalWarning')}</div><TutorialSettingsPanel /></div></TabsContent>
           </Tabs>
+          </>
         )}
       </main>
     </div>

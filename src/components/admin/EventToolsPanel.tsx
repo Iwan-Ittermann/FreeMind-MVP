@@ -43,7 +43,12 @@ export function EventToolsPanel({ slug }: { slug: string }) {
       {cfg.questionDate && <QuestionDate invoke={invoke} flash={flash} />}
       {cfg.templates && <Templates cfg={cfg} invoke={invoke} flash={flash} />}
       {cfg.singleTemplate && <SingleTemplate invoke={invoke} flash={flash} />}
-      {cfg.endspurt && <Endspurt invoke={invoke} />}
+      {cfg.endspurt && (
+        <fieldset disabled aria-disabled className="opacity-50 pointer-events-none select-none">
+          <p className="text-xs text-muted-foreground mb-1">{t('admin.tools.endspurtDisabled')}</p>
+          <Endspurt invoke={invoke} />
+        </fieldset>
+      )}
       {cfg.importLegacy && <ImportLegacy invoke={invoke} flash={flash} />}
       {cfg.dailyReports && <DailyReports invoke={invoke} flash={flash} />}
       {cfg.polarization && <PolarizationTable invoke={invoke} />}

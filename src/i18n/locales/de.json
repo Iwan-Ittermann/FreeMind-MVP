@@ -670,7 +670,8 @@
       "noEmail": "ohne E-Mail",
       "unconfirmed": "unbestätigt",
       "resend": "Erneut senden",
-      "resent": "Gesendet"
+      "resent": "Gesendet",
+      "stats": "Kennzahlen"
     },
     "userManagement": {
       "search": "E-Mail oder ID suchen…",
@@ -801,7 +802,27 @@
       "inGroup": "Ø ähnliche Haltung (In-Group)",
       "wavePre": "1 – nach Meinungsabgabe",
       "wavePost": "2 – letzter Tag",
-      "noAnswers": "Noch keine Antworten"
+      "noAnswers": "Noch keine Antworten",
+      "endspurtDisabled": "Vorerst deaktiviert"
+    },
+    "fake": {
+      "noTopic": "Für dieses Event ist kein Thema hinterlegt.",
+      "total": "{{count}} Fake-Nodes",
+      "visible": "In der Diskussion sichtbar",
+      "count": "Anzahl",
+      "generate": "Mit KI generieren",
+      "created": "{{count}} Fake-Nodes erstellt.",
+      "manualPlaceholder": "Einzelne Fake-Meinung eingeben…",
+      "add": "Hinzufügen",
+      "delete": "Löschen",
+      "confirmDelete": "Diese Fake-Node löschen?",
+      "empty": "Noch keine Fake-Nodes.",
+      "error": {
+        "ai_failed": "Generieren fehlgeschlagen. Bitte erneut versuchen.",
+        "rate_limited": "Zu viele Anfragen. Bitte kurz warten.",
+        "payment_required": "KI-Guthaben aufgebraucht.",
+        "forbidden": "Nur für Admins."
+      }
     }
   },
   "notifications": {

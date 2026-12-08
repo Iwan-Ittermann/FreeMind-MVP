@@ -670,7 +670,8 @@
       "noEmail": "no e-mail",
       "unconfirmed": "unconfirmed",
       "resend": "Resend",
-      "resent": "Sent"
+      "resent": "Sent",
+      "stats": "Key figures"
     },
     "userManagement": {
       "search": "Search email or ID…",
@@ -801,7 +802,27 @@
       "inGroup": "Avg. similar stance (in-group)",
       "wavePre": "1 – after posting opinion",
       "wavePost": "2 – final day",
-      "noAnswers": "No answers yet"
+      "noAnswers": "No answers yet",
+      "endspurtDisabled": "Disabled for now"
+    },
+    "fake": {
+      "noTopic": "No topic is configured for this event.",
+      "total": "{{count}} fake nodes",
+      "visible": "Visible in discussion",
+      "count": "Count",
+      "generate": "Generate with AI",
+      "created": "Created {{count}} fake nodes.",
+      "manualPlaceholder": "Enter a single fake opinion…",
+      "add": "Add",
+      "delete": "Delete",
+      "confirmDelete": "Delete this fake node?",
+      "empty": "No fake nodes yet.",
+      "error": {
+        "ai_failed": "Generation failed. Please try again.",
+        "rate_limited": "Too many requests. Please wait a moment.",
+        "payment_required": "AI credits are used up.",
+        "forbidden": "Admins only."
+      }
     }
   },
   "notifications": {

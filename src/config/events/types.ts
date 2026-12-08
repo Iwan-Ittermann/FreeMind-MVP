@@ -30,6 +30,8 @@ export interface EventConfig {
   title: string;
   /** Scope of app_settings text tokens ({{eventQuestion}}, {{eventDate}}). */
   textScope: EventTextScope;
+  /** app_settings key holding the short code of the event's single topic. */
+  topicSettingKey?: string;
   routes: { landing: string; discussion: string; confirm?: string; admin: string };
   /** Shown/edited via app_settings; these are fallbacks only. */
   timeline: { startsAt?: string; endsAt?: string };
