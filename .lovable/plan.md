@@ -16,7 +16,7 @@ Zwei klar getrennte Dinge statt "eine Sim pro Event":
 
 1. **Showcase-Sim (genau eine, für `/`)**
    - Der bestehende KI-Datensatz bleibt die einzige simulierte Diskussion.
-   - Sie hängt an der Config des Haupt-Events (`main`) und läuft durch denselben Renderer. Design-/UI-Änderungen kommen also automatisch an.
+   - Sie bekommt eine eigene Sim-Config (`showcase-sim`), die kein Event ist: Thema, Datensatz, Tempo und Darstellung. Sie läuft durch denselben Renderer. Design-/UI-Änderungen kommen also automatisch an.
    - Wedium-Einbettungen verwenden dieselbe Sim und ändern nur die Darstellung über ihre Config.
 
 2. **Playback abgeschlossener Events (kein simulierter Inhalt)**
@@ -27,11 +27,11 @@ Zwei klar getrennte Dinge statt "eine Sim pro Event":
 
 ## Schritte
 
-1. **Config vervollständigen**: fehlende Felder (Hintergrundbilder, Partner-Link, Playback an/aus, Sim-Rolle "showcase") ergänzen; DB-Events bekommen sinnvolle Standardwerte.
+1. **Config vervollständigen**: fehlende Felder (Hintergrundbilder, Partner-Link, Playback an/aus, eigene Sim-Config) ergänzen; DB-Events bekommen sinnvolle Standardwerte.
 2. **Ein Event-Kontext für die Diskussion**: Diskussion und Graph lesen Thema, Darstellung und Funktionen nur noch aus der Config. Die Schalter `wediumPresentation` und fest verdrahtete Wedium-Bilder/-Links fallen weg.
 3. **Graph an die Config**: Layout-Algorithmus, Ringe, Node-Stil, Hintergrund und Punktanzeige kommen aus `graph`. Das heutige Layout wird als erste Strategie registriert, das Aussehen bleibt identisch.
 4. **`/go`-Routen vereinfachen**: Routen lösen das Event auf und übergeben nur noch den Slug, statt Darstellung aus URL-Parametern zu raten. Bestehende Einbettungs-Links funktionieren weiter.
-5. **Showcase-Sim an die Haupt-Config hängen**, ohne Änderungen an Replay-Timing oder Datensatz.
+5. **Showcase-Sim an ihre eigene Sim-Config hängen**, ohne Änderungen an Replay-Timing oder Datensatz.
 6. **Playback (lesend) für abgeschlossene Events** als eigener Modus im selben Renderer; zuerst für den August-Test.
 7. **Doku und Tests**: `docs/EVENTS.md`, `docs/CURRENT_STATE.md` aktualisieren, Doku-Audit grün; Tests, dass Wedium und `/` vorher wie nachher dieselbe Darstellung bekommen und Playback nichts schreibt.
 
@@ -46,7 +46,8 @@ Schritte 1–5 sind der Kern. Schritt 6 kann als separater Schub folgen.
 ## Technische Details
 
 - Neuer `EventDiscussionProvider` (Slug -> `EventConfig` via `useAllEvents`), ersetzt `WediumPresentationContext` und die Props `wediumPresentation`/`standaloneWedium`.
-- `EventConfig` erweitert um `presentation.assets` (Screen-Hintergrund, Disc), `links.partner?`, `simulation.role: 'showcase'` und `playback: { enabled; speed }`.
+- `EventConfig` erweitert um `presentation.assets` (Screen-Hintergrund, Disc), `links.partner?`, und `playback: { enabled; speed }`.
+- Eigene `SimulationConfig` (`src/config/simulation.ts`) mit denselben Darstellungs-/Graph-Typen wie `EventConfig`; der Renderer akzeptiert Event- oder Sim-Config.
 - Graph-Strategien unter `src/lib/graph-algorithms/` mit dem bestehenden `disagreement-polar` als Default; nicht implementierte Strategien fallen mit Warnung auf den Default zurück.
 - Playback liest über eine neue nur lesende RPC, die Ereignisse nach Zeitstempel sortiert für das Thema des Events liefert, und speist sie in den bestehenden deduplizierten Animationspfad. Es nutzt weder `sim-replay` noch dessen Cursor/Lease.
 - AGENTS.md-Regel "Replay datasets share one renderer..." wird um die Abgrenzung Showcase-Sim vs. lesendes Playback ergänzt.
