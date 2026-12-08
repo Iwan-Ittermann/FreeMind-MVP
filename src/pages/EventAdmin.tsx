@@ -13,18 +13,10 @@ import { aggregateEventStats, emptyStats } from '@/lib/admin/event-stats';
 import { aggregateCampaigns } from '@/lib/admin/campaign-stats';
 import { EventUserManagement } from '@/components/admin/EventUserManagement';
 import { EventMailOverview } from '@/components/admin/EventMailOverview';
-import Admin2 from '@/pages/Admin2';
-import Admin3 from '@/pages/Admin3';
-import GutefrageAdmin from '@/pages/GutefrageAdmin';
+import { EventToolsPanel } from '@/components/admin/EventToolsPanel';
+import { EVENT_TOOLS } from '@/lib/admin/event-tools';
 import { supabase } from '@/integrations/supabase/client';
 import type { ContactChannelInfo, EventParticipantRow, EventSendRow, EventSignupRow } from '@/lib/admin/user-management';
-
-/** Full working toolset per event (templates, sends, resends, passphrases, IPs, bans, polarization). */
-const TOOLS: Record<string, () => JSX.Element> = {
-  main: () => <Admin2 embedded />,
-  wedium: () => <Admin3 embedded />,
-  gutefrage: () => <GutefrageAdmin embedded />,
-};
 
 /** Role-gated per-event dashboard at /admin/:slug, fed only by unified event_* tables. */
 export default function EventAdmin() {
@@ -39,7 +31,7 @@ export default function EventAdmin() {
     queryKey: ['event-admin', slug],
     enabled: !!ev && !!isAdmin,
     queryFn: async () => {
-      const signupColumns = `id, legacy_id, legacy_table, event_slug, email, created_at, confirmed_at, is_test${TOOLS[slug] ? ', passphrase' : ''}`;
+      const signupColumns = `id, legacy_id, legacy_table, event_slug, email, created_at, confirmed_at, is_test${EVENT_TOOLS[slug] ? ', passphrase' : ''}`;
       const [signups, participants, sends] = await Promise.all([
         fetchEventRows<EventSignupRow>('event_signups', signupColumns, slug),
         fetchEventRows<EventParticipantRow>('event_participants', 'event_slug, signup_id', slug),
@@ -98,15 +90,15 @@ export default function EventAdmin() {
         {isLoading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
         {error && <p className="text-sm text-destructive">{t('admin.events.loadError')}</p>}
         {view && data && (
-          <Tabs defaultValue={TOOLS[slug] ? 'tools' : 'people'}>
+          <Tabs defaultValue={EVENT_TOOLS[slug] ? 'tools' : 'people'}>
             <TabsList className="mb-4 flex-wrap h-auto">
-              {TOOLS[slug] && <TabsTrigger value="tools">{t('admin.eventAdmin.tabTools')}</TabsTrigger>}
+              {EVENT_TOOLS[slug] && <TabsTrigger value="tools">{t('admin.eventAdmin.tabTools')}</TabsTrigger>}
               <TabsTrigger value="overview">{t('admin.eventAdmin.tabOverview')}</TabsTrigger>
               <TabsTrigger value="people">{t('admin.eventAdmin.tabPeople')}</TabsTrigger>
               <TabsTrigger value="mails">{t('admin.eventAdmin.tabMails')}</TabsTrigger>
             </TabsList>
 
-            {TOOLS[slug] && <TabsContent value="tools" className="rounded-lg overflow-hidden">{TOOLS[slug]()}</TabsContent>}
+            {EVENT_TOOLS[slug] && <TabsContent value="tools"><EventToolsPanel slug={slug} /></TabsContent>}
 
             <TabsContent value="overview" className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-4">

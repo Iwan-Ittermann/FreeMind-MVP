@@ -7,9 +7,9 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 |---|---|---|
 | `/` | Landing | Main landing + embedded `/go` sim iframe |
 | `/go` | EventGo | Main event: sim before start, real topic once phase = discussion |
-| `/wedium`, `/wedium/go`, `/wedium/confirm`, `/wedium/admin` | Wedium, EventGo(standaloneWedium), Confirm, Admin3 | Wedium event (own look, own account scope) |
-| `/gutefrage`, `/gutefrage/confirm`, `/gutefrage/admin` | Gutefrage, Confirm, GutefrageAdmin | Pre-registration funnel with attribution |
-| `/aug-test`, `/aug-test/admin` | Discussion(archive), Admin2 | August pilot archive / silent playground |
+| `/wedium`, `/wedium/go`, `/wedium/confirm`, `/wedium/admin`→`/admin/wedium` | Wedium, EventGo(standaloneWedium), Confirm, redirect | Wedium event (own look, own account scope) |
+| `/gutefrage`, `/gutefrage/confirm`, `/gutefrage/admin`→`/admin/gutefrage` | Gutefrage, Confirm, redirect | Pre-registration funnel with attribution |
+| `/aug-test`, `/aug-test/admin`→`/admin/main` | Discussion(archive), redirect | August pilot archive / silent playground |
 | `/test`, `/sim` | Discussion(test), SimPage | Test topic, 72 h replay landing |
 | `/admin`, `/admin/:slug` | Admin, EventAdmin | Role-gated master and event dashboards |
 | `/:slug/join`, `/:slug/confirm` | EventJoin, EventConfirm | Contact-free join and optional channel confirmation for database-created events |
@@ -44,9 +44,9 @@ Datasets `_shared/sim-timeline.json` (AI) and `sim-august-timeline.json` (real A
 Queue: `enqueue_email` → `process-email-queue` (`email_send_log`, suppression, unsubscribe tokens). Templates in `_shared/transactional-email-templates` (Wedium layout) and DB `email_templates` (admin-editable). Scheduled senders run as managed HTTP schedules with `_shared/cron-auth.ts`. Wedium rules: see AGENTS.md (tracking list, reminders, Endspurt segment).
 
 ## Known debt
-- Three admins (Admin, Admin2, Admin3, GutefrageAdmin) with overlapping logic.
+- Admin is unified: `/admin` plus `/admin/:slug` (EventToolsPanel, EventUserManagement); legacy admin pages removed 2026-12-08.
 - Per-funnel public functions preserve historic behavior but now share event storage; old frontend readers/preference RPCs still require compatibility mirrors.
-- Large files: Admin2 (887), Admin3 (641), Discussion (551) lines.
+- Large files: Discussion (551) lines.
 - Stream feature is commented out (re-enable via `TTHeader onOpenStream` in Discussion).
 
 ## Update 2026-12-02: unified event tables

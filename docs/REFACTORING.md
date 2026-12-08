@@ -3,7 +3,7 @@
 1. [x] Docs and `EventConfig` schema (incl. pluggable graph config).
 2. [x] Remove dead legacy components (27 files, ~3,200 lines removed).
 2b. [x] Document actual state (CURRENT_STATE.md).
-3. [ ] Master dashboard `/admin` + per-event `/admin/:slug` from shared components.
+3. [x] Master dashboard `/admin` + per-event `/admin/:slug` from shared components.
 4. [ ] Pages/routes read the registry; graph layout via strategy registry.
 5. [ ] Master key with per-event sub-IDs (auth migration).
 6. [ ] Split monoliths (`TTHeader`, `TTSideTabs`, `Discussion`).
@@ -25,7 +25,7 @@
 ## Open steps (as of 2026-12-04)
 1. [x] Create-event dialog in the master dashboard (instead of editing `registry.ts`).
 2. [x] Edge-function writers write `event_*` tables directly (2026-12-06); historic ids, mail links and reporting preserved.
-3. [ ] Participant/mail management is shared; move the remaining template, bulk-campaign, text and reporting tools into shared admin components, then retire legacy admin routes.
+3. [x] Template, bulk-campaign, text, report and polarization tools live in `EventToolsPanel` (`src/lib/admin/event-tools.ts`); `Admin2`/`Admin3`/`GutefrageAdmin` removed, legacy admin routes redirect (2026-12-08).
 4. [ ] Migrate remaining frontend/RPC readers, then retire compatibility mirrors and legacy signup/participant/campaign tables.
 5. [ ] Discussion, sim and graph strategy read the event config (landing pages stay hand-built).
 6. [x] Top-level auth concept decided and its core built: one passphrase per person, one account space per event, the device keeps the passphrase, logout forgets it everywhere (docs/LOGIN_CONCEPT.md).

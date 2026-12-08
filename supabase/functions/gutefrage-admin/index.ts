@@ -1,7 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { eventSignups } from "../_shared/event-store.ts";
-// Admin board for the Gutefrage.net event pre-registrations (/gutefrage/admin).
-// Guarded by the same secret as /wedium/admin (ADMIN3_PASSWORD).
+// Admin board for the Gutefrage.net event pre-registrations (/admin/gutefrage).
+// Guarded by the admin role or ADMIN3_PASSWORD.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callerIsAdmin } from "../_shared/admin-role.ts";
 

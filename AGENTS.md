@@ -23,7 +23,8 @@
 - Apply the AI-only opinion-rating batch scheduler after UX retiming; preserve rating values and all non-rating events, and never rewrite historical August records with synthetic scheduling.
 - Assign wedium person icons by hashing the node id and paint the own node last, so every participant keeps one face across sim and live views and the own highlight is never covered.
 - Event question/date are app_settings tokens scoped per context (main_*, wedium_*, gutefrage_*), edited only in that context's admin panel and injected into mails as {{eventQuestion}}/{{eventDate}} by template key, so /, /wedium and /gutefrage never share copy.
-- Every new automatic wedium mail must be added to the admin3-overview tracked template list and to the /wedium/admin template, mail-column and resend lists, so the admin dashboard always shows all mails.
+- Every new automatic wedium mail must be added to the admin3-overview tracked template list, `src/lib/admin/event-tools.ts` templates and the `user-management.ts` mail-column/resend lists, so the admin dashboard always shows all mails.
+- Legacy event admin tools live as declarative `EVENT_TOOLS` entries rendered by `EventToolsPanel` in `/admin/:slug`; old `/…/admin` routes only redirect, so there is one admin UI.
 - Wedium access mails link /wedium/go?p=<passphrase> (consumed and stripped by EventGo) and the passphrase login stays visible to unverified visitors, so confirmed participants can always get in with one click or the emailed passphrase.
 - Wedium reply reminders require one signup per request, recheck the latest visible message and suppression at send time, and use a stable per-signup idempotency key; never broadcast reminders to the signup list.
 - Use managed authenticated HTTP schedules for Wedium callbacks, accepting the generated cron authentication helper alongside exact service-role credentials, so legacy five-second HTTP timeouts do not abort scheduled sends.

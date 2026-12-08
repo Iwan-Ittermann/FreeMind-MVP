@@ -12,8 +12,6 @@ import Admin from "./pages/Admin";
 import EventAdmin from "./pages/EventAdmin";
 import EventJoin from "./pages/EventJoin";
 import EventConfirm from "./pages/EventConfirm";
-import Admin2 from "./pages/Admin2";
-import Admin3 from "./pages/Admin3";
 
 import Legal from "./pages/Legal";
 import Discussion from "./pages/Discussion";
@@ -21,7 +19,6 @@ import EventGo from "./pages/EventGo";
 import Landing from "./pages/Landing";
 import Wedium from "./pages/Wedium";
 import Gutefrage from "./pages/Gutefrage";
-import GutefrageAdmin from "./pages/GutefrageAdmin";
 import Confirm from "./pages/Confirm";
 import Unsubscribe from "./pages/Unsubscribe";
 import Fragen from "./pages/Fragen";
@@ -66,7 +63,7 @@ function AppRoutes() {
       <Route path="/wedium/confirm" element={<Confirm wedium />} />
       <Route path="/gutefrage" element={<Gutefrage />} />
       <Route path="/gutefrage/confirm" element={<Confirm gutefrage />} />
-      <Route path="/gutefrage/admin" element={<GutefrageAdmin />} />
+      <Route path="/gutefrage/admin" element={<Navigate to="/admin/gutefrage" replace />} />
       <Route path="/go" element={<EventGo />} />
       <Route path="/aug-test" element={<Discussion mode="archive" />} />
       <Route path="/test" element={<Discussion mode="test" />} />
@@ -83,8 +80,8 @@ function AppRoutes() {
       <Route path="/benachrichtigungen" element={<NotificationsPage />} />
 
 
-      <Route path="/aug-test/admin" element={<Admin2 />} />
-      <Route path="/wedium/admin" element={<Admin3 />} />
+      <Route path="/aug-test/admin" element={<Navigate to="/admin/main" replace />} />
+      <Route path="/wedium/admin" element={<Navigate to="/admin/wedium" replace />} />
       <Route path="/admin" element={<Admin />} />
       <Route path="/admin/:slug" element={<EventAdmin />} />
 

@@ -7,7 +7,7 @@ const FIELDS: { suffix: string; label: string }[] = [
   { suffix: "date_en", label: "Datum (EN), z. B. 12–15 November 2026" },
 ];
 
-/** Edits one context's question/date tokens; shown in /admin and /wedium/admin. */
+/** Edits one context's question/date tokens; shown in /admin/:slug tools. */
 export function EventTextsEditor({
   scope,
   hint,

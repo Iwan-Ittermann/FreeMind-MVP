@@ -18,7 +18,7 @@ export const WEDIUM_CAMPAIGNS: WediumCampaignDef[] = [
   { key: "campaign-wedium-sogehts", label: "wedium: So geht's (10.11.2026, 00:01)", dueAt: "2026-11-09T23:01:00Z" },
   { key: "campaign-wedium-softlaunch", label: "wedium: Soft Launch (11.11.2026, 19:00)", dueAt: "2026-11-11T18:00:00Z" },
   { key: "campaign-wedium-start", label: "wedium: Es startet heute (12.11.2026, 00:01)", dueAt: "2026-11-11T23:01:00Z" },
-  // Manual only (no dueAt): sent from /wedium/admin.
+  // Manual only (no dueAt): sent from /admin/wedium.
   { key: "campaign-wedium-access", label: "wedium: 1-Klick-Zugang (manuell)" },
   { key: "campaign-wedium-final-day", label: "wedium: Letzter Tag (deaktiviert)", disabled: true },
   { key: "campaign-wedium-endspurt", label: "wedium: Endspurt (individuell, manuell)" },

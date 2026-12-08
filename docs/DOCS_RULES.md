@@ -24,6 +24,7 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 | 2026-12-05 | pass | Shared event join without e-mail, contact channels documented. |
 | 2026-12-06 | pass | 16 historic functions moved to unified storage; 92 Vitest + 6 Deno tests pass (1 pre-existing skip). Live test-user checks: all three dashboards, reporting, signup/retry, Wedium confirmation → login → membership → magic link, two campaign deliveries preserving IDs, old pixel opening, expired tokens and forged mail caller rejection. No browser runtime errors; build OK. Synthetic signup/account data removed; original event signup counts restored. Actual mailbox receipt was not verified. |
 | 2026-12-08 | pass | Shared participant/mail administration for historic and native events. 95 Vitest + 6 focused Deno tests pass (1 pre-existing skip); docs audit and typecheck pass. Browser verified Wedium rows/mail details and native join without e-mail → admin visibility → deletion, with no browser errors and zero remaining test signup/participant/delivery rows. Forged admin deletion rejected with 403. Synthetic event/roles removed. Actual access-mail delivery was not triggered. |
+| 2026-12-08 | pass | Legacy admin pages replaced by declarative `EventToolsPanel`; old admin routes redirect to `/admin/:slug`. Focused Vitest, docs audit and browser check of the tools tab. |
 
 ### Documentation grading, 2026-12-06
 | Document | Grade | Evidence / correction |
