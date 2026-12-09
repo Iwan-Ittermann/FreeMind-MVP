@@ -2,7 +2,7 @@
 
 ## Ziel
 Es gibt nur noch zwei Zustände pro Event:
-- **Vor dem Start:** Unter `/…/go` läuft immer die Simulation – im Design und Layout des jeweiligen Events (gleiche Event-Config). Interaktiv ausprobierbar, nichts landet in der echten Diskussion.
+- **Vor dem Start:** Unter `/…/go` läuft immer die Simulation – im Design und Layout des jeweiligen Events (gleiche Event-Config). Die Inhalte sind immer dieselbe bestehende Showcase-Sim; pro Event wird nichts neu generiert, es entstehen keine KI-Kosten. Interaktiv ausprobierbar, nichts landet in der echten Diskussion.
 - **Ab Start:** Echte Diskussion; Meinung abgeben und Chatten sind gleichzeitig offen.
 
 Kein Countdown-Fenster, kein „Meinung schon abgeben“, kein Warte-Screen mehr.
