@@ -13,7 +13,7 @@ import {
   testAccountInput,
   type PdsDescription,
 } from "./pds-client.ts";
-import { batchReleasable, roundToHour, shuffle, syntheticRecords, validateRecord } from "./records.ts";
+import { batchReleasable, roundToHour, shuffle, syntheticRecords, testOutboxRows, validateRecord } from "./records.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: corsHeaders });
@@ -152,11 +152,8 @@ async function runTestBatch() {
   }).select("id").single();
   if (batchError) throw batchError;
   const now = new Date().toISOString();
-  const { data: rows, error: outError } = await supabase.from("atproto_outbox").insert(items.map((item, i) => ({
-    event_slug: TEST_EVENT_SLUG, identity_id: item.identityId, batch_id: batch.id, record_kind: item.kind,
-    source_id: `test:${batch.id}:${i}`, idempotency_key: `test:${batch.id}:${i}`, payload: item.record,
-    release_after: now, release_deadline: now,
-  }))).select("id, identity_id, payload");
+  const { data: rows, error: outError } = await supabase.from("atproto_outbox")
+    .insert(testOutboxRows(items, TEST_EVENT_SLUG, batch.id, now)).select("id, identity_id, payload");
   if (outError) throw outError;
 
   let verified = 0;

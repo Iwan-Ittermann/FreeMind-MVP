@@ -64,3 +64,12 @@ export function syntheticRecords(identityIds: string[], eventSlug: string, creat
     { identityId, kind: "message" as const, record: { $type: MESSAGE, text: `[Test] Antwort ${i + 1}: Gutes Argument, aber wer zahlt?`, eventSlug, conversationRef: `test-pair-${Math.floor(i / 2)}`, createdAt } as FreemindRecord },
   ]);
 }
+
+/** Synthetic source IDs are UUIDs; readable retry keys belong in the text column. */
+export function testOutboxRows(items: ReturnType<typeof syntheticRecords>, eventSlug: string, batchId: string, now: string) {
+  return items.map((item, i) => ({
+    event_slug: eventSlug, identity_id: item.identityId, batch_id: batchId, record_kind: item.kind,
+    source_id: crypto.randomUUID(), idempotency_key: `test:${batchId}:${i}`, payload: item.record,
+    release_after: now, release_deadline: now,
+  }));
+}

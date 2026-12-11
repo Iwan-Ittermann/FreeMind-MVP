@@ -210,6 +210,8 @@
 - [x] Eigenen PDS erreichen und Version/Handle-Domain auslesen
 - [x] Admin-only Statusfunktion mit Outbox-Zählern und unverändert deaktiviertem Hauptschalter
 - [x] Explizite Test-Identität mit Einmal-Invite, zufälligem Handle und verifizierter Sitzung live erfolgreich; Handle-Längenregel korrigiert, fünf Deno-Tests bestanden, keine Beiträge oder Outbox-Einträge erzeugt
+- [x] Testlauf repariert: UUID-Quell-IDs, elf Deno-Tests und Doku-Audit bestanden, Funktion ausgerollt; direkter Live-Test mit 403 vom Admin-Schutz abgewiesen
+- [ ] Gemeinsame Prüfung des Testlaufs durch Iwan; erst danach Berlin-Exporter angehen
 - [ ] Nächste Phase: freiwillige Zustimmung, Übernahme ausgewählter Beiträge in die private Outbox und gemischte Freigabe
 
 ## Offene Punkte
