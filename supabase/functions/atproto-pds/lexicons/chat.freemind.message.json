@@ -1,0 +1,22 @@
+{
+  "lexicon": 1,
+  "id": "chat.freemind.message",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A public chat message in a bilateral Freemind dialogue.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["text", "eventSlug", "conversationRef", "createdAt"],
+        "properties": {
+          "text": { "type": "string", "maxLength": 1000 },
+          "eventSlug": { "type": "string", "maxLength": 64 },
+          "conversationRef": { "type": "string", "maxLength": 64 },
+          "replyTo": { "type": "string", "format": "at-uri" },
+          "createdAt": { "type": "string", "format": "datetime", "description": "Rounded batch release time." }
+        }
+      }
+    }
+  }
+}

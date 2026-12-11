@@ -13,10 +13,11 @@ import {
   testAccountInput,
   type PdsDescription,
 } from "./pds-client.ts";
+import { batchReleasable, roundToHour, shuffle, syntheticRecords, validateRecord } from "./records.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: corsHeaders });
-const ActionSchema = z.object({ action: z.enum(["status", "create_test_identity"]) });
+const ActionSchema = z.object({ action: z.enum(["status", "create_test_identity", "run_test_batch"]) });
 
 type Health = { version?: string };
 type Account = { did: string; handle: string; accessJwt: string };
@@ -78,8 +79,8 @@ async function status() {
   }
 }
 
-/** Explicit admin infrastructure test. It never creates a post or outbox row. */
-async function createTestIdentity() {
+/** Creates one test account; the password and session exist only in memory. */
+async function provisionTestAccount() {
   const host = pdsHost();
   const passwordForAdmin = adminPassword();
   const authorization = adminAuthorization(passwordForAdmin);
@@ -116,7 +117,74 @@ async function createTestIdentity() {
   });
   if (error) throw error;
 
+  const { data: row, error: idError } = await supabase.from("atproto_identities")
+    .select("id").eq("event_slug", TEST_EVENT_SLUG).eq("internal_ref", `test:${token}`).single();
+  if (idError) throw idError;
+  return { id: row.id as string, did: account.did, handle: account.handle, accessJwt: session.accessJwt };
+}
+
+/** Explicit admin infrastructure test. It never creates a post or outbox row. */
+async function createTestIdentity() {
+  const account = await provisionTestAccount();
   return { ok: true, did: account.did, handle: account.handle, sessionVerified: true, published: false };
+}
+
+/**
+ * Dry run of the full pipeline with synthetic test content only: 5 fresh test identities,
+ * 10 lexicon records via the outbox, mixing rule, shuffled writes, read-back, then deletion.
+ * Never touches real event data and does not depend on the global switch.
+ */
+async function runTestBatch() {
+  const host = pdsHost();
+  const accounts = [];
+  for (let i = 0; i < 5; i++) accounts.push(await provisionTestAccount());
+  const byId = new Map(accounts.map((a) => [a.id, a]));
+  const createdAt = roundToHour(new Date());
+  const items = syntheticRecords(accounts.map((a) => a.id), TEST_EVENT_SLUG, createdAt);
+  for (const item of items) {
+    const errors = validateRecord(item.record);
+    if (errors.length) throw new Error(`lexicon_invalid:${errors.join(",")}`);
+  }
+  if (!batchReleasable(items)) throw new Error("batch_not_releasable");
+
+  const { data: batch, error: batchError } = await supabase.from("atproto_batches").insert({
+    event_slug: TEST_EVENT_SLUG, item_count: items.length, identity_count: accounts.length, rounded_at: createdAt, status: "pending",
+  }).select("id").single();
+  if (batchError) throw batchError;
+  const now = new Date().toISOString();
+  const { data: rows, error: outError } = await supabase.from("atproto_outbox").insert(items.map((item, i) => ({
+    event_slug: TEST_EVENT_SLUG, identity_id: item.identityId, batch_id: batch.id, record_kind: item.kind,
+    source_id: `test:${batch.id}:${i}`, idempotency_key: `test:${batch.id}:${i}`, payload: item.record,
+    release_after: now, release_deadline: now,
+  }))).select("id, identity_id, payload");
+  if (outError) throw outError;
+
+  let verified = 0;
+  let deleted = 0;
+  for (const row of shuffle(rows)) {
+    const account = byId.get(row.identity_id)!;
+    const record = row.payload as { $type: string };
+    const auth = { Authorization: `Bearer ${account.accessJwt}`, "Content-Type": "application/json" };
+    try {
+      const created = await pdsRequest<{ uri: string }>(host, "com.atproto.repo.createRecord", {
+        method: "POST", headers: auth, body: JSON.stringify({ repo: account.did, collection: record.$type, record, validate: false }),
+      });
+      const rkey = created.uri.split("/").pop()!;
+      const read = await pdsRequest<{ value: { text?: string } }>(host,
+        `com.atproto.repo.getRecord?repo=${encodeURIComponent(account.did)}&collection=${record.$type}&rkey=${rkey}`);
+      if (read.value?.text === (record as { text: string }).text) verified++;
+      await pdsRequest(host, "com.atproto.repo.deleteRecord", {
+        method: "POST", headers: auth, body: JSON.stringify({ repo: account.did, collection: record.$type, rkey }),
+      });
+      deleted++;
+      await supabase.from("atproto_outbox").update({ status: "test_deleted", published_uri: created.uri, updated_at: new Date().toISOString() }).eq("id", row.id);
+    } catch (error) {
+      const message = error instanceof Error ? error.message.slice(0, 200) : "unknown";
+      await supabase.from("atproto_outbox").update({ status: "failed", last_error: message, updated_at: new Date().toISOString() }).eq("id", row.id);
+    }
+  }
+  await supabase.from("atproto_batches").update({ status: verified === rows.length ? "test_done" : "test_failed", published_at: new Date().toISOString() }).eq("id", batch.id);
+  return { ok: verified === rows.length, batchId: batch.id, identities: accounts.length, records: rows.length, verified, deleted, realDataUsed: false };
 }
 
 Deno.serve(async (req) => {
@@ -129,6 +197,7 @@ Deno.serve(async (req) => {
 
   try {
     if (parsed.data.action === "status") return json(await status());
+    if (parsed.data.action === "run_test_batch") return json(await runTestBatch());
     return json(await createTestIdentity());
   } catch (error) {
     // PdsRequestError contains only operation, HTTP status and a public error code.

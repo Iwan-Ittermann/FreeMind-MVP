@@ -40,6 +40,15 @@ export function AtprotoStatusPanel() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['atproto-pds-status'] }),
   });
 
+  const testBatch = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke('atproto-pds', { body: { action: 'run_test_batch' } });
+      if (error || !data?.ok) throw new Error('pds_batch_failed');
+      return data as { records: number; verified: number; deleted: number };
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['atproto-pds-status'] }),
+  });
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -66,11 +75,19 @@ export function AtprotoStatusPanel() {
                 {testIdentity.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                 {testIdentity.isPending ? t('admin.atproto.testing') : t('admin.atproto.createTest')}
               </Button>
+              <Button type="button" variant="outline" onClick={() => testBatch.mutate()} disabled={!data.reachable || !data.configured || testBatch.isPending}>
+                {testBatch.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {testBatch.isPending ? t('admin.atproto.testing') : t('admin.atproto.runBatch')}
+              </Button>
               <Button type="button" variant="ghost" size="sm" onClick={() => refetch()}><Server className="mr-2 h-4 w-4" />{t('admin.atproto.refresh')}</Button>
             </div>
           </>
         )}
         {testIdentity.isError && <p role="alert" className="text-sm text-destructive">{t('admin.atproto.testError')}</p>}
+        {testBatch.isError && <p role="alert" className="text-sm text-destructive">{t('admin.atproto.batchError')}</p>}
+        {testBatch.data && (
+          <p role="status" className="flex items-center gap-2 text-sm text-foreground"><CheckCircle2 className="h-4 w-4 text-primary" />{t('admin.atproto.batchSuccess', testBatch.data)}</p>
+        )}
         {testIdentity.data && (
           <div role="status" className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm space-y-1">
             <p className="flex items-center gap-2 font-medium text-foreground"><CheckCircle2 className="h-4 w-4 text-primary" />{t('admin.atproto.testSuccess')}</p>

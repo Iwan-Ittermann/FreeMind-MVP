@@ -1,0 +1,21 @@
+{
+  "lexicon": 1,
+  "id": "chat.freemind.opinion",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "An opinion submitted to a Freemind discussion space.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["text", "eventSlug", "createdAt"],
+        "properties": {
+          "text": { "type": "string", "maxLength": 1500 },
+          "eventSlug": { "type": "string", "maxLength": 64 },
+          "eventQuestion": { "type": "string", "maxLength": 300 },
+          "createdAt": { "type": "string", "format": "datetime", "description": "Rounded batch release time, never the original send time." }
+        }
+      }
+    }
+  }
+}
