@@ -13,11 +13,20 @@ import {
   testAccountInput,
   type PdsDescription,
 } from "./pds-client.ts";
+import { hmac, encryptAddress, decryptAddress } from "../_shared/contact-crypto.ts";
+import { idempotencyKey, MAX_RELEASE_PER_CALL, planExport, releaseDecision } from "./export.ts";
 import { batchReleasable, roundToHour, shuffle, syntheticRecords, testOutboxRows, validateRecord } from "./records.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: corsHeaders });
-const ActionSchema = z.object({ action: z.enum(["status", "create_test_identity", "run_test_batch"]) });
+const ActionSchema = z.object({
+  action: z.enum(["status", "create_test_identity", "run_test_batch", "export_preview", "export_enqueue", "export_release", "set_enabled"]),
+  eventSlug: z.enum(["berlin"]).optional(),
+  enabled: z.boolean().optional(),
+  confirm: z.literal("VERÖFFENTLICHEN").optional(),
+});
+// Event slug -> app_settings key holding its topic short code.
+const EXPORT_TOPICS: Record<string, string> = { berlin: "archive_topic_short_code" };
 
 type Health = { version?: string };
 type Account = { did: string; handle: string; accessJwt: string };
@@ -184,6 +193,160 @@ async function runTestBatch() {
   return { ok: verified === rows.length, batchId: batch.id, identities: accounts.length, records: rows.length, verified, deleted, realDataUsed: false };
 }
 
+async function setting(key: string): Promise<string | null> {
+  const { data, error } = await supabase.from("app_settings").select("value").eq("key", key).maybeSingle();
+  if (error) throw error;
+  return data?.value ?? null;
+}
+
+async function loadEventSource(eventSlug: string) {
+  const shortCode = await setting(EXPORT_TOPICS[eventSlug]);
+  const { data: topic, error } = await supabase.from("topics").select("id, title").eq("short_code", shortCode ?? "").single();
+  if (error) throw error;
+  const { data: opinions, error: oErr } = await supabase.from("opinions")
+    .select("id, user_id, text, created_at").eq("topic_id", topic.id).eq("visible", true);
+  if (oErr) throw oErr;
+  const { data: chats, error: cErr } = await supabase.from("chats").select("id").eq("topic_id", topic.id);
+  if (cErr) throw cErr;
+  const chatIds = chats.map((c) => c.id);
+  const { data: messages, error: mErr } = chatIds.length
+    ? await supabase.from("chat_messages").select("id, sender_id, chat_id, content, created_at").in("chat_id", chatIds).eq("visible", true)
+    : { data: [], error: null };
+  if (mErr) throw mErr;
+  return { topic, opinions: opinions ?? [], messages: messages ?? [] };
+}
+
+async function buildPlan(eventSlug: string) {
+  const src = await loadEventSource(eventSlug);
+  const authorIds = [...new Set([...src.opinions.map((o) => o.user_id), ...src.messages.map((m) => m.sender_id)])];
+  const chatIds = [...new Set(src.messages.map((m) => m.chat_id))];
+  const authorRefs = new Map(await Promise.all(authorIds.map(async (u) => [u, (await hmac(`atproto-author:${eventSlug}`, u)).slice(0, 32)] as const)));
+  const convRefs = new Map(await Promise.all(chatIds.map(async (c) => [c, (await hmac(`atproto-conv:${eventSlug}`, c)).slice(0, 24)] as const)));
+  const items = planExport({
+    eventSlug, eventQuestion: src.topic.title, opinions: src.opinions, messages: src.messages,
+    authorRef: (u) => authorRefs.get(u)!, conversationRef: (c) => convRefs.get(c)!, now: new Date(), rand: Math.random,
+  });
+  for (const item of items) {
+    const errors = validateRecord(item.record);
+    if (errors.length) throw new Error(`lexicon_invalid:${errors.join(",")}`);
+  }
+  return { items, question: src.topic.title, authors: authorIds.length };
+}
+
+async function exportPreview(eventSlug: string) {
+  const { items, question, authors } = await buildPlan(eventSlug);
+  const { count: queued } = await supabase.from("atproto_outbox").select("id", { count: "exact", head: true }).eq("event_slug", eventSlug);
+  return {
+    ok: true, eventSlug, question, authors,
+    opinions: items.filter((i) => i.kind === "opinion").length,
+    messages: items.filter((i) => i.kind === "message").length,
+    alreadyQueued: queued ?? 0,
+    samples: items.slice(0, 3).map((i) => i.record),
+  };
+}
+
+/** Writes the private outbox only; nothing leaves Freemind here. Idempotent via idempotency_key. */
+async function exportEnqueue(eventSlug: string) {
+  const { items } = await buildPlan(eventSlug);
+  const refs = [...new Set(items.map((i) => i.authorRef))];
+  const { error: idErr } = await supabase.from("atproto_identities")
+    .upsert(refs.map((r) => ({ event_slug: eventSlug, internal_ref: r })), { onConflict: "event_slug,internal_ref", ignoreDuplicates: true });
+  if (idErr) throw idErr;
+  const { data: ids, error } = await supabase.from("atproto_identities").select("id, internal_ref").eq("event_slug", eventSlug).in("internal_ref", refs);
+  if (error) throw error;
+  const idByRef = new Map(ids.map((r) => [r.internal_ref, r.id]));
+  const rows = items.map((i) => ({
+    event_slug: eventSlug, identity_id: idByRef.get(i.authorRef), record_kind: i.kind, source_id: i.sourceId,
+    idempotency_key: idempotencyKey(eventSlug, i.kind, i.sourceId), payload: i.record,
+    release_after: i.releaseAfter, release_deadline: i.releaseDeadline,
+  }));
+  const { data: inserted, error: insErr } = await supabase.from("atproto_outbox")
+    .upsert(rows, { onConflict: "idempotency_key", ignoreDuplicates: true }).select("id");
+  if (insErr) throw insErr;
+  return { ok: true, eventSlug, planned: rows.length, newlyQueued: inserted?.length ?? 0, identities: refs.length };
+}
+
+type IdentityRow = { id: string; did: string | null; handle: string | null; key_ref: string | null };
+
+/** Creates the PDS account on first release; its password is stored only AES-GCM encrypted. */
+async function sessionFor(identity: IdentityRow, host: string) {
+  if (!identity.did || !identity.key_ref) {
+    const description = await describeServer(host);
+    const token = randomToken(12);
+    const password = randomToken(36);
+    const domain = description.availableUserDomains?.find((d) => /^\.[a-z0-9.-]+$/i.test(d));
+    if (!domain) throw new Error("pds_handle_domain_missing");
+    const invite = await pdsRequest<Invite>(host, "com.atproto.server.createInviteCode", {
+      method: "POST", headers: { Authorization: adminAuthorization(adminPassword()), "Content-Type": "application/json" }, body: JSON.stringify({ useCount: 1 }),
+    });
+    const account = await pdsRequest<Account>(host, "com.atproto.server.createAccount", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ handle: `u-${token.slice(0, 12)}${domain}`, email: `atproto-${token}@accounts.freemind.chat`, password, inviteCode: invite.code }),
+    });
+    const { error } = await supabase.from("atproto_identities")
+      .update({ did: account.did, handle: account.handle, key_ref: await encryptAddress(password) }).eq("id", identity.id);
+    if (error) throw error;
+    return { did: account.did, accessJwt: account.accessJwt };
+  }
+  const session = await pdsRequest<Account>(host, "com.atproto.server.createSession", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier: identity.did, password: await decryptAddress(identity.key_ref) }),
+  });
+  return { did: session.did, accessJwt: session.accessJwt };
+}
+
+/** Releases due outbox rows as one mixed batch. Requires the global switch and typed confirmation. */
+async function exportRelease(eventSlug: string) {
+  if (!(await globalEnabled())) return { ok: false, error: "switch_off" };
+  const now = new Date();
+  const { data: due, error } = await supabase.from("atproto_outbox")
+    .select("id, identity_id, payload, release_deadline").eq("event_slug", eventSlug).eq("status", "pending")
+    .lte("release_after", now.toISOString()).order("release_after").limit(MAX_RELEASE_PER_CALL);
+  if (error) throw error;
+  const { data: next } = await supabase.from("atproto_outbox").select("release_after")
+    .eq("event_slug", eventSlug).eq("status", "pending").gt("release_after", now.toISOString()).order("release_after").limit(1);
+  const nextAt = next?.[0]?.release_after ?? null;
+  const decision = releaseDecision(due.map((d) => ({ identityId: d.identity_id, releaseDeadline: d.release_deadline })), now, batchReleasable);
+  if (decision === "wait") return { ok: true, released: 0, due: due.length, nextAt };
+
+  const identityIds = [...new Set(due.map((d) => d.identity_id))];
+  const { data: batch, error: bErr } = await supabase.from("atproto_batches").insert({
+    event_slug: eventSlug, item_count: due.length, identity_count: identityIds.length, rounded_at: roundToHour(now), status: "publishing",
+  }).select("id").single();
+  if (bErr) throw bErr;
+  const { data: identities, error: iErr } = await supabase.from("atproto_identities").select("id, did, handle, key_ref").in("id", identityIds);
+  if (iErr) throw iErr;
+  const host = pdsHost();
+  const sessions = new Map<string, { did: string; accessJwt: string }>();
+  let published = 0;
+  let failed = 0;
+  for (const row of shuffle(due)) {
+    try {
+      if (!sessions.has(row.identity_id)) sessions.set(row.identity_id, await sessionFor(identities.find((i) => i.id === row.identity_id)!, host));
+      const s = sessions.get(row.identity_id)!;
+      const record = row.payload as { $type: string };
+      const created = await pdsRequest<{ uri: string }>(host, "com.atproto.repo.createRecord", {
+        method: "POST", headers: { Authorization: `Bearer ${s.accessJwt}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ repo: s.did, collection: record.$type, record, validate: false }),
+      });
+      await supabase.from("atproto_outbox").update({ status: "published", published_uri: created.uri, batch_id: batch.id, updated_at: new Date().toISOString() }).eq("id", row.id);
+      published++;
+    } catch (err) {
+      failed++;
+      const message = err instanceof Error ? err.message.slice(0, 200) : "unknown";
+      await supabase.from("atproto_outbox").update({ last_error: message, updated_at: new Date().toISOString() }).eq("id", row.id);
+    }
+  }
+  await supabase.from("atproto_batches").update({ status: failed ? "partial" : "published", published_at: new Date().toISOString() }).eq("id", batch.id);
+  return { ok: true, released: published, failed, due: due.length, nextAt };
+}
+
+async function setEnabled(enabled: boolean) {
+  const { error } = await supabase.from("app_settings").update({ value: String(enabled), updated_at: new Date().toISOString() }).eq("key", "atproto_enabled");
+  if (error) throw error;
+  return { ok: true, enabled };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
@@ -195,6 +358,18 @@ Deno.serve(async (req) => {
   try {
     if (parsed.data.action === "status") return json(await status());
     if (parsed.data.action === "run_test_batch") return json(await runTestBatch());
+    const { action, eventSlug, enabled, confirm } = parsed.data;
+    if (action === "set_enabled") {
+      if (enabled === undefined || (enabled && !confirm)) return json({ ok: false, error: "confirmation_required" }, 400);
+      return json(await setEnabled(enabled));
+    }
+    if (action.startsWith("export_")) {
+      if (!eventSlug) return json({ ok: false, error: "event_required" }, 400);
+      if (action === "export_preview") return json(await exportPreview(eventSlug));
+      if (!confirm) return json({ ok: false, error: "confirmation_required" }, 400);
+      if (action === "export_enqueue") return json(await exportEnqueue(eventSlug));
+      return json(await exportRelease(eventSlug));
+    }
     return json(await createTestIdentity());
   } catch (error) {
     // PdsRequestError contains only operation, HTTP status and a public error code.
