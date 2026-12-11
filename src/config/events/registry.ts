@@ -15,7 +15,7 @@ export const EVENTS: EventConfig[] = [
     title: 'August-Test (Hauptseite /)',
     textScope: 'main',
     topicSettingKey: 'archive_topic_short_code',
-    routes: { landing: '/', discussion: '/main/go', confirm: '/confirm', admin: '/admin/main' },
+    routes: { landing: '/', discussion: '/berlin/go', confirm: '/confirm', admin: '/admin/main' },
     timeline: {},
     presentation: 'default',
     graph: defaultGraph,

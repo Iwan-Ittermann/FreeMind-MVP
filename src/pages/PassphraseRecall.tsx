@@ -99,7 +99,7 @@ export default function PassphraseRecall() {
           <Link to="/" className="underline hover:text-alert">
             Zurück zur Startseite
           </Link>
-          <Link to="/main/go" className="underline hover:text-alert">
+          <Link to="/berlin/go" className="underline hover:text-alert">
             Zur Diskussion
           </Link>
         </div>

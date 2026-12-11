@@ -5,13 +5,14 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 ## Routes (`src/App.tsx`)
 | Route | Page | Purpose |
 |---|---|---|
-| `/` | Landing | Main landing + embedded `/main/go?embed=1` sim iframe |
+| `/` | Landing | Main landing + embedded `/berlin/go?embed=1` sim iframe |
 | `/:slug/go` | EventGo (slug from params, unknown slug → `/`) | Event discussion: lock screen (countdown, join link) before `discussion_open_at`, then real topic; only `embed=1` shows the showcase sim |
-| `/go` | Redirect | Legacy; forwards to `/main/go` keeping query (`?p=`, `?chat=`) |
+| `/berlin/go` | EventGo | Alias of the main event (slug `main`, account space unchanged); `/main/go` redirects here |
+| `/go` | Redirect | Legacy; forwards to `/berlin/go` keeping query (`?p=`, `?chat=`) |
 | `/wedium`, `/wedium/confirm`, `/wedium/admin`→`/admin/wedium` | Wedium, Confirm, redirect | Wedium event (own look, own account scope) |
 | `/gutefrage`, `/gutefrage/confirm`, `/gutefrage/admin`→`/admin/gutefrage` | Gutefrage, Confirm, redirect | Pre-registration funnel with attribution |
 | `/aug-test`, `/aug-test/admin`→`/admin/main` | Discussion(archive), redirect | August pilot archive / silent playground |
-| `/test`, `/sim` | Redirects | Retired; redirect to `/` and `/main/go` |
+| `/test`, `/sim` | Redirects | Retired; redirect to `/` and `/berlin/go` |
 | `/admin`, `/admin/:slug` | Admin, EventAdmin | Role-gated master and event dashboards |
 | `/:slug/join`, `/:slug/confirm` | EventJoin, EventConfirm | Contact-free join and optional channel confirmation for database-created events |
 | `/confirm`, `/unsubscribe`, `/passphrase-vergessen`, `/legal`, `/faq`, `/sogehts`, `/bericht`, `/benachrichtigungen`, `/slide-assets` | misc | DOI, mail opt-out, recall, legal, help, report, notification prefs, slide export (noindex) |

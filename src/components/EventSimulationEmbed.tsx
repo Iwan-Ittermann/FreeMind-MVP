@@ -51,7 +51,7 @@ export function EventSimulationEmbed({ wedium = false }: { wedium?: boolean }) {
         ref={frameRef}
         key={`${lang}-${dataset}`}
         title={t('replay.embedTitle')}
-        src={`/main/go?embed=1&lang=${lang}&dataset=${dataset}${wedium ? '&presentation=wedium' : ''}`}
+        src={`/berlin/go?embed=1&lang=${lang}&dataset=${dataset}${wedium ? '&presentation=wedium' : ''}`}
         loading="eager"
         onLoad={sendInteraction}
         tabIndex={interactive ? 0 : -1}

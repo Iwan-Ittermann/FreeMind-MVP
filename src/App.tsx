@@ -56,12 +56,14 @@ function AppContent() {
 /** Old /go links (mails, embeds) keep working with their query string. */
 function LegacyGoRedirect() {
   const { search, hash } = useLocation();
-  return <Navigate to={`/main/go${search}${hash}`} replace />;
+  return <Navigate to={`/berlin/go${search}${hash}`} replace />;
 }
 
 function KnownEventGo() {
   const { slug = '' } = useParams<{ slug: string }>();
   const { isLoading } = useAllEvents();
+  if (slug === 'main') return <Navigate to="/berlin/go" replace />;
+  if (slug === 'berlin') return <EventGo key="main" />;
   if (!isKnownEventSlug(slug) && isLoading) return <div className="fixed inset-0 bg-background" aria-busy="true" />;
   if (!isKnownEventSlug(slug)) return <Navigate to="/" replace />;
   return <EventGo key={slug} />;
@@ -81,7 +83,7 @@ function AppRoutes() {
       <Route path="/go" element={<LegacyGoRedirect />} />
       <Route path="/aug-test" element={<Discussion mode="archive" />} />
       <Route path="/test" element={<Navigate to="/" replace />} />
-      <Route path="/sim" element={<Navigate to="/main/go" replace />} />
+      <Route path="/sim" element={<Navigate to="/berlin/go" replace />} />
       <Route path="/confirm" element={<Confirm />} />
 
       <Route path="/unsubscribe" element={<Unsubscribe />} />

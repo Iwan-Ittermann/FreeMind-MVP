@@ -12,7 +12,7 @@ import { loginWithPassphrase } from '@/lib/passphrase-login';
 export default function EventGo() {
   const { slug } = useParams<{ slug: string }>();
   const [params] = useSearchParams();
-  const eventSlug = slug && slug !== 'main' ? slug : undefined;
+  const eventSlug = slug && slug !== 'main' && slug !== 'berlin' ? slug : undefined;
   const embedded = params.get('embed') === '1';
   const standalone = !!eventSlug;
   const presentationSlug = eventSlug ?? (embedded && params.get('presentation') === 'wedium' ? 'wedium' : undefined);
