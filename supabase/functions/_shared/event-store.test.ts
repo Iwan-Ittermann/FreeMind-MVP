@@ -12,9 +12,9 @@ function mockClient() {
 }
 
 describe('unified historic event store', () => {
-  it.each(['main', 'wedium', 'gutefrage'] as const)('scopes every read/update/delete to %s and its historic source', event => {
+  it.each(['berlin', 'wedium', 'gutefrage'] as const)('scopes every read/update/delete to %s and its historic source', event => {
     const { client, calls, query } = mockClient();
-    const source = { main: 'signups', wedium: 'wedium_signups', gutefrage: 'gutefrage_signups' }[event];
+    const source = { berlin: 'signups', wedium: 'wedium_signups', gutefrage: 'gutefrage_signups' }[event];
     eventSignups(client, event).select('id:legacy_id');
     eventSignups(client, event).update({ confirmed_at: '2026-12-06T16:58:00Z' });
     eventSignups(client, event).delete();
@@ -23,7 +23,7 @@ describe('unified historic event store', () => {
   });
 
   it('preserves the old signup id and refuses scope overrides', () => {
-    const row = historicSignupRow('wedium', { id: 'old-signup-id', event_slug: 'main', legacy_table: 'signups', email: 'test@example.invalid' });
+    const row = historicSignupRow('wedium', { id: 'old-signup-id', event_slug: 'berlin', legacy_table: 'signups', email: 'test@example.invalid' });
     expect(row.legacy_id).toBe('old-signup-id');
     expect(row).not.toHaveProperty('id');
     expect(row.event_slug).toBe('wedium');
@@ -38,8 +38,8 @@ describe('unified historic event store', () => {
   });
 
   it('preserves August opt-in defaults and an explicit opt-out', () => {
-    expect(historicSignupRow('main', {}).prefs).toEqual({ daily_report_opt_in: true, notification_digest_opt_in: true });
-    expect(historicSignupRow('main', { notification_digest_opt_in: false }).prefs).toEqual({ daily_report_opt_in: true, notification_digest_opt_in: false });
+    expect(historicSignupRow('berlin', {}).prefs).toEqual({ daily_report_opt_in: true, notification_digest_opt_in: true });
+    expect(historicSignupRow('berlin', { notification_digest_opt_in: false }).prefs).toEqual({ daily_report_opt_in: true, notification_digest_opt_in: false });
   });
 
   it('does not overwrite attribution, preferences or IP when refreshing a token', () => {
@@ -67,10 +67,10 @@ describe('unified historic event store', () => {
 
   it('scopes old tracking links to their original event', () => {
     const { client, calls, query } = mockClient();
-    eventCampaigns(client, 'main').select('id, opened_at');
+    eventCampaigns(client, 'berlin').select('id, opened_at');
     eventCampaigns(client, 'wedium').update({ open_count: 2 });
     expect(calls.from.mock.calls).toEqual([['event_campaign_sends'], ['event_campaign_sends']]);
-    expect(query.eq.mock.calls).toEqual([['event_slug', 'main'], ['legacy_table', 'campaign_sends'], ['event_slug', 'wedium'], ['legacy_table', 'wedium_campaign_sends']]);
+    expect(query.eq.mock.calls).toEqual([['event_slug', 'berlin'], ['legacy_table', 'campaign_sends'], ['event_slug', 'wedium'], ['legacy_table', 'wedium_campaign_sends']]);
   });
 });
 

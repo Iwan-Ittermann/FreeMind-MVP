@@ -60,7 +60,7 @@ export interface LegacyUserManagementConfig {
 }
 
 export const LEGACY_USER_MANAGEMENT: Record<string, LegacyUserManagementConfig> = {
-  main: {
+  berlin: {
     functionName: 'admin2-overview', resendOptions: MAIN_RESEND, banAction: 'ban_email',
     hasMailMatrix: true, hasPassphrases: true, hasIpReveal: true,
   },

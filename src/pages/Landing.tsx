@@ -176,7 +176,7 @@ function EmText({ children }: { children: string }) {
 export default function Landing() {
   const { t, i18n } = useTranslation();
   const lang: Lang = i18n.language?.startsWith("de") ? "de" : "en";
-  const ev = useEventTexts("main", lang);
+  const ev = useEventTexts("berlin", lang);
   const c = { ...copy[lang], ctaLine1: ev.date ? `WEDIUM × FREEMIND · ${ev.date.toUpperCase()} · ` : copy[lang].ctaLine1 };
   const setLang = (next: Lang) => {
     i18n.changeLanguage(next);

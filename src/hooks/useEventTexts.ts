@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
 /** Independent text tokens per context; each context has its own admin panel. */
-export type EventTextScope = 'main' | 'wedium' | 'gutefrage';
+export type EventTextScope = 'berlin' | 'wedium' | 'gutefrage';
 
 export const EVENT_TEXT_KEYS: Record<EventTextScope, string[]> = {
-  main: ['main_question_de', 'main_question_en', 'main_date_de', 'main_date_en'],
+  berlin: ['berlin_question_de', 'berlin_question_en', 'berlin_date_de', 'berlin_date_en'],
   wedium: ['wedium_question_de', 'wedium_question_en', 'wedium_date_de', 'wedium_date_en'],
   gutefrage: ['gutefrage_question', 'gutefrage_event_date'],
 };

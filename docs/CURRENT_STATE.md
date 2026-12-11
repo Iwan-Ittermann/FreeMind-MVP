@@ -7,11 +7,11 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 |---|---|---|
 | `/` | Landing | Main landing + embedded `/berlin/go?embed=1` sim iframe |
 | `/:slug/go` | EventGo (slug from params, unknown slug → `/`) | Event discussion: lock screen (countdown, join link) before `discussion_open_at`, then real topic; only `embed=1` shows the showcase sim |
-| `/berlin/go` | EventGo | Alias of the main event (slug `main`, account space unchanged); `/main/go` redirects here |
+| `/berlin/go` | EventGo | Main event (slug `berlin`, formerly `main`, account space `freemind`); `/main/go` redirects here |
 | `/go` | Redirect | Legacy; forwards to `/berlin/go` keeping query (`?p=`, `?chat=`) |
 | `/wedium`, `/wedium/confirm`, `/wedium/admin`→`/admin/wedium` | Wedium, Confirm, redirect | Wedium event (own look, own account scope) |
 | `/gutefrage`, `/gutefrage/confirm`, `/gutefrage/admin`→`/admin/gutefrage` | Gutefrage, Confirm, redirect | Pre-registration funnel with attribution |
-| `/aug-test`, `/aug-test/admin`→`/admin/main` | Discussion(archive), redirect | August pilot archive / silent playground |
+| `/aug-test`, `/aug-test/admin`→`/admin/berlin` | Discussion(archive), redirect | August pilot archive / silent playground |
 | `/test`, `/sim` | Redirects | Retired; redirect to `/` and `/berlin/go` |
 | `/admin`, `/admin/:slug` | Admin, EventAdmin | Role-gated master and event dashboards |
 | `/:slug/join`, `/:slug/confirm` | EventJoin, EventConfirm | Contact-free join and optional channel confirmation for database-created events |
@@ -29,7 +29,7 @@ Runtime phase settings use `EventPhaseSettings`/`useEventPhaseSettings()`; `Even
 
 ## Auth (actual)
 - `src/lib/passphrase.ts`: a passphrase maps deterministically to a pseudo e-mail `<words.dotted>@<scope>.local` and a derived password; login = `signInWithPassword`. Whoever knows the passphrase owns the account (by design).
-- Scopes: one account space per event slug; the events that started before the events table keep their historic names (`main`/`gutefrage` → `freemind`, `wedium` → `wedium`), so their passphrases stay valid. Same passphrase ⇒ different accounts per space.
+- Scopes: one account space per event slug; the events that started before the events table keep their historic names (`berlin` (alias `main`)/`gutefrage` → `freemind`, `wedium` → `wedium`), so their passphrases stay valid. Same passphrase ⇒ different accounts per space.
 - Device memory (`src/lib/device-passphrase.ts`, key `freemind_device_passphrase`): a successful login or signup remembers the passphrase so switching events needs no re-entry, and every logout forgets it for all events at once. Flows live in `src/lib/passphrase-login.ts` (`loginWithPassphrase`, `loginToEvent`, `signupToEvent`, `logoutEverywhere`); the shared block for new event pages is `src/components/EventAuthForm.tsx` + `src/hooks/useEventAuth.ts`, and the gear-menu `AuthForm` plus the global `VerificationDialog` offer "continue with the remembered passphrase".
 - Silent auth (`src/lib/silent-auth.ts`): creates a throwaway passphrase account on first contribution; used for sim/playground, not for real events.
 - Historic real access: signup → DOI mail → welcome mail with passphrase + `?p=` link (EventGo signs in and strips it). New database events create/show the passphrase first and allow joining without contact; an optional confirmed e-mail channel can deliver access. Verified status gates participation.
@@ -70,7 +70,7 @@ Signups, verified participants and campaign sends exist in unified `event_*` tab
 ## Cleanup 2026-12-08
 - Floating desktop chat windows removed; clicking a graph edge opens that chat read-only in the chat side panel (`TTSideTabsHandle.openReadOnlyChat`).
 - `/test` and `/sim` retired (redirects); Discussion `mode="test"` removed. Tour state lives in `useDiscussionTour`.
-- `passphrase-recall` searches confirmed signups of main, wedium and gutefrage. Native DB events store only a passphrase HMAC, so their passphrase cannot be re-sent; recovery there needs a reset flow.
+- `passphrase-recall` searches confirmed signups of berlin, wedium and gutefrage. Native DB events store only a passphrase HMAC, so their passphrase cannot be re-sent; recovery there needs a reset flow.
 
 ## Gear menu (TTAccountMenu)
 Status line (signed in · event / guest read-only); signed in: device passphrase with copy; guest with a remembered device passphrase: one-click `loginToEvent(slug)`; passphrase input via `loginWithPassphrase(…, slug)`; join link to the event landing.

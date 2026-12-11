@@ -43,7 +43,7 @@ describe('signing into an event with the passphrase on the device', () => {
     await loginToEvent('wedium');
     expect(lastEmail()).toBe('brave.ocean.dance.42@wedium.local');
 
-    await loginToEvent('main');
+    await loginToEvent('berlin');
     expect(lastEmail()).toBe('brave.ocean.dance.42@freemind.local');
 
     await loginToEvent('neues-event');

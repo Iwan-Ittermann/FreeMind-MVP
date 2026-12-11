@@ -58,8 +58,8 @@ export function isKnownEventSlug(slug: string): boolean {
  */
 export function eventSlugForPath(pathname: string): string {
   const segment = (pathname.toLowerCase().split('/').filter(Boolean)[0] ?? '');
-  if (!segment || !SLUG_PATTERN.test(segment)) return 'main';
-  return isKnownEventSlug(segment) ? segment : 'main';
+  if (!segment || !SLUG_PATTERN.test(segment)) return 'berlin';
+  return isKnownEventSlug(segment) ? segment : 'berlin';
 }
 
 /** Static registry events first; database events never override a registry slug. */

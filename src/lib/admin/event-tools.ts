@@ -12,7 +12,7 @@ export interface EventToolsConfig {
   /** Single confirm-template editor (get_template/save_template). */
   singleTemplate?: boolean;
   /** app_settings question/date tokens via get_event_texts/save_event_texts. */
-  eventTexts?: { scope: 'main' | 'wedium'; hintKey: string };
+  eventTexts?: { scope: 'berlin' | 'wedium'; hintKey: string };
   /** Question/date via set_question/set_event_date (gutefrage API). */
   questionDate?: boolean;
   polarization?: boolean;
@@ -154,7 +154,7 @@ const WEDIUM_TEMPLATES: Record<string, TemplateMeta> = {
 
 
 export const EVENT_TOOLS: Record<string, EventToolsConfig> = {
-  main: { fn: 'admin2-overview', templates: MAIN_TEMPLATES, polarization: true, dailyReports: true },
+  berlin: { fn: 'admin2-overview', templates: MAIN_TEMPLATES, polarization: true, dailyReports: true },
   wedium: {
     fn: 'admin3-overview', templates: WEDIUM_TEMPLATES, polarization: true, endspurt: true, importLegacy: true,
     eventTexts: { scope: 'wedium', hintKey: 'admin.tools.textsHintWedium' },

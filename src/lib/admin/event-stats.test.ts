@@ -12,12 +12,12 @@ describe('master dashboard event stats', () => {
   });
   it('keeps events separate', () => {
     const r = aggregateEventStats(
-      [{ event_slug: 'main', confirmed_at: 'x', is_test: false }],
+      [{ event_slug: 'berlin', confirmed_at: 'x', is_test: false }],
       [{ event_slug: 'wedium' }],
       [{ event_slug: 'wedium', opened_at: 'x' }, { event_slug: 'wedium', opened_at: null }],
     );
-    expect(r.main.confirmed).toBe(1);
-    expect(r.main.participants).toBe(0);
+    expect(r.berlin.confirmed).toBe(1);
+    expect(r.berlin.participants).toBe(0);
     expect(r.wedium).toEqual({ signups: 0, confirmed: 0, participants: 1, mailsSent: 2, mailsOpened: 1 });
   });
 });

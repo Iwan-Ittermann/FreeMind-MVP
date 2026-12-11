@@ -33,7 +33,7 @@ async function notifyAdmin(signupEmail: string, confirmedAt: string) {
 
 // The standalone passphrase mail is no longer sent automatically.
 // The passphrase is delivered with the "Prepare" campaign mail (19.08.).
-// Manual resend stays available in /admin/main.
+// Manual resend stays available in /admin/berlin.
 
 async function sendWelcomeEmail(to: string, passphrase: string, confirmedAt: string) {
   const data = {
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
       return Response.json({ status: "invalid" }, { status: 400, headers: corsHeaders });
     }
 
-    const { data: row } = await eventSignups(supabase, "main")
+    const { data: row } = await eventSignups(supabase, "berlin")
       .select("id:legacy_id, email, confirmed_at, confirm_token_expires_at, passphrase, passphrase_issued_at")
       .eq("confirm_token", token)
       .maybeSingle();
@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
     const confirmedAt = new Date().toISOString();
     const issuedAt = confirmedAt;
 
-    const { error: updateErr } = await eventSignups(supabase, "main").update({
+    const { error: updateErr } = await eventSignups(supabase, "berlin").update({
       confirmed_at: confirmedAt,
       confirm_token: null,
       confirm_token_expires_at: null,
@@ -129,7 +129,7 @@ Deno.serve(async (req) => {
     if (updateErr) throw updateErr;
 
     // Link auth user to this signup as a verified participant.
-    const { error: vpErr } = await eventParticipants(supabase, "main")
+    const { error: vpErr } = await eventParticipants(supabase, "berlin")
       .insert({ user_id: provisioned.userId, signup_id: row.id });
     if (vpErr) console.error("verified_participants insert:", vpErr.message);
 

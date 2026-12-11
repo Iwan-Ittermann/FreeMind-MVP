@@ -209,7 +209,7 @@ async function banEmail(signupId: string, reason?: string) {
 
 /** Copies signups from the old list into the wedium list (fresh wedium passphrases). */
 async function importLegacy(fromDate: string) {
-  const { data: legacy } = await eventSignups(supabase, "main")
+  const { data: legacy } = await eventSignups(supabase, "berlin")
     .select("email, created_at, confirmed_at, signup_ip")
     .gte("created_at", fromDate);
   const { data: existing } = await eventSignups(supabase, "wedium").select("email");

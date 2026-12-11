@@ -358,7 +358,7 @@ async function run(date: string, resend: boolean, onlySignupId?: string) {
 
   const snap = await snapshot(topicId, date);
 
-  let signupQuery = eventSignups(supabase, "main")
+  let signupQuery = eventSignups(supabase, "berlin")
     .select("id:legacy_id, email, auth_user_id, confirmed_at, notification_digest_opt_in:prefs->notification_digest_opt_in")
     .not("confirmed_at", "is", null)
     .not("auth_user_id", "is", null)
@@ -457,7 +457,7 @@ async function preview(date: string, signupId?: string) {
 
   let ownOpinionId: string | null = null;
   if (signupId) {
-    const { data } = await eventSignups(supabase, "main").select("auth_user_id").eq("legacy_id", signupId).maybeSingle();
+    const { data } = await eventSignups(supabase, "berlin").select("auth_user_id").eq("legacy_id", signupId).maybeSingle();
     const uid = data?.auth_user_id ? String(data.auth_user_id) : null;
     ownOpinionId = uid ? (snap.ownOpinionOf.get(uid) ?? null) : null;
   }

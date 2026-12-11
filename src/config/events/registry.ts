@@ -11,11 +11,11 @@ export const defaultGraph: EventGraphConfig = {
 /** Single source of truth for all live events (documents current state). */
 export const EVENTS: EventConfig[] = [
   {
-    slug: 'main',
+    slug: 'berlin',
     title: 'August-Test (Hauptseite /)',
-    textScope: 'main',
+    textScope: 'berlin',
     topicSettingKey: 'archive_topic_short_code',
-    routes: { landing: '/', discussion: '/berlin/go', confirm: '/confirm', admin: '/admin/main' },
+    routes: { landing: '/', discussion: '/berlin/go', confirm: '/confirm', admin: '/admin/berlin' },
     timeline: {},
     presentation: 'default',
     graph: defaultGraph,

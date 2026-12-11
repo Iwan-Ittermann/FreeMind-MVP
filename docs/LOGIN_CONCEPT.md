@@ -4,7 +4,7 @@ Status: **partly implemented**. Device memory, event account spaces, logout-ever
 
 ## Starting point (as built)
 - `src/lib/passphrase.ts` maps one passphrase to separate account spaces; pseudo-email derivation is not proof of cross-event unlinkability (see ATPROTO.md).
-- New spaces use the event slug; historic Gutefrage and main still share `freemind`.
+- New spaces use the event slug; historic Gutefrage and berlin still share `freemind`.
 
 ## Core model
 ```text
@@ -12,7 +12,7 @@ passphrase (one per person, only on the person's device / in mails)
    └─ per event: account = derive(passphrase, event_slug)   -> isolated user id
                   participation = event_participants(event_slug, user_id)
 ```
-- Scope becomes the event slug (registry or `events` table). Legacy scopes stay: `main`/`gutefrage` -> `freemind`, `wedium` -> `wedium`, so existing passphrases keep working.
+- Scope becomes the event slug (registry or `events` table). Legacy scopes stay: `berlin` (alias `main`)/`gutefrage` -> `freemind`, `wedium` -> `wedium`, so existing passphrases keep working.
 - Derivation moves server-side (HMAC with a server secret) so a leaked pseudo-email list cannot be brute-forced offline. Legacy events keep the old derivation.
 - Public event-local identities must not expose a global login identity. Optional `contact_channel_events` links exist privately for notifications; operator compromise and public text/timing remain risks.
 
@@ -40,7 +40,7 @@ Target: an independent DID per person **and** event (see ATPROTO.md). Separate D
 ## As built (2026-12-04)
 - `src/lib/device-passphrase.ts` keeps the passphrase on the device (localStorage key `freemind_device_passphrase`). This helper does not store an event history, but browser sessions/history and a compromised device can reveal participation.
 - `src/lib/passphrase-login.ts` holds the four flows: `loginWithPassphrase`, `loginToEvent` (switch events without re-typing), `signupToEvent`, `logoutEverywhere`.
-- `src/lib/passphrase.ts` and `supabase/functions/_shared/passphrase.ts` map a passphrase to one account space per event slug; `main`/`gutefrage` keep the historic `freemind` space and `wedium` keeps `wedium`, so existing passphrases stay valid.
+- `src/lib/passphrase.ts` and `supabase/functions/_shared/passphrase.ts` map a passphrase to one account space per event slug; `berlin` (alias `main`)/`gutefrage` keep the historic `freemind` space and `wedium` keeps `wedium`, so existing passphrases stay valid.
 - UI: `src/components/EventAuthForm.tsx` + `src/hooks/useEventAuth.ts` are the shared login/signup block for new event pages. On the live events the gear-menu form (`AuthForm`) and the global `VerificationDialog` offer "continue with the remembered passphrase" above the manual field.
 - Every logout path (`useAuth`, `TTHeader`, `TTGateOverlay`, `logoutEverywhere`) forgets the device passphrase.
 - Tests: `src/lib/passphrase.test.ts`, `src/lib/device-passphrase.test.ts`, `src/lib/passphrase-login.test.ts`.

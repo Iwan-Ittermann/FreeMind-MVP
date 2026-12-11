@@ -14,7 +14,8 @@ const PHRASE = 'brave-ocean-dance-42';
 
 describe('event account spaces', () => {
   it('keeps the historic space for the events that predate the events table', () => {
-    expect(scopeForEvent('main')).toBe('freemind');
+    expect(scopeForEvent('berlin')).toBe('freemind');
+    expect(scopeForEvent('main')).toBe(scopeForEvent('berlin'));
     expect(scopeForEvent('gutefrage')).toBe('freemind');
     expect(scopeForEvent('wedium')).toBe('wedium');
     expect(scopeForEvent('freemind')).toBe('freemind');
@@ -25,14 +26,14 @@ describe('event account spaces', () => {
   });
 
   it('derives the same e-mail as before for existing passphrases', () => {
-    expect(passphraseToEmail(PHRASE, 'main')).toBe('brave.ocean.dance.42@freemind.local');
+    expect(passphraseToEmail(PHRASE, 'berlin')).toBe('brave.ocean.dance.42@freemind.local');
     expect(passphraseToEmail(PHRASE, 'freemind')).toBe('brave.ocean.dance.42@freemind.local');
     expect(passphraseToEmail(PHRASE, 'wedium')).toBe('brave.ocean.dance.42@wedium.local');
   });
 
   it('keeps one passphrase isolated per event', () => {
     const emails = new Set([
-      passphraseToEmail(PHRASE, 'main'),
+      passphraseToEmail(PHRASE, 'berlin'),
       passphraseToEmail(PHRASE, 'wedium'),
       passphraseToEmail(PHRASE, 'herbst2026'),
     ]);
@@ -49,12 +50,12 @@ describe('event account spaces', () => {
 
 describe('which event a page belongs to', () => {
   it('treats the old pages as the main event', () => {
-    expect(eventSlugForPath('/')).toBe('main');
-    expect(eventSlugForPath('/go')).toBe('main');
-    expect(eventSlugForPath('/aug-test')).toBe('main');
-    expect(eventSlugForPath('/aug-test/admin')).toBe('main');
-    expect(eventSlugForPath('/legal')).toBe('main');
-    expect(eventSlugForPath('/admin/wedium')).toBe('main');
+    expect(eventSlugForPath('/')).toBe('berlin');
+    expect(eventSlugForPath('/go')).toBe('berlin');
+    expect(eventSlugForPath('/aug-test')).toBe('berlin');
+    expect(eventSlugForPath('/aug-test/admin')).toBe('berlin');
+    expect(eventSlugForPath('/legal')).toBe('berlin');
+    expect(eventSlugForPath('/admin/wedium')).toBe('berlin');
   });
 
   it('keeps wedium pages in the wedium event', () => {
@@ -68,6 +69,6 @@ describe('which event a page belongs to', () => {
     expect(isKnownEventSlug('herbst2026')).toBe(true);
     expect(eventSlugForPath('/herbst2026')).toBe('herbst2026');
     expect(eventSlugForPath('/herbst2026/go')).toBe('herbst2026');
-    expect(eventSlugForPath('/irgendwas')).toBe('main');
+    expect(eventSlugForPath('/irgendwas')).toBe('berlin');
   });
 });

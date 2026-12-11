@@ -63,7 +63,6 @@ function KnownEventGo() {
   const { slug = '' } = useParams<{ slug: string }>();
   const { isLoading } = useAllEvents();
   if (slug === 'main') return <Navigate to="/berlin/go" replace />;
-  if (slug === 'berlin') return <EventGo key="main" />;
   if (!isKnownEventSlug(slug) && isLoading) return <div className="fixed inset-0 bg-background" aria-busy="true" />;
   if (!isKnownEventSlug(slug)) return <Navigate to="/" replace />;
   return <EventGo key={slug} />;
@@ -96,9 +95,10 @@ function AppRoutes() {
       <Route path="/benachrichtigungen" element={<NotificationsPage />} />
 
 
-      <Route path="/aug-test/admin" element={<Navigate to="/admin/main" replace />} />
+      <Route path="/aug-test/admin" element={<Navigate to="/admin/berlin" replace />} />
       <Route path="/wedium/admin" element={<Navigate to="/admin/wedium" replace />} />
       <Route path="/admin" element={<Admin />} />
+      <Route path="/admin/main" element={<Navigate to="/admin/berlin" replace />} />
       <Route path="/admin/:slug" element={<EventAdmin />} />
 
       {/* Shared pages for dashboard-created events (landing pages stay hand-built). */}

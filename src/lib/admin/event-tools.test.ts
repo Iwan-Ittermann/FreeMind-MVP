@@ -9,10 +9,10 @@ describe('event tools config', () => {
     expect(canBulkSend(meta['campaign-wedium-start'])).toBe(true);
   });
   it('keeps daily reports on the August test only', () => {
-    expect(EVENT_TOOLS.main.dailyReports).toBe(true);
+    expect(EVENT_TOOLS.berlin.dailyReports).toBe(true);
     expect(EVENT_TOOLS.wedium.dailyReports).toBeFalsy();
   });
   it('sorts templates by journey order with unknown keys last', () => {
-    expect(sortTemplateKeys(['x', 'signup-welcome', 'signup-confirm'], EVENT_TOOLS.main.templates!)).toEqual(['signup-confirm', 'signup-welcome', 'x']);
+    expect(sortTemplateKeys(['x', 'signup-welcome', 'signup-confirm'], EVENT_TOOLS.berlin.templates!)).toEqual(['signup-confirm', 'signup-welcome', 'x']);
   });
 });

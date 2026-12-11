@@ -5,7 +5,7 @@
  */
 export type EventSlug = string;
 export type EventPhase = 'draft' | 'preregistration' | 'live' | 'ended';
-export type EventTextScope = 'main' | 'wedium' | 'gutefrage' | (string & {});
+export type EventTextScope = 'berlin' | 'wedium' | 'gutefrage' | (string & {});
 
 /** Pluggable layout strategies, registered in src/lib/graph-algorithms (planned). */
 export type GraphLayoutAlgorithm = 'disagreement-polar' | 'concentric-discrete' | 'force-cluster';

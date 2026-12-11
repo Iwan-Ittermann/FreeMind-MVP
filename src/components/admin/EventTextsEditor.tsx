@@ -14,7 +14,7 @@ export function EventTextsEditor({
   load,
   save,
 }: {
-  scope: "main" | "wedium";
+  scope: "berlin" | "wedium";
   hint: string;
   load: () => Promise<Record<string, string>>;
   save: (values: Record<string, string>) => Promise<boolean>;

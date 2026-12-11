@@ -32,7 +32,7 @@ Today: `/admin/:slug` uses the shared participant/mail components below and stil
 
 ## Event dashboards (`/admin/:slug`)
 
-- Each registry event has a `title` and an admin dashboard at `/admin/<slug>`. `main` is the August test (`/`, old `/aug-test/admin` redirects to `/admin/main`).
+- Each registry event has a `title` and an admin dashboard at `/admin/<slug>`. `berlin` (formerly `main`) is the August test (`/`, old `/aug-test/admin` redirects to `/admin/berlin`).
 - The default "Werkzeuge" tab renders `EventToolsPanel` from `src/lib/admin/event-tools.ts` (templates, bulk sends, event texts, Endspurt focus counts, legacy import, daily reports, polarization) via each event's admin function under the admin role. `Admin2`/`Admin3`/`GutefrageAdmin` were removed (2026-12-08); `/aug-test/admin`, `/wedium/admin`, `/gutefrage/admin` redirect to `/admin/:slug`.
 - "Anmeldungen" uses `src/components/admin/EventUserManagement.tsx` for every event: search/test filters, confirmation and participation, mail counts/details, resend and delete. Main/Wedium/Gutefrage keep their scoped resend/ban APIs; main/Wedium also retain passphrase and separately protected IP reveal. Native events can resend confirmation/access through `contact-channel` and delete their own signup through the admin-only `event-user-admin` function. Shared contact channels are never deleted with one event membership.
 - "Mails" uses `src/components/admin/EventMailOverview.tsx` for unified campaign delivery/open counts.

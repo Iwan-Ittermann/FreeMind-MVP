@@ -17,8 +17,8 @@ function isValidEmail(e: string) {
 
 /** Throttle: at most one recall mail per address every 5 minutes. */
 const THROTTLE_MS = 5 * 60 * 1000;
-const RECALL_EVENTS: HistoricEvent[] = ["main", "wedium", "gutefrage"];
-const APP_PATH: Record<HistoricEvent, string> = { main: "/go", wedium: "/wedium/go", gutefrage: "/go" };
+const RECALL_EVENTS: HistoricEvent[] = ["berlin", "wedium", "gutefrage"];
+const APP_PATH: Record<HistoricEvent, string> = { berlin: "/berlin/go", wedium: "/wedium/go", gutefrage: "/gutefrage/go" };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
 
     // Search every historic event; native events keep only a passphrase HMAC, so they cannot be recalled.
     let row: { id: string; email: string; confirmed_at: string | null; passphrase: string | null; last_passphrase_sent_at: string | null } | null = null;
-    let event: HistoricEvent = "main";
+    let event: HistoricEvent = "berlin";
     for (const slug of RECALL_EVENTS) {
       const { data } = await eventSignups(supabase, slug)
         .select("id:legacy_id, email, confirmed_at, passphrase, last_passphrase_sent_at")

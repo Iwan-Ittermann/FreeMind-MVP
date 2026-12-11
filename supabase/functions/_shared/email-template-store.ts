@@ -14,14 +14,14 @@ function interpolate(text: string, data: Record<string, string | undefined>): st
 }
 
 /** Which independent event context a template belongs to (each has its own admin panel). */
-export function templateScope(key: string): "wedium" | "gutefrage" | "main" {
+export function templateScope(key: string): "wedium" | "gutefrage" | "berlin" {
   if (key.includes("wedium")) return "wedium";
   if (key.includes("gutefrage")) return "gutefrage";
-  return "main";
+  return "berlin";
 }
 
 /** Reads {{eventQuestion}} / {{eventDate}} for a context from app_settings. */
-export async function loadEventTokens(supabase: SupabaseClient, scope: "wedium" | "gutefrage" | "main") {
+export async function loadEventTokens(supabase: SupabaseClient, scope: "wedium" | "gutefrage" | "berlin") {
   const keys = scope === "gutefrage"
     ? ["gutefrage_question", "gutefrage_event_date"]
     : [`${scope}_question_de`, `${scope}_date_de`];

@@ -63,7 +63,7 @@ async function sendConfirmEmail(to: string, confirmUrl: string, token: string) {
 
 // The standalone passphrase mail is no longer sent from here.
 // The passphrase is delivered with the "Prepare" campaign mail (19.08.).
-// Manual resend stays available in /admin/main.
+// Manual resend stays available in /admin/berlin.
 
 
 Deno.serve(async (req) => {
@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
       const token = generateToken();
       const expires = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
       const storedEmail = `${cleaned}#test-${token.slice(0, 12)}`;
-      const { error } = await eventSignups(supabase, "main").insert({
+      const { error } = await eventSignups(supabase, "berlin").insert({
         email: storedEmail, confirm_token: token, confirm_token_expires_at: expires,
         signup_ip: clientIp,
       });
@@ -103,7 +103,7 @@ Deno.serve(async (req) => {
       return Response.json({ status: "sent" }, { headers: corsHeaders });
     }
 
-    const { data: existing } = await eventSignups(supabase, "main")
+    const { data: existing } = await eventSignups(supabase, "berlin")
       .select("id:legacy_id, email, confirmed_at, passphrase")
       .ilike("email", cleaned)
       .maybeSingle();
@@ -123,12 +123,12 @@ Deno.serve(async (req) => {
     const expires = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
 
     if (existing) {
-      const { error } = await eventSignups(supabase, "main")
+      const { error } = await eventSignups(supabase, "berlin")
         .update({ confirm_token: token, confirm_token_expires_at: expires, signup_ip: clientIp })
         .eq("legacy_id", existing.id);
       if (error) throw error;
     } else {
-      const { error } = await eventSignups(supabase, "main")
+      const { error } = await eventSignups(supabase, "berlin")
         .insert({ email: cleaned, confirm_token: token, confirm_token_expires_at: expires, signup_ip: clientIp });
       if (error) throw error;
     }

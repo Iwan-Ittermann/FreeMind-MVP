@@ -63,7 +63,8 @@ export type PassphraseScope = string;
 
 /** Events that predate the events table keep their historic account space. */
 const LEGACY_SCOPES: Record<string, string> = {
-  main: 'freemind',
+  berlin: 'freemind',
+  main: 'freemind', // pre-rename alias of berlin
   gutefrage: 'freemind',
   freemind: 'freemind',
   wedium: 'wedium',
@@ -84,7 +85,7 @@ export function currentEventSlug(): string {
   try {
     return eventSlugForPath(window.location.pathname);
   } catch {
-    return 'main';
+    return 'berlin';
   }
 }
 

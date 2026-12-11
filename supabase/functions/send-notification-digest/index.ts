@@ -47,7 +47,7 @@ const TYPE_LABEL: Record<string, string> = {
 async function run(resend: boolean, onlySignupId?: string) {
   const date = berlinDate();
 
-  let signupQuery = eventSignups(supabase, "main")
+  let signupQuery = eventSignups(supabase, "berlin")
     .select("id:legacy_id, email, auth_user_id, confirmed_at, notification_digest_opt_in:prefs->notification_digest_opt_in")
     .not("confirmed_at", "is", null)
     .not("auth_user_id", "is", null)

@@ -192,7 +192,7 @@ async function nudgeAudience(stage: "opinion" | "rate" | "chat"): Promise<Set<st
   const topicId = topic.id as string;
 
   const [{ data: signups }, { data: opinions }, { data: chats }] = await Promise.all([
-    eventSignups(supabase, "main").select("id:legacy_id, auth_user_id, confirmed_at").not("auth_user_id", "is", null),
+    eventSignups(supabase, "berlin").select("id:legacy_id, auth_user_id, confirmed_at").not("auth_user_id", "is", null),
     supabase.from("opinions").select("id, user_id, created_at").eq("topic_id", topicId),
     supabase.from("chats").select("id").eq("topic_id", topicId),
   ]);
@@ -202,7 +202,7 @@ async function nudgeAudience(stage: "opinion" | "rate" | "chat"): Promise<Set<st
   // Stage "opinion": confirmed for at least 24h, still no opinion in the event topic.
   // Includes signups that never logged in (no auth_user_id yet) — the most inactive group.
   if (stage === "opinion") {
-    const { data: allSignups } = await eventSignups(supabase, "main")
+    const { data: allSignups } = await eventSignups(supabase, "berlin")
       .select("id:legacy_id, auth_user_id, confirmed_at")
       .not("confirmed_at", "is", null);
     const withOpinion = new Set((opinions ?? []).map((o) => o.user_id as string));
@@ -258,7 +258,7 @@ async function nudgeAudience(stage: "opinion" | "rate" | "chat"): Promise<Set<st
 
 
 async function loadRecipients(campaignKey: string, onlySignupId?: string, resend = false): Promise<Recipient[]> {
-  let query = eventSignups(supabase, "main")
+  let query = eventSignups(supabase, "berlin")
     .select("id:legacy_id, email, passphrase, confirmed_at")
     .not("confirmed_at", "is", null);
   if (onlySignupId) query = query.eq("legacy_id", onlySignupId);
@@ -268,7 +268,7 @@ async function loadRecipients(campaignKey: string, onlySignupId?: string, resend
   const [{ data: bans }, { data: suppressed }, { data: alreadySent }] = await Promise.all([
     supabase.from("banned_emails").select("email"),
     supabase.from("suppressed_emails").select("email"),
-    eventCampaigns(supabase, "main").select("signup_id").eq("campaign_key", campaignKey),
+    eventCampaigns(supabase, "berlin").select("signup_id").eq("campaign_key", campaignKey),
   ]);
 
   const blocked = new Set<string>();
@@ -285,7 +285,7 @@ async function loadRecipients(campaignKey: string, onlySignupId?: string, resend
     stageAllowed = await nudgeAudience(def.nudge);
     if (!stageAllowed) return [];
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { data: recent } = await eventCampaigns(supabase, "main")
+    const { data: recent } = await eventCampaigns(supabase, "berlin")
       .select("signup_id")
       .in("campaign_key", NUDGE_KEYS)
       .gte("sent_at", since);
@@ -353,7 +353,7 @@ async function sendCampaign(campaignKey: string, onlySignupId?: string, resend =
       continue;
     }
 
-    const { error: logErr } = await eventCampaigns(supabase, "main")
+    const { error: logErr } = await eventCampaigns(supabase, "berlin")
       .upsert(
         { campaign_key: campaignKey, signup_id: r.id, recipient_email: r.email },
         { onConflict: "campaign_key,signup_id" },

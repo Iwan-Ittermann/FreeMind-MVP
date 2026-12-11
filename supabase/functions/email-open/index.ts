@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
     const campaignKey = url.searchParams.get("c") ?? "";
     const signupId = url.searchParams.get("s") ?? "";
     // Historic mailed links keep their signup id and ?w=1 event marker.
-    const event = url.searchParams.get("w") === "1" ? "wedium" : "main";
+    const event = url.searchParams.get("w") === "1" ? "wedium" : "berlin";
 
     if (KEY_RE.test(campaignKey) && UUID_RE.test(signupId)) {
       const { data: row } = await eventCampaigns(supabase, event)
