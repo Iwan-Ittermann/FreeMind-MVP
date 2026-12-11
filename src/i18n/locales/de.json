@@ -666,7 +666,21 @@
       "statusError": "Der PDS-Status konnte nicht geladen werden.",
       "testError": "Der PDS-Test ist fehlgeschlagen. Es wurde kein Inhalt veröffentlicht.",
       "testSuccess": "Test-Identität angelegt und Anmeldung verifiziert.",
-      "noContentPublished": "Sitzung bestätigt · kein Inhalt veröffentlicht"
+      "noContentPublished": "Sitzung bestätigt · kein Inhalt veröffentlicht",
+      "export": {
+        "title": "Berlin veröffentlichen",
+        "rule": "Ablauf: Vorschau → private Warteschlange → Hauptschalter an → fällige Beiträge freigeben. Jeder Beitrag wartet zufällig 6–48 Stunden und geht nur gemischt raus (mind. 10 Beiträge von 5 Personen). Einmal veröffentlicht, ist es nicht zurückholbar.",
+        "preview": "Vorschau laden",
+        "previewValue": "„{{question}}“: {{opinions}} Meinungen, {{messages}} Chatnachrichten von {{authors}} Personen. Bereits in der Warteschlange: {{alreadyQueued}}.",
+        "confirmLabel": "Zum Bestätigen „{{word}}“ eintippen",
+        "enqueue": "In Warteschlange legen",
+        "switchOn": "Hauptschalter einschalten",
+        "switchOff": "Hauptschalter ausschalten",
+        "release": "Fällige Beiträge freigeben",
+        "enqueued": "{{newlyQueued}} neue Beiträge vorgemerkt ({{planned}} geplant, {{identities}} Identitäten). Noch nichts veröffentlicht.",
+        "released": "{{released}} veröffentlicht, {{failed}} fehlgeschlagen. Nächste Freigabe ab: {{nextAt}}",
+        "error": "Aktion fehlgeschlagen."
+      }
     },
     "eventAdmin": {
       "tabTools": "Werkzeuge",

@@ -666,7 +666,21 @@
       "statusError": "Could not load PDS status.",
       "testError": "The PDS test failed. No content was published.",
       "testSuccess": "Test identity created and sign-in verified.",
-      "noContentPublished": "Session confirmed · no content published"
+      "noContentPublished": "Session confirmed · no content published",
+      "export": {
+        "title": "Publish Berlin",
+        "rule": "Flow: preview → private queue → main switch on → release due posts. Each post waits a random 6–48 hours and only goes out mixed (at least 10 posts from 5 people). Once published, it cannot be taken back.",
+        "preview": "Load preview",
+        "previewValue": "“{{question}}”: {{opinions}} opinions, {{messages}} chat messages from {{authors}} people. Already queued: {{alreadyQueued}}.",
+        "confirmLabel": "Type “{{word}}” to confirm",
+        "enqueue": "Add to queue",
+        "switchOn": "Turn main switch on",
+        "switchOff": "Turn main switch off",
+        "release": "Release due posts",
+        "enqueued": "{{newlyQueued}} new posts queued ({{planned}} planned, {{identities}} identities). Nothing published yet.",
+        "released": "{{released}} published, {{failed}} failed. Next release from: {{nextAt}}",
+        "error": "Action failed."
+      }
     },
     "eventAdmin": {
       "tabTools": "Tools",

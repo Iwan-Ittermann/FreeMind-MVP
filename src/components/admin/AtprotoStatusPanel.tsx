@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
+import { AtprotoExportPanel } from './AtprotoExportPanel';
 
 type AtprotoStatus = {
   ok: boolean;
@@ -54,7 +55,7 @@ export function AtprotoStatusPanel() {
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-lg"><Network className="h-5 w-5 text-primary" />{t('admin.atproto.title')}</CardTitle>
-          <Badge variant="outline">{t('admin.atproto.publicationOff')}</Badge>
+          <Badge variant={data?.enabled ? 'destructive' : 'outline'}>{data?.enabled ? t('admin.atproto.on') : t('admin.atproto.publicationOff')}</Badge>
         </div>
         <CardDescription>{t('admin.atproto.description')}</CardDescription>
       </CardHeader>
@@ -83,6 +84,7 @@ export function AtprotoStatusPanel() {
             </div>
           </>
         )}
+        {data && <AtprotoExportPanel enabled={data.enabled} />}
         {testIdentity.isError && <p role="alert" className="text-sm text-destructive">{t('admin.atproto.testError')}</p>}
         {testBatch.isError && <p role="alert" className="text-sm text-destructive">{t('admin.atproto.batchError')}</p>}
         {testBatch.data && (
