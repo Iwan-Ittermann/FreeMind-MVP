@@ -51,8 +51,8 @@ export function AtprotoExportPanel({ enabled }: { enabled: boolean }) {
         </Button>
         <Button type="button" variant="destructive" onClick={() => release.mutate()} disabled={!ok || !enabled || busy}>{t('admin.atproto.export.release')}</Button>
       </div>
-      {enqueue.data && <p role="status" className="text-sm text-foreground">{t('admin.atproto.export.enqueued', enqueue.data)}</p>}
-      {release.data && <p role="status" className="text-sm text-foreground">{t('admin.atproto.export.released', { ...release.data, nextAt: release.data.nextAt ? new Date(release.data.nextAt).toLocaleString() : '–' })}</p>}
+      {enqueue.data && <p role="status" className="text-sm text-foreground">{t('admin.atproto.export.enqueued', enqueue.data as Record<string, unknown>) as string}</p>}
+      {release.data && <p role="status" className="text-sm text-foreground">{t('admin.atproto.export.released', { ...(release.data as Record<string, unknown>), nextAt: release.data.nextAt ? new Date(release.data.nextAt).toLocaleString() : '–' }) as string}</p>}
       {(preview.isError || enqueue.isError || release.isError || toggle.isError) && <p role="alert" className="text-sm text-destructive">{t('admin.atproto.export.error')}</p>}
     </section>
   );
