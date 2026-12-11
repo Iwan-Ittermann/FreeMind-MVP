@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Clock, Send, Lock, KeyRound, LogOut, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { eventSlugForPath } from '@/config/events/db-events';
+import { getEvent } from '@/config/events/registry';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
@@ -13,7 +16,7 @@ import { forgetDevicePassphrase } from '@/lib/device-passphrase';
 import { ensureSilentAuth } from '@/lib/silent-auth';
 import { openDemoAccess, clearDemoAccess } from '@/components/tt/TTDemoAccessPanel';
 
-export type GateVariant = 'countdown' | 'submit' | 'waiting' | 'login';
+export type GateVariant = 'countdown' | 'submit' | 'login';
 
 interface TTGateOverlayProps {
   variant: GateVariant;
@@ -44,9 +47,8 @@ function useCountdown(target?: Date | null) {
 
 /**
  * Blocking overlay for the real event question:
- *  - `countdown` before the submission window opens
+ *  - `countdown` lock screen before the discussion starts
  *  - `submit`    mandatory opinion before the graph unlocks
- *  - `waiting`   opinion submitted, discussion not started yet
  *  - `login`     passphrase login required before anything else
  * The header (settings / login) and footer stay reachable.
  */
@@ -67,6 +69,9 @@ export function TTGateOverlay({
   const [loggingIn, setLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const countdown = useCountdown(target);
+  const { pathname } = useLocation();
+  const slug = eventSlugForPath(pathname);
+  const joinPath = getEvent(slug)?.routes.landing ?? `/${slug}/join`;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,9 +182,9 @@ export function TTGateOverlay({
             )}
             <p className="mt-4 text-xs text-muted-foreground">
               {t('tt.registerToParticipate')}{' '}
-              <a href="/wedium" className="text-primary hover:underline font-medium">
-                freemind.chat/wedium
-              </a>{' '}
+              <Link to={joinPath} className="text-primary hover:underline font-medium">
+                {t('tt.event.joinLink')}
+              </Link>{' '}
               {t('tt.registerToParticipateSuffix')}
             </p>
           </>
@@ -198,13 +203,14 @@ export function TTGateOverlay({
                 {countdownLine}
               </p>
             )}
+            {isVerified && <p className="mt-4 text-xs font-medium text-primary">{t('tt.event.youAreIn')}</p>}
             {!isVerified && (
               <>
                 <p className="mt-4 text-xs text-muted-foreground">
                   {t('tt.registerToParticipate')}{' '}
-                  <a href="/wedium" className="text-primary hover:underline font-medium">
-                    freemind.chat/wedium
-                  </a>{' '}
+                  <Link to={joinPath} className="text-primary hover:underline font-medium">
+                    {t('tt.event.joinLink')}
+                  </Link>{' '}
                   {t('tt.registerToParticipateSuffix')}
                 </p>
                 <button
@@ -257,20 +263,6 @@ export function TTGateOverlay({
           </>
         )}
 
-        {variant === 'waiting' && (
-          <>
-            <Clock className="w-6 h-6 mx-auto mb-3 text-primary" />
-            <h2 className="text-base font-semibold text-foreground mb-1">
-              {t('tt.event.waitingTitle')}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t('tt.event.waitingBody')}</p>
-            {countdownLine && (
-              <p className="mt-3 text-lg font-semibold text-foreground tabular-nums">
-                {countdownLine}
-              </p>
-            )}
-          </>
-        )}
       </div>
     </div>
   );

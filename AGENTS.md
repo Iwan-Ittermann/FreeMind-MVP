@@ -12,7 +12,7 @@
 - Chat arrows encode giver-to-recipient respect, converting the directed-pair RPC's 0–10 respect to 0–100; bridge products remain separate so disagreement cannot change arrow color. Keep opinion-difference icons separate from respect smileys and use the existing animation path for giver reactions.
 - Reuse the message hook's simulation-topic detection for Enter-to-send overrides in both chat layouts, so real-topic mobile keyboard behavior stays unchanged.
 - Generate reading pauses in presentation seconds mapped to replay time, and serialize queued message flights per chat so catch-up batches cannot animate both sides simultaneously.
-- Resolve /go from the shared event phase and remount the existing discussion when switching from interactive simulation to the real topic, so preview conversations cannot leak into event state.
+- Discussions live at `/:slug/go` (`/go` redirects); before `discussion_open_at` the real topic shows a lock screen, no sim and no submission phase, so nobody sees an unrelated topic.
 - Render /wedium/go through the shared EventGo discussion in simulation-only presentation mode and pass route-specific background overrides without changing device preferences, so standalone and embedded views reuse one renderer.
 - Measure graph text bubbles from rendered text before sizing their SVG container, so three-line text fits without oversized empty boxes.
 - Clamp flying text-bubble endpoints with full bubble dimensions; serialize opinion reactions per giver through bounded presentation lanes and share the five-step icon definitions with the rating control, so batches remain visible without overlapping giver badges.

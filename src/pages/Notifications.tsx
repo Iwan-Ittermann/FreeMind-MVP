@@ -27,7 +27,7 @@ function TypeIcon({ type }: { type: string }) {
 function Row({ n }: { n: StoredNotification }) {
   return (
     <Link
-      to={n.link || '/go'}
+      to={n.link || '/main/go'}
       className={`flex gap-3 px-4 py-3 border-b border-border/20 transition-colors hover:bg-muted/40 ${
         n.read_at ? '' : 'bg-primary/5'
       }`}
@@ -63,7 +63,7 @@ export default function Notifications() {
       <header className="sticky top-0 z-10 border-b border-border/30 bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-lg items-center gap-2 px-3 py-2.5">
           <Link
-            to="/go"
+            to="/main/go"
             className="flex h-8 w-8 items-center justify-center rounded-full text-foreground/80 hover:text-foreground"
             aria-label="Zurück zur Diskussion"
           >

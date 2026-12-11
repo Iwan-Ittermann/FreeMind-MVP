@@ -2,7 +2,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
+import { useAllEvents } from "@/hooks/useAllEvents";
+import { isKnownEventSlug } from "@/config/events/db-events";
 import { TutorialProvider } from "@/contexts/TutorialContext";
 import { ChatTutorialProvider } from "@/contexts/ChatTutorialContext";
 import { useDynamicSiteTitle } from "@/hooks/useDynamicSiteTitle";
@@ -51,6 +53,20 @@ function AppContent() {
   );
 }
 
+/** Old /go links (mails, embeds) keep working with their query string. */
+function LegacyGoRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={`/main/go${search}${hash}`} replace />;
+}
+
+function KnownEventGo() {
+  const { slug = '' } = useParams<{ slug: string }>();
+  const { isLoading } = useAllEvents();
+  if (!isKnownEventSlug(slug) && isLoading) return <div className="fixed inset-0 bg-background" aria-busy="true" />;
+  if (!isKnownEventSlug(slug)) return <Navigate to="/" replace />;
+  return <EventGo key={slug} />;
+}
+
 function AppRoutes() {
   useGlobalPresence();
 
@@ -58,15 +74,14 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/wedium" element={<Wedium />} />
-      <Route path="/wedium/go" element={<EventGo eventSlug="wedium" />} />
       <Route path="/wedium/confirm" element={<Confirm wedium />} />
       <Route path="/gutefrage" element={<Gutefrage />} />
       <Route path="/gutefrage/confirm" element={<Confirm gutefrage />} />
       <Route path="/gutefrage/admin" element={<Navigate to="/admin/gutefrage" replace />} />
-      <Route path="/go" element={<EventGo />} />
+      <Route path="/go" element={<LegacyGoRedirect />} />
       <Route path="/aug-test" element={<Discussion mode="archive" />} />
       <Route path="/test" element={<Navigate to="/" replace />} />
-      <Route path="/sim" element={<Navigate to="/go" replace />} />
+      <Route path="/sim" element={<Navigate to="/main/go" replace />} />
       <Route path="/confirm" element={<Confirm />} />
 
       <Route path="/unsubscribe" element={<Unsubscribe />} />
@@ -87,6 +102,7 @@ function AppRoutes() {
       {/* Shared pages for dashboard-created events (landing pages stay hand-built). */}
       <Route path="/:slug/join" element={<EventJoin />} />
       <Route path="/:slug/confirm" element={<EventConfirm />} />
+      <Route path="/:slug/go" element={<KnownEventGo />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

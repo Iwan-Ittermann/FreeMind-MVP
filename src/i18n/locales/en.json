@@ -978,12 +978,10 @@
     },
     "event": {
       "countdownTitle": "Almost there",
-      "countdownBody": "Submitting opinions for this question opens shortly. After that you can share your opinion and discuss with others.",
+      "countdownBody": "The discussion starts soon. From the start you can post your opinion and chat with others.",
       "countdownValue": "{{days}} d {{hours}} h {{minutes}} min",
       "submitTitle": "Your opinion first",
       "submitBody": "Before you see the opinions of others, please share your own.",
-      "waitingTitle": "Opinion saved",
-      "waitingBody": "The discussion starts right when the week begins. We'll notify you.",
       "tryTestTopic": "Until then you can explore the app in the test question:",
       "loginTitle": "Please sign in",
       "loginBody": "For the test discussion you need the passphrase from your email.",
@@ -991,7 +989,9 @@
       "loginSuccess": "Welcome back!",
       "loginInvalidFormat": "Invalid format. Example: brave-ocean-dance-42",
       "loginNotFound": "Passphrase not recognised. Please check your email.",
-      "loginError": "Something went wrong."
+      "loginError": "Something went wrong.",
+      "joinLink": "Join now",
+      "youAreIn": "You're in – we'll let you know when it starts."
     },
     "graphTab": "Circle",
     "editRating": "Change rating",
@@ -1085,7 +1085,14 @@
     "simRunsLeft": "{{count}} of 4 runs left today",
     "simDailyLimit": "Daily limit reached — come back tomorrow",
     "stanceQuestion": "Where do you stand on this?",
-    "yourStance": "Your stance: {{stance}}"
+    "yourStance": "Your stance: {{stance}}",
+    "status": {
+      "guest": "Guest – read only",
+      "signedIn": "Signed in",
+      "loginRemembered": "Sign in with remembered passphrase",
+      "loginFailed": "Sign-in failed. Check your passphrase.",
+      "copied": "Copied"
+    }
   },
   "secret": {
     "title": "Protected area",

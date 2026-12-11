@@ -10,8 +10,11 @@ describe('resolveGateVariant', () => {
   it('lets unverified visitors browse a gated event without a gate', () => {
     expect(resolveGateVariant({ ...base, gated: true, isVerified: false })).toBeNull();
   });
-  it('makes verified participants wait after submitting during submission phase', () => {
-    expect(resolveGateVariant({ ...base, gated: true, phase: 'submission', hasOwnOpinion: true })).toBe('waiting');
+  it('keeps the lock screen before start even for participants with an opinion', () => {
+    expect(resolveGateVariant({ ...base, gated: true, phase: 'prelaunch', hasOwnOpinion: true })).toBe('countdown');
+  });
+  it('opens the discussion for participants once it has started', () => {
+    expect(resolveGateVariant({ ...base, gated: true, phase: 'discussion', hasOwnOpinion: true })).toBeNull();
   });
   it('never gates the simulation or read-only archive', () => {
     expect(resolveGateVariant({ ...base, isSim: true })).toBeNull();

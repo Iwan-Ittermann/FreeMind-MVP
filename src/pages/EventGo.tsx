@@ -1,5 +1,5 @@
-import { useEventPhaseSettings, useEventPhase } from '@/hooks/useEventPhaseSettings';
-import { useSearchParams } from 'react-router-dom';
+import { useEventPhaseSettings } from '@/hooks/useEventPhaseSettings';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Discussion from './Discussion';
@@ -8,9 +8,11 @@ import { toast } from 'sonner';
 import { loginWithPassphrase } from '@/lib/passphrase-login';
 
 /** Switch entire discussion instances, never their topic IDs in place. */
-/** `eventSlug` pins the route to one event's presentation; /go resolves it from embed parameters. */
-export default function EventGo({ eventSlug }: { eventSlug?: string }) {
+/** Rendered at /:slug/go; the slug pins the event's presentation. Before start the real topic shows its lock screen. */
+export default function EventGo() {
+  const { slug } = useParams<{ slug: string }>();
   const [params] = useSearchParams();
+  const eventSlug = slug && slug !== 'main' ? slug : undefined;
   const embedded = params.get('embed') === '1';
   const standalone = !!eventSlug;
   const presentationSlug = eventSlug ?? (embedded && params.get('presentation') === 'wedium' ? 'wedium' : undefined);
@@ -57,8 +59,8 @@ export default function EventGo({ eventSlug }: { eventSlug?: string }) {
     });
   }, [magicPhrase, queryClient, i18n]);
   const { data: config, isLoading } = useEventPhaseSettings();
-  const { phase } = useEventPhase(config);
   if (isLoading || !config || magicBusy) return <div className="fixed inset-0 bg-background" aria-busy="true" />;
-  const preview = embedded || !config.realShortCode || phase !== 'discussion';
+  // Only embeds (and setups without a real topic) show the showcase sim; before start the real topic shows its lock screen.
+  const preview = embedded || !config.realShortCode;
   return <Discussion key={preview ? `event-preview-${dataset}` : 'event-live'} simDataset={dataset} mode={preview ? 'sim' : 'real'} eventPreview={preview} embedded={embedded} embedInteractive={embedInteractive} presentationSlug={presentationSlug} />;
 }

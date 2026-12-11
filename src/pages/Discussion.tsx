@@ -432,7 +432,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
             variant={gateVariant}
             topicId={activeTopicId}
             topicTitle={activeTopicTitle}
-            target={gateVariant === 'countdown' ? eventConfig?.opinionsOpenAt : eventConfig?.discussionOpenAt}
+            target={eventConfig?.discussionOpenAt}
             isVerified={isVerified}
             onLoggedIn={() => {
               queryClient.invalidateQueries({ queryKey: ['is-verified'] });
@@ -448,9 +448,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
         )}
 
 
-        {/* Poll also runs while the "waiting" gate is up: the user already
-            submitted their opinion, so the pre-wave question applies. */}
-        {mode === 'real' && (!gateVariant || gateVariant === 'waiting') && (
+        {mode === 'real' && !gateVariant && (
           <TTPolarizationPoll
             userId={user?.id}
             hasOwnOpinion={hasOwnOpinion}

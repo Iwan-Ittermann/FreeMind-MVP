@@ -5,12 +5,13 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 ## Routes (`src/App.tsx`)
 | Route | Page | Purpose |
 |---|---|---|
-| `/` | Landing | Main landing + embedded `/go` sim iframe |
-| `/go` | EventGo | Main event: sim before start, real topic once phase = discussion |
-| `/wedium`, `/wedium/go`, `/wedium/confirm`, `/wedium/admin`→`/admin/wedium` | Wedium, EventGo(eventSlug="wedium"), Confirm, redirect | Wedium event (own look, own account scope) |
+| `/` | Landing | Main landing + embedded `/main/go?embed=1` sim iframe |
+| `/:slug/go` | EventGo (slug from params, unknown slug → `/`) | Event discussion: lock screen (countdown, join link) before `discussion_open_at`, then real topic; only `embed=1` shows the showcase sim |
+| `/go` | Redirect | Legacy; forwards to `/main/go` keeping query (`?p=`, `?chat=`) |
+| `/wedium`, `/wedium/confirm`, `/wedium/admin`→`/admin/wedium` | Wedium, Confirm, redirect | Wedium event (own look, own account scope) |
 | `/gutefrage`, `/gutefrage/confirm`, `/gutefrage/admin`→`/admin/gutefrage` | Gutefrage, Confirm, redirect | Pre-registration funnel with attribution |
 | `/aug-test`, `/aug-test/admin`→`/admin/main` | Discussion(archive), redirect | August pilot archive / silent playground |
-| `/test`, `/sim` | Redirects | Retired; redirect to `/` and `/go` |
+| `/test`, `/sim` | Redirects | Retired; redirect to `/` and `/main/go` |
 | `/admin`, `/admin/:slug` | Admin, EventAdmin | Role-gated master and event dashboards |
 | `/:slug/join`, `/:slug/confirm` | EventJoin, EventConfirm | Contact-free join and optional channel confirmation for database-created events |
 | `/confirm`, `/unsubscribe`, `/passphrase-vergessen`, `/legal`, `/faq`, `/sogehts`, `/bericht`, `/benachrichtigungen`, `/slide-assets` | misc | DOI, mail opt-out, recall, legal, help, report, notification prefs, slide export (noindex) |
@@ -18,7 +19,7 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 ## Events today
 The `events` table stores dashboard-created events; `useAllEvents()` merges them with the static registry (historic entries win). Landing pages remain hand-built. Historic event runtime is still the combination of:
 - a `topics` row (identified by short code),
-- `app_settings` keys read by `src/hooks/useEventPhaseSettings.ts` (`*_topic_short_code`, `opinions_open_at`, `discussion_open_at`, `discussion_end_at`, `archive_open`) → derived `EventPhase` = prelaunch | submission | discussion,
+- `app_settings` keys read by `src/hooks/useEventPhaseSettings.ts` (`*_topic_short_code`, `discussion_open_at`, `discussion_end_at`, `archive_open`; `opinions_open_at` is no longer evaluated) → derived `EventPhase` = prelaunch | discussion; `submit_opinion` rejects real-topic opinions before `discussion_open_at`,
 - scoped text tokens `main_* / wedium_* / gutefrage_*` (`useEventTexts.ts`),
 - unified signup/participant/campaign tables keyed by `event_slug`; historic tables are frozen in the locked `legacy_archive` schema (no mirrors),
 - its own edge functions (`signup-*`, `wedium-signup-*`, `gutefrage-*`) and campaign senders (`send-campaign-emails`, `wedium-campaign-emails`).
@@ -69,3 +70,6 @@ Signups, verified participants and campaign sends exist in unified `event_*` tab
 - Floating desktop chat windows removed; clicking a graph edge opens that chat read-only in the chat side panel (`TTSideTabsHandle.openReadOnlyChat`).
 - `/test` and `/sim` retired (redirects); Discussion `mode="test"` removed. Tour state lives in `useDiscussionTour`.
 - `passphrase-recall` searches confirmed signups of main, wedium and gutefrage. Native DB events store only a passphrase HMAC, so their passphrase cannot be re-sent; recovery there needs a reset flow.
+
+## Gear menu (TTAccountMenu)
+Status line (signed in · event / guest read-only); signed in: device passphrase with copy; guest with a remembered device passphrase: one-click `loginToEvent(slug)`; passphrase input via `loginWithPassphrase(…, slug)`; join link to the event landing.

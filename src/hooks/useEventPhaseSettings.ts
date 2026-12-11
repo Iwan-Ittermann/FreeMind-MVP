@@ -15,7 +15,8 @@ export const EVENT_SETTING_KEYS = [
   'discussion_end_at',
 ] as const;
 
-export type EventPhase = 'prelaunch' | 'submission' | 'discussion';
+/** Before `discussion_open_at` the event is locked; afterwards opinions and chats open together. */
+export type EventPhase = 'prelaunch' | 'discussion';
 
 export interface EventPhaseSettings {
   testShortCode: string;
@@ -82,12 +83,8 @@ export function useEventPhase(config?: EventPhaseSettings | null) {
     return { phase: 'discussion' as EventPhase, gated: false, now };
   }
 
-  const opinionsAt = config.opinionsOpenAt?.getTime() ?? null;
   const discussionAt = config.discussionOpenAt?.getTime() ?? null;
-
-  let phase: EventPhase = 'discussion';
-  if (opinionsAt !== null && now < opinionsAt) phase = 'prelaunch';
-  else if (discussionAt !== null && now < discussionAt) phase = 'submission';
+  const phase: EventPhase = discussionAt !== null && now < discussionAt ? 'prelaunch' : 'discussion';
 
   return { phase, gated: true, now };
 }

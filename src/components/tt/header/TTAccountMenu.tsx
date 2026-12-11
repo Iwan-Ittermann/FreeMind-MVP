@@ -1,14 +1,37 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Waves, Scale, MoveUpRight, Orbit, Sparkles, CircleHelp, Trash2, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
-import { AuthForm } from '@/components/AuthForm';
+import { Input } from '@/components/ui/input';
+import { getDevicePassphrase, hasDevicePassphrase } from '@/lib/device-passphrase';
+import { loginToEvent, loginWithPassphrase } from '@/lib/passphrase-login';
+import { eventSlugForPath } from '@/config/events/db-events';
+import { getEvent } from '@/config/events/registry';
 import { PASSPHRASE_LOGIN_ENABLED } from '@/lib/constants';
 import type { TTHeaderProps } from './types';
 import type { TTHeaderController } from './useTTHeaderController';
 
 export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDeleteOpinion, passphraseSwitch = false, hideEventChannels = false }: Pick<TTHeaderProps, 'onOpenStream' | 'onRestartTour' | 'onDeleteOpinion' | 'passphraseSwitch' | 'hideEventChannels'> & { controller: TTHeaderController }) {
   const { accountOpen, accountDropdownRef, setAccountOpen, t, setArrowMode, arrowMode, wedium, setBgStyle, bgStyle, toggleStreamSpiral, showStreamSpiral, setShowLogin, deleteBusy, setDeleteBusy, user, handleSignOut, showLogin } = controller;
+  const { pathname } = useLocation();
+  const queryClient = useQueryClient();
+  const slug = eventSlugForPath(pathname);
+  const event = getEvent(slug);
+  const joinPath = event?.routes.landing ?? `/${slug}/join`;
+  const [phraseInput, setPhraseInput] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
+  const finishLogin = async (run: () => Promise<{ ok: boolean }>) => {
+    setLoginBusy(true);
+    const res = await run();
+    setLoginBusy(false);
+    if (!res.ok) { toast.error(t('tt.status.loginFailed')); return; }
+    setPhraseInput(''); setShowLogin(false); setAccountOpen(false);
+    toast.success(t('tt.event.loginSuccess'));
+    void queryClient.invalidateQueries();
+  };
+  const devicePhrase = user ? getDevicePassphrase() : null;
   return (
       <AnimatePresence>
         {accountOpen && (
@@ -22,6 +45,9 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
             className="absolute top-12 right-3 z-40 w-72 space-y-2 pointer-events-auto"
           >
             <div className="rounded-2xl bg-background/95 backdrop-blur-xl border border-border/40 shadow-2xl p-3">
+              <p className="px-2 pb-2 mb-1 border-b border-border/30 text-[11px] text-muted-foreground">
+                {user ? `${t('tt.status.signedIn')} · ${event?.title ?? slug}` : t('tt.status.guest')}
+              </p>
               {onOpenStream && (
                 <button
                   onClick={() => { setAccountOpen(false); onOpenStream(); }}
@@ -149,16 +175,26 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
                 </button>
               )}
 
-              {passphraseSwitch && user && (() => {
-                let phrase: string | null = null;
-                try { phrase = localStorage.getItem('freemind_silent_phrase'); } catch { /* ignore */ }
-                return phrase ? (
-                  <div className="mt-3 rounded-md border border-border/40 px-2 py-2 text-[11px]">
-                    <p className="text-muted-foreground">{t('tt.yourPassphrase', 'Deine Passphrase')}</p>
-                    <p className="font-mono text-foreground select-all break-all">{phrase}</p>
-                  </div>
-                ) : null;
-              })()}
+              {devicePhrase && (
+                <div className="mt-3 rounded-md border border-border/40 px-2 py-2 text-[11px]">
+                  <p className="text-muted-foreground">{t('tt.yourPassphrase', 'Deine Passphrase')}</p>
+                  <button type="button" onClick={() => { void navigator.clipboard?.writeText(devicePhrase); toast.success(t('tt.status.copied')); }} className="font-mono text-foreground break-all text-left hover:text-primary">{devicePhrase}</button>
+                </div>
+              )}
+              {!user && hasDevicePassphrase() && (
+                <button
+                  onClick={() => void finishLogin(() => loginToEvent(slug))}
+                  disabled={loginBusy}
+                  className="mt-3 w-full rounded-full bg-primary px-3 py-2 text-xs font-medium text-primary-foreground disabled:opacity-50"
+                >
+                  {t('tt.status.loginRemembered')}
+                </button>
+              )}
+              {!user && (
+                <Link to={joinPath} onClick={() => setAccountOpen(false)} className="mt-2 block text-center text-[11px] text-primary hover:underline">
+                  {t('tt.event.joinLink')}
+                </Link>
+              )}
 
               {user && !hideEventChannels && (
                 <button
@@ -190,7 +226,10 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
                         <p className="text-[11px] text-muted-foreground mb-2">
                           {t('tt.switchAccountHint')}
                         </p>
-                        <AuthForm compact initialMode="login" showModeSwitch={false} onSuccess={() => { setAccountOpen(false); setShowLogin(false); }} />
+                        <form onSubmit={(ev) => { ev.preventDefault(); void finishLogin(() => loginWithPassphrase(phraseInput, slug)); }} className="space-y-2">
+                          <Input value={phraseInput} onChange={(ev) => setPhraseInput(ev.target.value)} aria-label={t('tt.yourPassphrase', 'Deine Passphrase')} className="font-mono text-xs" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+                          <button type="submit" disabled={loginBusy} className="w-full rounded-full border border-border px-3 py-1.5 text-xs hover:bg-muted disabled:opacity-50">{t('tt.event.loginButton')}</button>
+                        </form>
                       </motion.div>
                     )}
                   </AnimatePresence>
