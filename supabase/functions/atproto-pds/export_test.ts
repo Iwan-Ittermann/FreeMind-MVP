@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { MAX_DELAY_HOURS, MIN_DELAY_HOURS, planExport, releaseDecision, releaseWindow } from "./export.ts";
+import { MAX_DELAY_HOURS, MIN_DELAY_HOURS, planExport, releaseDecision, releaseWindow, splitPublishable } from "./export.ts";
 import { batchReleasable, validateRecord } from "./records.ts";
 
 const now = new Date("2026-12-11T12:00:00Z");
@@ -35,4 +35,11 @@ Deno.test("too few authors wait until the deadline, then release", () => {
   const mixed = Array.from({ length: 10 }, (_, i) => ({ identityId: `id${i % 5}`, releaseDeadline: few[0].releaseDeadline }));
   assertEquals(releaseDecision(mixed, now, batchReleasable), "release");
   assertEquals(releaseDecision([], now, batchReleasable), "wait");
+});
+
+Deno.test("a post hidden after queuing is cancelled, not published", () => {
+  const rows = [{ source_id: "visible" }, { source_id: "hidden" }];
+  const { publish, cancel } = splitPublishable(rows, new Set(["visible"]));
+  assertEquals(publish, [{ source_id: "visible" }]);
+  assertEquals(cancel, [{ source_id: "hidden" }]);
 });

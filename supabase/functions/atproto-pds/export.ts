@@ -5,6 +5,8 @@ import { MESSAGE, OPINION, roundToHour, type FreemindRecord } from "./records.ts
 export const MIN_DELAY_HOURS = 6;
 export const MAX_DELAY_HOURS = 48;
 export const MAX_RELEASE_PER_CALL = 60;
+/** A claim older than this belongs to a run that died and may be taken again. */
+export const STALE_CLAIM_MS = 15 * 60_000;
 
 export type SourceOpinion = { id: string; user_id: string; text: string; created_at: string };
 export type SourceMessage = { id: string; sender_id: string; chat_id: string; content: string; created_at: string };
@@ -44,3 +46,8 @@ export function releaseDecision(due: { identityId: string; releaseDeadline: stri
 }
 
 export const idempotencyKey = (eventSlug: string, kind: string, sourceId: string) => `${eventSlug}:${kind}:${sourceId}`;
+
+/** Claimed rows whose Freemind source is no longer visible are cancelled instead of published. */
+export function splitPublishable<T extends { source_id: string }>(rows: T[], visibleSourceIds: Set<string>) {
+  return { publish: rows.filter((r) => visibleSourceIds.has(r.source_id)), cancel: rows.filter((r) => !visibleSourceIds.has(r.source_id)) };
+}

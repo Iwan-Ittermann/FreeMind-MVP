@@ -5,7 +5,7 @@
     "main": {
       "type": "record",
       "description": "A public chat message in a bilateral Freemind dialogue.",
-      "key": "tid",
+      "key": "any",
       "record": {
         "type": "object",
         "required": ["text", "eventSlug", "conversationRef", "createdAt"],

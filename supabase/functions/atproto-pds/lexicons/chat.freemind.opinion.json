@@ -5,7 +5,7 @@
     "main": {
       "type": "record",
       "description": "An opinion submitted to a Freemind discussion space.",
-      "key": "tid",
+      "key": "any",
       "record": {
         "type": "object",
         "required": ["text", "eventSlug", "createdAt"],

@@ -2,6 +2,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 import { callerIsAdmin } from "../_shared/admin-role.ts";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import {
   adminAuthorization,
   DEFAULT_PDS_HOST,
@@ -14,13 +15,13 @@ import {
   type PdsDescription,
 } from "./pds-client.ts";
 import { hmac, encryptAddress, decryptAddress } from "../_shared/contact-crypto.ts";
-import { idempotencyKey, MAX_RELEASE_PER_CALL, planExport, releaseDecision } from "./export.ts";
+import { idempotencyKey, MAX_RELEASE_PER_CALL, planExport, releaseDecision, splitPublishable, STALE_CLAIM_MS } from "./export.ts";
 import { batchReleasable, roundToHour, shuffle, syntheticRecords, testOutboxRows, validateRecord } from "./records.ts";
 
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: corsHeaders });
 const ActionSchema = z.object({
-  action: z.enum(["status", "create_test_identity", "run_test_batch", "export_preview", "export_enqueue", "export_release", "set_enabled"]),
+  action: z.enum(["status", "create_test_identity", "run_test_batch", "export_preview", "export_enqueue", "export_release", "set_enabled", "cron_release"]),
   eventSlug: z.enum(["berlin"]).optional(),
   enabled: z.boolean().optional(),
   confirm: z.literal("VERÖFFENTLICHEN").optional(),
@@ -283,11 +284,17 @@ async function sessionFor(identity: IdentityRow, host: string) {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ handle: `u-${token.slice(0, 12)}${domain}`, email: `atproto-${token}@accounts.freemind.chat`, password, inviteCode: invite.code }),
     });
-    const { error } = await supabase.from("atproto_identities")
-      .update({ did: account.did, handle: account.handle, key_ref: await encryptAddress(password) }).eq("id", identity.id);
+    const { data: stored, error } = await supabase.from("atproto_identities")
+      .update({ did: account.did, handle: account.handle, key_ref: await encryptAddress(password) })
+      .eq("id", identity.id).is("did", null).select("id");
     if (error) throw error;
-    return { did: account.did, accessJwt: account.accessJwt };
+    if (stored?.length) return { did: account.did, accessJwt: account.accessJwt };
+    // A parallel run stored an account first: use that one, so an identity never splits over two repos.
+    const { data: current, error: curErr } = await supabase.from("atproto_identities").select("id, did, handle, key_ref").eq("id", identity.id).single();
+    if (curErr) throw curErr;
+    identity = current;
   }
+  if (!identity.did || !identity.key_ref) throw new Error("pds_identity_incomplete");
   const session = await pdsRequest<Account>(host, "com.atproto.server.createSession", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ identifier: identity.did, password: await decryptAddress(identity.key_ref) }),
@@ -295,23 +302,62 @@ async function sessionFor(identity: IdentityRow, host: string) {
   return { did: session.did, accessJwt: session.accessJwt };
 }
 
-/** Releases due outbox rows as one mixed batch. Requires the global switch and typed confirmation. */
+/** Source IDs of a kind that are still visible in Freemind right now. */
+async function visibleSources(table: "opinions" | "chat_messages", ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const { data, error } = await supabase.from(table).select("id").in("id", ids).eq("visible", true);
+  if (error) throw error;
+  return data.map((r) => r.id as string);
+}
+
+/**
+ * Releases due outbox rows as one mixed batch. Requires the global switch.
+ * Rows are claimed (pending -> publishing) before any external write, so an admin click and the
+ * hourly schedule can never publish the same row twice; the record key is derived from the row,
+ * so a retry after a lost status update overwrites the same record instead of adding a copy.
+ */
 async function exportRelease(eventSlug: string) {
   if (!(await globalEnabled())) return { ok: false, error: "switch_off" };
   const now = new Date();
-  const { data: due, error } = await supabase.from("atproto_outbox")
-    .select("id, identity_id, payload, release_deadline").eq("event_slug", eventSlug).eq("status", "pending")
+  const outbox = () => supabase.from("atproto_outbox");
+  // Hand back claims of a run that died mid-way.
+  await outbox().update({ status: "pending" }).eq("event_slug", eventSlug).eq("status", "publishing")
+    .lt("updated_at", new Date(now.getTime() - STALE_CLAIM_MS).toISOString());
+  const { data: due, error } = await outbox()
+    .select("id, identity_id, release_deadline").eq("event_slug", eventSlug).eq("status", "pending")
     .lte("release_after", now.toISOString()).order("release_after").limit(MAX_RELEASE_PER_CALL);
   if (error) throw error;
-  const { data: next } = await supabase.from("atproto_outbox").select("release_after")
+  const { data: next } = await outbox().select("release_after")
     .eq("event_slug", eventSlug).eq("status", "pending").gt("release_after", now.toISOString()).order("release_after").limit(1);
   const nextAt = next?.[0]?.release_after ?? null;
-  const decision = releaseDecision(due.map((d) => ({ identityId: d.identity_id, releaseDeadline: d.release_deadline })), now, batchReleasable);
-  if (decision === "wait") return { ok: true, released: 0, due: due.length, nextAt };
+  const decide = (rows: { identity_id: string; release_deadline: string }[]) =>
+    releaseDecision(rows.map((d) => ({ identityId: d.identity_id, releaseDeadline: d.release_deadline })), now, batchReleasable);
+  const waiting = { ok: true, released: 0, failed: 0, cancelled: 0, due: due.length, nextAt };
+  if (decide(due) === "wait") return waiting;
 
-  const identityIds = [...new Set(due.map((d) => d.identity_id))];
+  const { data: claimed, error: claimErr } = await outbox().update({ status: "publishing", updated_at: now.toISOString() })
+    .in("id", due.map((d) => d.id)).eq("status", "pending")
+    .select("id, identity_id, payload, release_deadline, record_kind, source_id");
+  if (claimErr) throw claimErr;
+  const release = (ids: string[], patch: Record<string, unknown>) =>
+    ids.length ? outbox().update({ ...patch, updated_at: new Date().toISOString() }).in("id", ids) : Promise.resolve();
+
+  // Posts hidden or deleted since they were queued must not go out.
+  const sourceIds = (kind: string) => claimed.filter((r) => r.record_kind === kind).map((r) => r.source_id as string);
+  const visible = new Set([
+    ...(await visibleSources("opinions", sourceIds("opinion"))),
+    ...(await visibleSources("chat_messages", sourceIds("message"))),
+  ]);
+  const { publish, cancel } = splitPublishable(claimed, visible);
+  await release(cancel.map((r) => r.id), { status: "cancelled", last_error: "source_hidden" });
+  if (decide(publish) === "wait") {
+    await release(publish.map((r) => r.id), { status: "pending" });
+    return { ...waiting, cancelled: cancel.length };
+  }
+
+  const identityIds = [...new Set(publish.map((d) => d.identity_id))];
   const { data: batch, error: bErr } = await supabase.from("atproto_batches").insert({
-    event_slug: eventSlug, item_count: due.length, identity_count: identityIds.length, rounded_at: roundToHour(now), status: "publishing",
+    event_slug: eventSlug, item_count: publish.length, identity_count: identityIds.length, rounded_at: roundToHour(now), status: "publishing",
   }).select("id").single();
   if (bErr) throw bErr;
   const { data: identities, error: iErr } = await supabase.from("atproto_identities").select("id, did, handle, key_ref").in("id", identityIds);
@@ -320,25 +366,34 @@ async function exportRelease(eventSlug: string) {
   const sessions = new Map<string, { did: string; accessJwt: string }>();
   let published = 0;
   let failed = 0;
-  for (const row of shuffle(due)) {
+  for (const row of shuffle(publish)) {
     try {
       if (!sessions.has(row.identity_id)) sessions.set(row.identity_id, await sessionFor(identities.find((i) => i.id === row.identity_id)!, host));
       const s = sessions.get(row.identity_id)!;
       const record = row.payload as { $type: string };
-      const created = await pdsRequest<{ uri: string }>(host, "com.atproto.repo.createRecord", {
+      const rkey = (await hmac("atproto-rkey", row.id)).replace(/[^A-Za-z0-9]/g, "").slice(0, 24);
+      const created = await pdsRequest<{ uri: string }>(host, "com.atproto.repo.putRecord", {
         method: "POST", headers: { Authorization: `Bearer ${s.accessJwt}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ repo: s.did, collection: record.$type, record, validate: false }),
+        body: JSON.stringify({ repo: s.did, collection: record.$type, rkey, record, validate: false }),
       });
-      await supabase.from("atproto_outbox").update({ status: "published", published_uri: created.uri, batch_id: batch.id, updated_at: new Date().toISOString() }).eq("id", row.id);
+      await release([row.id], { status: "published", published_uri: created.uri, batch_id: batch.id });
       published++;
     } catch (err) {
       failed++;
       const message = err instanceof Error ? err.message.slice(0, 200) : "unknown";
-      await supabase.from("atproto_outbox").update({ last_error: message, updated_at: new Date().toISOString() }).eq("id", row.id);
+      await release([row.id], { status: "pending", last_error: message });
     }
   }
   await supabase.from("atproto_batches").update({ status: failed ? "partial" : "published", published_at: new Date().toISOString() }).eq("id", batch.id);
-  return { ok: true, released: published, failed, due: due.length, nextAt };
+  return { ok: true, released: published, failed, cancelled: cancel.length, due: due.length, nextAt };
+}
+
+/** Hourly schedule: same rule as the admin button, for every exportable event. */
+async function cronRelease() {
+  const results: Record<string, unknown> = {};
+  for (const eventSlug of Object.keys(EXPORT_TOPICS)) results[eventSlug] = await exportRelease(eventSlug);
+  console.log("atproto cron release:", JSON.stringify(results));
+  return { ok: true, results };
 }
 
 async function setEnabled(enabled: boolean) {
@@ -350,12 +405,16 @@ async function setEnabled(enabled: boolean) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
-  if (!(await callerIsAdmin(req))) return json({ ok: false, error: "forbidden" }, 403);
-
   const parsed = ActionSchema.safeParse(await req.json().catch(() => ({})));
+  // The schedule authenticates with the managed cron credential; everything else needs an admin.
+  if (parsed.success && parsed.data.action === "cron_release") {
+    const denied = authenticateCronRequest(req);
+    if (denied) return denied;
+  } else if (!(await callerIsAdmin(req))) return json({ ok: false, error: "forbidden" }, 403);
   if (!parsed.success) return json({ ok: false, error: "invalid_action" }, 400);
 
   try {
+    if (parsed.data.action === "cron_release") return json(await cronRelease());
     if (parsed.data.action === "status") return json(await status());
     if (parsed.data.action === "run_test_batch") return json(await runTestBatch());
     const { action, eventSlug, enabled, confirm } = parsed.data;
