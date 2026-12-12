@@ -23,6 +23,10 @@ Fußzeile: freemind · Kontakt · Impressum · Fragen
 - Die bestehenden Scrollstops bleiben; auf dem Handy wird normal gescrollt, nichts wird abgeschnitten.
 - Die bisherige E-Mail-Anmeldung auf `/` entfällt. „Mitmachen“ führt zur Teilnahme des aktuellen Events (`/<event>/join`).
 
+## Sicherung der heutigen Startseite
+
+Bevor irgendetwas an `/` geändert wird, kommt die heutige Startseite unverändert unter `/2` – mit allen Texten, der Beispiel-Diskussion und der E-Mail-Anmeldung. Sie ist nirgends verlinkt und für Suchmaschinen ausgeblendet. Geht etwas schief, lässt sich `/` mit einer einzigen Änderung wieder auf diese Fassung stellen.
+
 ## 2. Erklärgrafik (Abschnitt 3)
 
 Übernommen wird nur der Erklärteil der Folie:
@@ -68,19 +72,21 @@ Betroffen: `/sogehts`, `/faq`, `/legal`, `/passphrase-vergessen`, `/unsubscribe`
 
 ## Reihenfolge
 
-1. Inhaltsprüfung der Unterseiten, Liste zur Freigabe
-2. Abstimmung: Speicherung, Stimmabgabe, Admin-Bereich, Monitor
-3. Label „Aktuelle Frage“ im Admin
-4. Neue Startseite mit Erklärgrafik, Abstimmung und Archiv
-5. Aussehen der Unterseiten angleichen, freigegebene Textkorrekturen
-6. Prüfung auf Handy und Desktop, DE/EN, Tests, Doku
+1. Heutige Startseite unter `/2` sichern und dort prüfen
+2. Inhaltsprüfung der Unterseiten, Liste zur Freigabe
+3. Abstimmung: Speicherung, Stimmabgabe, Admin-Bereich, Monitor
+4. Label „Aktuelle Frage“ im Admin
+5. Neue Startseite mit Erklärgrafik, Abstimmung und Archiv
+6. Aussehen der Unterseiten angleichen, freigegebene Textkorrekturen
+7. Prüfung auf Handy und Desktop, DE/EN, Tests, Doku
 
 ## Technische Details
 
 - Neue Tabellen: `question_vote_rounds` (starts_at, ends_at = +7 Tage), `question_vote_options` (round_id, text_de, text_en, position), `question_votes` (round_id, option_id, ip_hash, net_hash, created_at, unique auf round_id + ip_hash). Runden und Optionen öffentlich lesbar, Schreiben nur für Admins; Stimmen nur für den Dienst.
 - Edge Function `question-vote`: liest die IP aus `x-forwarded-for`, speichert nur einen HMAC-Hash (kein Klartext), dazu einen Hash des /24-Netzes für den Monitor. `GET` liefert Runde, Optionen und – nach eigener Stimme oder Ablauf – die Zählung; `POST` gibt die Stimme ab, die Eindeutigkeit erzwingt die Datenbank. Runde offen/geschlossen wird serverseitig aus `ends_at` bestimmt, ohne Cron.
 - `app_settings.featured_event_slug` für das Label; `/` löst darüber Frage und Teilnahme-Link auf. Kein Rückfall auf ein anderes Event.
-- `Landing.tsx` wird in Abschnitts-Komponenten unter `src/components/landing/` zerlegt; die Erklärgrafik als eigene Komponente, Bilder als Assets, Farben über die bestehenden Tokens.
+- Sicherung: die heutige `Landing.tsx` wird unverändert als `LandingClassic.tsx` kopiert und unter der Route `/2` eingebunden (vor `/:slug/...`, mit `noindex`); die neue Seite entsteht in einer eigenen Datei, sodass ein Zurückstellen nur die Route `/` betrifft.
+- Die neue `Landing.tsx` wird in Abschnitts-Komponenten unter `src/components/landing/` zerlegt; die Erklärgrafik als eigene Komponente, Bilder als Assets, Farben über die bestehenden Tokens.
 - Admin: neuer Bereich „Wochenfrage“ in `/admin` (Runde anlegen, Ergebnis, Monitor, „Gewinner als Event anlegen“ über den bestehenden Erstellungsdialog).
 - Tests: eine Stimme je IP und Runde, keine Stimme nach Ablauf, Balken erst nach eigener Stimme.
 - Doku: `docs/DATA_MODEL.md`, `docs/EVENTS.md`, `docs/CURRENT_STATE.md`, Doku-Audit; `AGENTS.md`-Regel zur Abstimmung und zum Label.
