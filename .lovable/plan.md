@@ -14,12 +14,13 @@ Kopfzeile: freemind · Menü · „Mitmachen“ · DE/EN
 4  Diskutiere mit  aktuelle Frage + „Mitmachen“
                    darunter: Abstimmung über die nächste Frage
 5  Anwendungen     Kommunen · Organisationen · offenes Protokoll
+                   darunter: Über mich (nur Text, kein Foto)
 6  Archiv          bisherige Fragen mit Link zum jeweiligen Event
 Fußzeile: freemind · Kontakt · Impressum · Fragen
 ```
 
 - Texte der Abschnitte 1, 2, 4 und 5 kommen wörtlich aus dem Konzept, jeweils in Deutsch und Englisch.
-- Kein Porträt, kein „Über mich“-Abschnitt.
+- „Über mich“ steht als kurzer Textabschnitt mit dem Wortlaut aus dem Konzept auf der Seite und im Menü – ohne Foto.
 - Die bestehenden Scrollstops bleiben; auf dem Handy wird normal gescrollt, nichts wird abgeschnitten.
 - Die bisherige E-Mail-Anmeldung auf `/` entfällt. „Mitmachen“ führt zur Teilnahme des aktuellen Events (`/<event>/join`).
 
