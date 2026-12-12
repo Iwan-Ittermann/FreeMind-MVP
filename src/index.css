@@ -253,6 +253,22 @@
   --accent-warm: 38 82% 72%;
 }
 
+/* Public subpages in the start page's look: also re-tints cards, inputs and
+   buttons, which .landing-theme alone leaves on the app's dark values. */
+.site-theme {
+  --card: 205 75% 96%;
+  --card-foreground: 225 42% 18%;
+  --popover: 205 75% 96%;
+  --popover-foreground: 225 42% 18%;
+  --primary: 225 42% 18%;
+  --primary-foreground: 205 75% 94%;
+  --muted: 205 45% 84%;
+  --accent: 9 84% 66%;
+  --accent-foreground: 225 42% 18%;
+  --secondary: 205 45% 84%;
+  --secondary-foreground: 225 42% 18%;
+}
+
 /* wedium x freemind co-branded event page (`/wedium`).
    Palette taken from wedium.social: deep indigo type on a
    peach → violet → periwinkle gradient. */

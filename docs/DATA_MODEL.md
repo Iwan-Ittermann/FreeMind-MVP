@@ -9,6 +9,9 @@ Status legend: **active** · **compatibility mirror** (retained for old readers/
 | event_participants | active | Verified participants per event. `is_verified_participant()` reads only this table. |
 | event_campaign_sends | active | Campaign delivery and opening history, unique per event/campaign/signup. Service-only `record_event_campaign_delivery()` atomically inserts or updates the recipient without replacing existing IDs, timestamps or opening history. |
 | events | active | Events created in the master dashboard; merged with the static registry (registry wins). Public read, admin write. |
+| question_vote_rounds | active | Weekly vote on the next question; `ends_at` defaults to seven days after start and alone decides open/closed (no cron). The newest started round is the one shown on `/`. Public read, admin write. |
+| question_vote_options | active | 2–4 questions per round in German and English. Public read, admin write. |
+| question_votes | active | One row per vote with HMAC hashes of the IP and of its /24 (IPv6 /48) network, never the address itself; unique per round and IP hash. Service-only: read and written solely by the `question-vote` function. |
 
 Migration path: edge functions now write unified tables. Temporary bidirectional mirrors keep old dashboards, preference RPCs and in-flight deployments compatible; recursion guards stop round trips. Signup deletion removes matching unified membership/delivery rows and mirrors the historic cascades. Mirrors were removed on 2026-12-08; the old tables live frozen in the locked `legacy_archive` schema for rollback only and are not part of `public`. Historic participant/campaign `signup_id` still references `event_signups.legacy_id`; native participation references `event_signups.id`.
 

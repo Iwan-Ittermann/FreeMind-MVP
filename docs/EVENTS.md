@@ -54,3 +54,14 @@ Without a slug the standalone showcase simulation config (`src/config/simulation
 `showcase-sim`) is used; it is not an event. Graph layout strategies resolve through
 `src/lib/graph-algorithms` (only `disagreement-polar` is implemented; others fall back).
 `playback` on `EventConfig` is reserved for a planned read-only replay of ended events.
+
+## Start page: current question and weekly vote
+
+- `/` (`src/pages/Landing.tsx`, sections in `src/components/landing/`) is not an event landing page. It shows the event named in `app_settings.featured_event_slug` as the current question (set in `/admin` → Wochenfrage); without that label it shows only the vote and never falls back to another event.
+- "Mitmachen" resolves through `joinTarget()` in `src/lib/landing/featured.ts`: dashboard events → `/:slug/join`, hand-built events → their landing page, devices with a remembered passphrase → the discussion.
+- The vote on the next question runs through the `question-vote` function (`state`, `vote`, admin-only `admin`). One vote per IP hash and round, enforced by the database; counts are returned only after the caller's own vote or once the round is over. The admin action adds votes per hour and the share of the busiest network as an abuse monitor.
+- A finished round never creates an event by itself: `/admin` offers "Gewinner als Event anlegen", which opens the existing create dialog with the winning question prefilled.
+- The archive list on `/` comes from `archivedEvents()`: ended dashboard events, registry events past their end date and the Berlin archive.
+- `/2` (`src/pages/LandingClassic.tsx`) is the unlinked, noindex backup of the previous start page; pointing the `/` route at it restores the old page.
+- Public subpages share `SiteShell` (header, footer, `.site-theme` tokens) with the start page; `/wedium` and `/gutefrage` keep their partner look.
+

@@ -12,7 +12,7 @@ import { validateSlug } from '@/config/events/db-events';
 const toSlug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
 /** Master-dashboard dialog that stores a new event in the events table. */
-export function CreateEventDialog({ existing }: { existing: string[] }) {
+export function CreateEventDialog({ existing, prefillTitle, triggerLabel }: { existing: string[]; prefillTitle?: string; triggerLabel?: string }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -42,9 +42,14 @@ export function CreateEventDialog({ existing }: { existing: string[] }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) setStatus(null); }}>
+    <Dialog open={open} onOpenChange={(o) => {
+      setOpen(o);
+      if (!o) setStatus(null);
+      // Opened from a finished vote: start with the winning question as title.
+      if (o && prefillTitle && !title) { const next = prefillTitle.slice(0, 120); setTitle(next); if (!slugTouched) setSlug(toSlug(next)); }
+    }}>
       <DialogTrigger asChild>
-        <Button size="sm"><Plus className="w-4 h-4 mr-1" />{t('admin.events.create')}</Button>
+        <Button size="sm"><Plus className="w-4 h-4 mr-1" />{triggerLabel ?? t('admin.events.create')}</Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader><DialogTitle>{t('admin.events.createTitle')}</DialogTitle></DialogHeader>

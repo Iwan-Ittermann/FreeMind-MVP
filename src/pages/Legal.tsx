@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
+import { SiteShell } from "@/components/landing/SiteShell";
 import { ArrowLeft } from "lucide-react";
 
 export default function Legal() {
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 md:p-12">
+    <SiteShell languageSwitch={false}>
       <div className="max-w-2xl mx-auto">
         <Link
           to="/"
@@ -13,7 +14,7 @@ export default function Legal() {
           Zurück
         </Link>
 
-        <h1 className="text-3xl font-bold mb-8">Impressum</h1>
+        <h1 className="font-display font-black uppercase tracking-tighter leading-[0.9] text-4xl sm:text-5xl mb-8">Impressum</h1>
 
         <div className="space-y-6 text-foreground/90">
           <div className="space-y-1">
@@ -47,6 +48,6 @@ export default function Legal() {
           </div>
         </div>
       </div>
-    </div>
+    </SiteShell>
   );
 }

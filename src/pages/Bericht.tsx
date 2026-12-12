@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SiteShell } from "@/components/landing/SiteShell";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -67,12 +68,12 @@ export default function Bericht() {
   const [latest, ...older] = reports;
 
   return (
-    <div style={{ minHeight: "100vh", background: "#eaf2fb", color: "#0f1b3d", fontFamily: "system-ui, sans-serif" }}>
-      <div style={{ maxWidth: 720, margin: "0 auto", padding: "48px 24px 96px" }}>
+    <SiteShell languageSwitch={false}>
+      <div style={{ maxWidth: 720, margin: "0 auto", color: "#0f1b3d" }}>
         <Link to="/" style={{ fontSize: 13, color: "#0f1b3d", textDecoration: "none", opacity: 0.7 }}>
           ← Zurück
         </Link>
-        <h1 style={{ fontSize: 36, margin: "16px 0 8px", letterSpacing: "-0.01em" }}>Tagesberichte</h1>
+        <h1 className="font-display font-black uppercase tracking-tighter leading-[0.9] text-4xl sm:text-5xl" style={{ margin: "16px 0 12px" }}>Tagesberichte</h1>
         <p style={{ margin: "0 0 32px", opacity: 0.75 }}>
           Was jeden Tag diskutiert wurde — zusammengefasst.
         </p>
@@ -113,6 +114,6 @@ export default function Bericht() {
           </>
         )}
       </div>
-    </div>
+    </SiteShell>
   );
 }

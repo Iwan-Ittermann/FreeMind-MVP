@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SiteShell } from "@/components/landing/SiteShell";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -44,9 +45,9 @@ export default function Unsubscribe() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground flex items-center justify-center px-6 py-16">
+    <SiteShell centered languageSwitch={false}>
       <div className="max-w-md w-full space-y-6 text-center">
-        <h1 className="text-3xl font-black uppercase tracking-tight">Abmelden</h1>
+        <h1 className="font-display font-black uppercase tracking-tighter leading-[0.9] text-4xl sm:text-5xl">Abmelden</h1>
         {state === "loading" && <p className="text-muted-foreground">Lade…</p>}
         {state === "invalid" && (
           <p className="text-muted-foreground">Dieser Link ist ungültig oder abgelaufen.</p>
@@ -73,6 +74,6 @@ export default function Unsubscribe() {
           <p className="text-destructive">Etwas ist schiefgelaufen. Bitte versuche es später erneut.</p>
         )}
       </div>
-    </main>
+    </SiteShell>
   );
 }

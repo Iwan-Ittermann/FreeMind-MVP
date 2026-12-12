@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { SiteHeader } from "@/components/landing/SiteHeader";
+import { SiteFooter } from "@/components/landing/SiteFooter";
 import graphShot from "@/assets/sogehts-graph.png.asset.json";
 import diffShot from "@/assets/sogehts-scale-diff.png.asset.json";
 import undShot from "@/assets/sogehts-scale-understanding.png.asset.json";
@@ -45,6 +47,7 @@ export default function Sogehts() {
       lang="de"
       className="landing-theme h-screen overflow-y-auto snap-y snap-proximity bg-background text-foreground font-sans"
     >
+      <SiteHeader languageSwitch={false} />
       <section className={panelClass}>
         <div className={`${panelInner} flex flex-col items-start gap-8`}>
           <p className={eyebrowClass}>Eine Woche · Eine Frage</p>
@@ -134,17 +137,7 @@ export default function Sogehts() {
         </div>
       </section>
 
-      <footer className="snap-start min-h-[40vh] w-full flex items-center px-5 sm:px-8 md:px-12 py-10">
-        <div className={panelInner}>
-          <div className="flex flex-wrap gap-x-3 gap-y-2 text-[10px] font-bold uppercase tracking-widest items-center">
-            <span>freemind</span>
-            <span className="text-muted-foreground">/</span>
-            <a href="/legal" className="hover:text-alert">Impressum</a>
-            <span className="text-muted-foreground">/</span>
-            <a href="mailto:iwan@freemind.chat" className="hover:text-alert">Kontakt</a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter className="snap-start" />
     </main>
   );
 }

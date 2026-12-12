@@ -19,6 +19,7 @@ import Legal from "./pages/Legal";
 import Discussion from "./pages/Discussion";
 import EventGo from "./pages/EventGo";
 import Landing from "./pages/Landing";
+import LandingClassic from "./pages/LandingClassic";
 import Wedium from "./pages/Wedium";
 import Gutefrage from "./pages/Gutefrage";
 import Confirm from "./pages/Confirm";
@@ -74,6 +75,8 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
+      {/* Unlinked backup of the previous start page; point "/" here to roll back. */}
+      <Route path="/2" element={<LandingClassic />} />
       <Route path="/wedium" element={<Wedium />} />
       <Route path="/wedium/confirm" element={<Confirm wedium />} />
       <Route path="/gutefrage" element={<Gutefrage />} />

@@ -862,6 +862,37 @@
         "payment_required": "KI-Guthaben aufgebraucht.",
         "forbidden": "Nur für Admins."
       }
+    },
+    "weekly": {
+      "tab": "Wochenfrage",
+      "featuredTitle": "Aktuelle Frage",
+      "featuredHint": "Dieses Event zeigt die Startseite als aktuelle Frage. Ohne Auswahl erscheint dort nur die Abstimmung.",
+      "featuredNone": "Kein Event",
+      "featuredSaved": "Gespeichert.",
+      "featuredError": "Speichern fehlgeschlagen.",
+      "newTitle": "Neue Abstimmung",
+      "newHint": "2–4 Fragen. Die Runde läuft ab sofort sieben Tage und ersetzt eine laufende Runde auf der Startseite.",
+      "questionDe": "Frage {{n}} (Deutsch)",
+      "questionEn": "Frage {{n}} (Englisch)",
+      "start": "Runde starten (7 Tage)",
+      "starting": "Wird gestartet …",
+      "started": "Runde gestartet.",
+      "startError": "Runde konnte nicht gestartet werden.",
+      "needTwo": "Bitte mindestens zwei Fragen auf Deutsch eingeben.",
+      "replaceConfirm": "Es läuft noch eine Runde. Wirklich eine neue starten?",
+      "currentTitle": "Laufende Runde",
+      "lastTitle": "Letzte Runde",
+      "noRound": "Noch keine Abstimmung angelegt.",
+      "endsAt": "Endet am {{date}}",
+      "endedAt": "Beendet am {{date}}",
+      "total": "{{count}} Stimmen",
+      "monitorTitle": "Monitor",
+      "perHour": "Stimmen pro Stunde (letzte 24 Einträge)",
+      "topNet": "Größter Anteil aus einem Netzbereich: {{share}} %",
+      "warning": "Auffällig viele Stimmen aus demselben Netzbereich.",
+      "noWarning": "Keine Auffälligkeiten.",
+      "winnerCreate": "Gewinner als Event anlegen",
+      "loadError": "Abstimmung konnte nicht geladen werden."
     }
   },
   "notifications": {
@@ -1148,5 +1179,109 @@
       "invalid": "Dieser Link ist ungültig oder wurde schon benutzt.",
       "loginFailed": "Der Zugang hat nicht geklappt. Bitte gib deine Passphrase von Hand ein."
     }
+  },
+  "start": {
+    "title": "freemind — jede Woche eine Frage, mehr Verständnis",
+    "description": "freemind ist eine selbstregulierende Diskussionsplattform für den produktiven Austausch zwischen Andersdenkenden. Jede Woche eine Frage.",
+    "nav": {
+      "idea": "Die Idee",
+      "how": "So geht's",
+      "join": "Diskutiere mit",
+      "uses": "Anwendungen",
+      "about": "Über mich",
+      "archive": "Archiv",
+      "menu": "Menü",
+      "cta": "Mitmachen",
+      "sections": "Abschnitte",
+      "language": "Sprache"
+    },
+    "hero": {
+      "title": "Wie können wir online besser miteinander diskutieren?",
+      "p1": "Politische Diskussionen im Internet beginnen oft mit einer interessanten Frage. Dann wird es persönlich, Meinungen werden zugespitzt, Fakten angezweifelt und irgendwann geht es kaum noch um die eigentliche Frage.",
+      "p2": "Wie können wir online kontrovers diskutieren und dabei etwas voneinander lernen?"
+    },
+    "idea": {
+      "eyebrow": "Die Idee",
+      "p1": "freemind ist eine selbstregulierende Diskussionsplattform für den produktiven Austausch zwischen Andersdenkenden.",
+      "p2": "Statt störendes Verhalten zu moderieren, belohnt freemind moderates Verhalten.",
+      "attention": "Aufmerksamkeit",
+      "understanding": "Verständnis"
+    },
+    "how": {
+      "title": "So geht's",
+      "intro": "Jede Woche eine Frage.",
+      "steps": [
+        "Du teilst anonym deine Meinung.",
+        "Du bewertest, wie stark du anderen zustimmst oder widersprichst.",
+        "Du chattest mit Andersdenkenden: zu zweit, anonym und öffentlich.",
+        "Anschließend bewertet ihr, wie gut ihr einander verstanden habt."
+      ],
+      "graph1": "Der Graph zeigt alle Meinungen. Je stärker zwei Meinungen übereinstimmen, desto näher stehen sie beieinander.",
+      "graph2": "Der Trick: Wer diejenigen versteht, denen die eigene Meinung widerspricht, rückt in die Mitte.",
+      "tagPost": "Meinung",
+      "tagChat": "Chat",
+      "tagRate": "Bewerten",
+      "altPost": "Bildschirm: eine Meinung schreiben",
+      "altChat": "Bildschirm: Chat zwischen zwei Teilnehmenden",
+      "altRate": "Bildschirm: Bewertung nach dem Chat",
+      "altCircle": "Der freemind-Kreis mit allen Meinungen auf einem Handy",
+      "centre": "Die besten Zuhörer stehen in der Mitte",
+      "angle": "Winkel = Meinungsunterschied",
+      "formula": "Verstanden gefühlt × Meinungsunterschied = Nähe zur Mitte",
+      "example": "Beispiel"
+    },
+    "join": {
+      "title": "Diskutiere mit",
+      "label": "Aktuelle Diskussionsfrage",
+      "text": "Erstelle deine persönliche Passphrase und steig in deine erste Diskussion ein.",
+      "button": "Mitmachen",
+      "buttonReturning": "Zur Diskussion",
+      "none": "Die nächste Frage wird gerade gewählt."
+    },
+    "vote": {
+      "title": "Was diskutieren wir nächste Woche?",
+      "intro": "Stimme über die nächste Frage ab.",
+      "hint": "Ein Klick zählt als deine Stimme. Sie lässt sich nicht ändern.",
+      "yours": "Deine Stimme",
+      "votes_one": "{{count}} Stimme",
+      "votes_other": "{{count}} Stimmen",
+      "total_one": "{{count}} Stimme insgesamt",
+      "total_other": "{{count}} Stimmen insgesamt",
+      "remaining": "Noch {{days}} T {{hours}} Std",
+      "closed": "Abstimmung beendet",
+      "winner": "Gewinnerfrage",
+      "tie": "Gleichstand – die Entscheidung folgt.",
+      "already": "Von deinem Anschluss wurde bereits abgestimmt.",
+      "error": "Die Stimme konnte nicht gezählt werden. Bitte versuch es erneut.",
+      "loading": "Abstimmung wird geladen …",
+      "empty": "Die nächste Abstimmung startet bald."
+    },
+    "uses": {
+      "title": "Weitere Anwendungen",
+      "citiesTitle": "freemind für Kommunen",
+      "cities": "Kommunen können freemind zur Bürgerbeteiligung nutzen, insbesondere bei Fragen, die in der Bevölkerung umstritten sind. Die selbstregulierende Technologie ermöglicht kostengünstige Bürgerkonsultationen mit geringem Moderationsaufwand.",
+      "orgsTitle": "freemind für Organisationen",
+      "orgs": "Organisationen können auf freemind interne oder öffentliche Diskussionen zu eigenen Themen veranstalten und den Austausch zwischen unterschiedlichen Interessengruppen fördern.",
+      "openTitle": "Offenes Protokoll",
+      "open": "Öffentliche Diskussionen lassen sich über das offene AT Protocol veröffentlichen – unabhängig von einer einzelnen Plattform.",
+      "contact": "Kontakt aufnehmen"
+    },
+    "about": {
+      "title": "Über mich",
+      "text": "Ich habe Wirtschaft studiert, ein überregionales Zeitungsmagazin herausgegeben und entwickle freemind, um eines Tages eine globale digitale Diskussion frei von Macht und Gewalt zu ermöglichen."
+    },
+    "archive": {
+      "title": "Archiv",
+      "intro": "Bisherige Fragen zum Nachlesen.",
+      "read": "Diskussion ansehen",
+      "empty": "Noch keine abgeschlossenen Fragen."
+    },
+    "footer": {
+      "contact": "Kontakt",
+      "imprint": "Impressum",
+      "questions": "Fragen",
+      "how": "So geht's"
+    },
+    "back": "Zur Startseite"
   }
 }

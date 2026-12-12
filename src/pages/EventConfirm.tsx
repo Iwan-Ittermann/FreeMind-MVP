@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SiteShell } from "@/components/landing/SiteShell";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
@@ -40,7 +41,7 @@ export default function EventConfirm() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <SiteShell centered>
       <div className="max-w-md w-full text-center space-y-4 bg-card border border-border rounded-lg p-6">
         {state === "busy" ? (
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto" />
@@ -51,6 +52,6 @@ export default function EventConfirm() {
           <Button asChild><Link to={`/${slug}`}>{t("eventJoin.toEvent")}</Link></Button>
         )}
       </div>
-    </div>
+    </SiteShell>
   );
 }

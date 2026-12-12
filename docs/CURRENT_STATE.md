@@ -5,7 +5,8 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 ## Routes (`src/App.tsx`)
 | Route | Page | Purpose |
 |---|---|---|
-| `/` | Landing | Main landing + embedded `/berlin/go?embed=1` sim iframe |
+| `/` | Landing | Start page: idea, explainer graphic, embedded `/berlin/go?embed=1` sim iframe, current question (`featured_event_slug`), vote on the next question, uses, about, archive |
+| `/2` | LandingClassic | Unlinked noindex backup of the previous start page |
 | `/:slug/go` | EventGo (slug from params, unknown slug → `/`) | Event discussion: lock screen (countdown, join link) before `discussion_open_at`, then real topic; only `embed=1` shows the showcase sim |
 | `/berlin/go` | EventGo | Main event (slug `berlin`, formerly `main`, account space `freemind`); `/main/go` redirects here |
 | `/go` | Redirect | Legacy; forwards to `/berlin/go` keeping query (`?p=`, `?chat=`) |

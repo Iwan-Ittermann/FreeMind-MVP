@@ -1387,6 +1387,110 @@ export type Database = {
         }
         Relationships: []
       }
+      question_vote_options: {
+        Row: {
+          created_at: string
+          id: string
+          position: number
+          round_id: string
+          text_de: string
+          text_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          position?: number
+          round_id: string
+          text_de: string
+          text_en?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          position?: number
+          round_id?: string
+          text_de?: string
+          text_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "question_vote_options_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "question_vote_rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      question_vote_rounds: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: string
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          starts_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          starts_at?: string
+        }
+        Relationships: []
+      }
+      question_votes: {
+        Row: {
+          created_at: string
+          id: string
+          ip_hash: string
+          net_hash: string
+          option_id: string
+          round_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_hash: string
+          net_hash: string
+          option_id: string
+          round_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_hash?: string
+          net_hash?: string
+          option_id?: string
+          round_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "question_votes_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "question_vote_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "question_votes_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "question_vote_rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rating_events: {
         Row: {
           chat_id: string | null

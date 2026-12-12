@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { SiteShell } from "@/components/landing/SiteShell";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { EventAuthForm } from "@/components/EventAuthForm";
@@ -16,7 +17,7 @@ export default function EventJoin() {
   const ev = events?.find((e) => e.slug === slug && e.phase);
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <SiteShell centered>
       <div className="max-w-sm w-full bg-card border border-border rounded-lg p-5 space-y-2 min-w-0">
         {isLoading ? (
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground mx-auto" />
@@ -29,6 +30,6 @@ export default function EventJoin() {
           </>
         )}
       </div>
-    </div>
+    </SiteShell>
   );
 }

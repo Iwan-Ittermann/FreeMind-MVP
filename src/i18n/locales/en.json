@@ -862,6 +862,37 @@
         "payment_required": "AI credits are used up.",
         "forbidden": "Admins only."
       }
+    },
+    "weekly": {
+      "tab": "Weekly question",
+      "featuredTitle": "Current question",
+      "featuredHint": "The start page shows this event as the current question. Without a selection it shows only the vote.",
+      "featuredNone": "No event",
+      "featuredSaved": "Saved.",
+      "featuredError": "Saving failed.",
+      "newTitle": "New vote",
+      "newHint": "2–4 questions. The round runs for seven days from now and replaces a running round on the start page.",
+      "questionDe": "Question {{n}} (German)",
+      "questionEn": "Question {{n}} (English)",
+      "start": "Start round (7 days)",
+      "starting": "Starting …",
+      "started": "Round started.",
+      "startError": "The round could not be started.",
+      "needTwo": "Please enter at least two questions in German.",
+      "replaceConfirm": "A round is still running. Really start a new one?",
+      "currentTitle": "Running round",
+      "lastTitle": "Last round",
+      "noRound": "No vote created yet.",
+      "endsAt": "Ends on {{date}}",
+      "endedAt": "Ended on {{date}}",
+      "total": "{{count}} votes",
+      "monitorTitle": "Monitor",
+      "perHour": "Votes per hour (last 24 entries)",
+      "topNet": "Largest share from one network: {{share}} %",
+      "warning": "Unusually many votes from the same network.",
+      "noWarning": "Nothing unusual.",
+      "winnerCreate": "Create event from winner",
+      "loadError": "The vote could not be loaded."
     }
   },
   "notifications": {
@@ -1148,5 +1179,109 @@
       "invalid": "This link is invalid or was already used.",
       "loginFailed": "Login did not work. Please enter your passphrase manually."
     }
+  },
+  "start": {
+    "title": "freemind — one question a week, more understanding",
+    "description": "freemind is a self-regulating discussion platform for productive exchange between people who think differently. One question a week.",
+    "nav": {
+      "idea": "The idea",
+      "how": "How it works",
+      "join": "Join in",
+      "uses": "Uses",
+      "about": "About me",
+      "archive": "Archive",
+      "menu": "Menu",
+      "cta": "Join in",
+      "sections": "Sections",
+      "language": "Language"
+    },
+    "hero": {
+      "title": "How can we discuss better with each other online?",
+      "p1": "Political discussions on the internet often start with an interesting question. Then it gets personal, opinions are sharpened, facts are doubted, and at some point it is hardly about the actual question any more.",
+      "p2": "How can we discuss controversially online and still learn something from each other?"
+    },
+    "idea": {
+      "eyebrow": "The idea",
+      "p1": "freemind is a self-regulating discussion platform for productive exchange between people who think differently.",
+      "p2": "Instead of moderating disruptive behaviour, freemind rewards moderate behaviour.",
+      "attention": "Attention",
+      "understanding": "Understanding"
+    },
+    "how": {
+      "title": "How it works",
+      "intro": "One question every week.",
+      "steps": [
+        "You share your opinion anonymously.",
+        "You rate how strongly you agree or disagree with others.",
+        "You chat with people who think differently: one to one, anonymous and public.",
+        "Afterwards you both rate how well you understood each other."
+      ],
+      "graph1": "The graph shows all opinions. The more two opinions agree, the closer they stand to each other.",
+      "graph2": "The trick: whoever understands those their own opinion contradicts moves to the centre.",
+      "tagPost": "Post",
+      "tagChat": "Chat",
+      "tagRate": "Rate",
+      "altPost": "Screen: writing an opinion",
+      "altChat": "Screen: chat between two participants",
+      "altRate": "Screen: rating after the chat",
+      "altCircle": "The freemind circle with all opinions on a phone",
+      "centre": "Best listeners in the centre",
+      "angle": "Angle = disagreement",
+      "formula": "Felt understood × disagreement = proximity to centre",
+      "example": "Example"
+    },
+    "join": {
+      "title": "Join in",
+      "label": "Current question",
+      "text": "Create your personal passphrase and step into your first discussion.",
+      "button": "Join in",
+      "buttonReturning": "To the discussion",
+      "none": "The next question is being chosen right now."
+    },
+    "vote": {
+      "title": "What do we discuss next week?",
+      "intro": "Vote on the next question.",
+      "hint": "One click counts as your vote. It cannot be changed.",
+      "yours": "Your vote",
+      "votes_one": "{{count}} vote",
+      "votes_other": "{{count}} votes",
+      "total_one": "{{count}} vote in total",
+      "total_other": "{{count}} votes in total",
+      "remaining": "{{days}} d {{hours}} h left",
+      "closed": "Voting closed",
+      "winner": "Winning question",
+      "tie": "A tie – the decision follows.",
+      "already": "A vote from your connection has already been counted.",
+      "error": "Your vote could not be counted. Please try again.",
+      "loading": "Loading vote …",
+      "empty": "The next vote starts soon."
+    },
+    "uses": {
+      "title": "More uses",
+      "citiesTitle": "freemind for municipalities",
+      "cities": "Municipalities can use freemind for citizen participation, especially on questions that are contested among residents. The self-regulating technology enables low-cost citizen consultations with little moderation effort.",
+      "orgsTitle": "freemind for organisations",
+      "orgs": "Organisations can host internal or public discussions on their own topics on freemind and foster exchange between different interest groups.",
+      "openTitle": "Open protocol",
+      "open": "Public discussions can be published through the open AT Protocol – independent of any single platform.",
+      "contact": "Get in touch"
+    },
+    "about": {
+      "title": "About me",
+      "text": "I studied economics, published a national newspaper magazine and am building freemind to one day enable a global digital discussion free from power and violence."
+    },
+    "archive": {
+      "title": "Archive",
+      "intro": "Past questions to read up on.",
+      "read": "View discussion",
+      "empty": "No finished questions yet."
+    },
+    "footer": {
+      "contact": "Contact",
+      "imprint": "Imprint",
+      "questions": "Questions",
+      "how": "How it works"
+    },
+    "back": "To the start page"
   }
 }

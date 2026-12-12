@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { ReportCard } from '@/components/moderation/ReportCard';
 import { AuditLogTable } from '@/components/moderation/AuditLogTable';
 import { EventsOverviewPanel } from '@/components/admin/EventsOverviewPanel';
+import { WeeklyQuestionPanel } from '@/components/admin/WeeklyQuestionPanel';
 import { AuthDialog } from '@/components/AuthDialog';
 import { useReports } from '@/hooks/useReports';
 import { useGrantAdminRole, useIsAdmin } from '@/hooks/useAdminRole';
@@ -166,6 +167,10 @@ export default function Admin() {
                     <LayoutGrid className="w-4 h-4 mr-1" />
                     {t('admin.events.tab')}
                   </TabsTrigger>
+                  <TabsTrigger value="weekly" className="flex-shrink-0">
+                    <CircleDot className="w-4 h-4 mr-1" />
+                    {t('admin.weekly.tab')}
+                  </TabsTrigger>
                   <TabsTrigger value="reporting" className="relative flex-shrink-0">
                     <AlertTriangle className="w-4 h-4 mr-1" />
                     Reporting
@@ -182,6 +187,10 @@ export default function Admin() {
 
                 <TabsContent value="events">
                   <EventsOverviewPanel />
+                </TabsContent>
+
+                <TabsContent value="weekly">
+                  <WeeklyQuestionPanel />
                 </TabsContent>
 
 

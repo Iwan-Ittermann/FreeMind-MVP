@@ -214,5 +214,15 @@
 - [x] Testlauf von Iwan geprüft; Berlin-Exporter mit Vorschau, Outbox und Misch-/Delay-Regel gebaut, 200 Beiträge eingereiht
 - [x] Stündliche automatische Freigabe (`atproto-release`) mit Schutz gegen doppelte Veröffentlichung und erneuter Sichtbarkeitsprüfung
 
+## Neue Startseite mit Wochenfrage (12. Dezember 2026)
+- [x] Heutige Startseite unverändert unter `/2` gesichert
+- [x] Abstimmung über die nächste Frage: eine Stimme je Anschluss, sieben Tage, Balken nach eigener Stimme
+- [x] Admin-Reiter „Wochenfrage": aktuelles Event wählen, Runde starten, Ergebnis, Monitor, Gewinner als Event anlegen
+- [x] Neue Startseite mit Erklärgrafik, aktueller Frage, Abstimmung, Anwendungen, Über mich, Archiv (DE/EN)
+- [x] Unterseiten im gleichen Rahmen (Kopf-/Fußzeile, Farben)
+- [ ] Textkorrekturen auf Unterseiten — wartet auf Iwans Freigabe der Prüfliste
+- [ ] Admin-Reiter „Wochenfrage" von Iwan mit Admin-Anmeldung prüfen
+- [ ] Erste Abstimmungsrunde und aktuelles Event im Admin setzen — durch Iwan
+
 ## Offene Punkte
 Siehe [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) (Rest-Aufräumen nur dokumentiert; AT-Voraussetzungen).

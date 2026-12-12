@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SiteShell } from "@/components/landing/SiteShell";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -40,10 +41,7 @@ export default function PassphraseRecall() {
   };
 
   return (
-    <main
-      lang="de"
-      className="landing-theme min-h-screen w-full bg-background text-foreground font-sans flex items-center justify-center px-5 py-16"
-    >
+    <SiteShell centered languageSwitch={false}>
       <div className="w-full max-w-xl flex flex-col gap-8">
         <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-alert">
           Zugang
@@ -104,6 +102,6 @@ export default function PassphraseRecall() {
           </Link>
         </div>
       </div>
-    </main>
+    </SiteShell>
   );
 }

@@ -14,9 +14,9 @@
 - Generate reading pauses in presentation seconds mapped to replay time, and serialize queued message flights per chat so catch-up batches cannot animate both sides simultaneously.
 - Discussions live at `/:slug/go` (`/go` redirects); before `discussion_open_at` the real topic shows a lock screen, no sim and no submission phase, so nobody sees an unrelated topic.
 - Render /wedium/go through the shared EventGo discussion in simulation-only presentation mode and pass route-specific background overrides without changing device preferences, so standalone and embedded views reuse one renderer.
-- Measure graph text bubbles from rendered text before sizing their SVG container, so three-line text fits without oversized empty boxes.
-- Clamp flying text-bubble endpoints with full bubble dimensions; serialize opinion reactions per giver through bounded presentation lanes and share the five-step icon definitions with the rating control, so batches remain visible without overlapping giver badges.
-- Embed the existing /go simulation in same-origin portrait iframes with explicit language and presentation parameters; preload after the first landing scroll and reveal interaction chrome via origin/source-validated parent messages, keeping one renderer and the simulation topic isolated.
+- Measure graph text bubbles from rendered text before sizing their SVG container, so three lines fit.
+- Clamp flying text bubbles by full bubble size; serialize opinion reactions per giver in bounded lanes and share the five-step icons with the rating control, so batches stay visible without overlapping giver badges.
+- Embed the existing /go simulation in same-origin portrait iframes with explicit language/presentation params; preload after the first landing scroll and reveal controls via origin/source-validated parent messages, keeping one renderer and the sim topic isolated.
 - Discussion reads presentation/graph/links from event config via `DiscussionPresentationContext`; no slug means the standalone showcase-sim config, so design changes reach sim and events alike.
 - Replay datasets (AI simulation, real August discussion) share one renderer and one sim-replay function, separated only by topic setting, persona slot range, cursor and lease, so a new dataset never needs a second player.
 - Generate canned simulation replies through the authenticated message-ID RPC; validate topic, participants and persona server-side and lock the chat for idempotent rotation, so retries never double-reply or affect real discussions.
@@ -39,4 +39,5 @@
 - Any change to routes, tables, RPCs, functions, mails or event config updates `docs/` in the same commit and passes `bun scripts/docs-audit.ts` (rules: `docs/DOCS_RULES.md`), so docs never drift from code.
 - Contact channels hang on the passphrase HMAC (`contact_channels`), never on an event identity, and carry no opinion text; login never depends on a channel, so joining without e-mail always works.
 - Event user administration uses `EventUserManagement` over unified IDs; native destructive actions go only through admin-only `event-user-admin`, while historic mail actions retain their scoped APIs, so every event shares UI without weakening compatibility.
-- Keep TT controllers mounted across views to preserve UI state.
+- Keep TT controllers mounted across views to keep UI state.
+- `/` takes its question only from `featured_event_slug` and votes only via `question-vote`, so no unrelated topic or early result shows.
