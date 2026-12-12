@@ -64,4 +64,5 @@ Without a slug the standalone showcase simulation config (`src/config/simulation
 - The archive list on `/` comes from `archivedEvents()`: ended dashboard events, registry events past their end date and the Berlin archive.
 - `/2` (`src/pages/LandingClassic.tsx`) is the unlinked, noindex backup of the previous start page; pointing the `/` route at it restores the old page.
 - Public subpages share `SiteShell` (header, footer, `.site-theme` tokens) with the start page; `/wedium` and `/gutefrage` keep their partner look.
+- Public subpages are bilingual (locale sections `howto`, `recall`, `faq`, `dailyReport`, `unsubscribe`, `legalPage`; parity test `src/i18n/locales.test.ts`). `/sogehts` reuses `start.how.*` for the four steps and circle rules, so it cannot drift from `/`. Subpage links to the current question use `currentQuestionTarget` (start page when none is labelled).
 

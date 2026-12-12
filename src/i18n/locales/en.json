@@ -1036,7 +1036,7 @@
       "loginButton": "Sign in",
       "loginSuccess": "Welcome back!",
       "loginInvalidFormat": "Invalid format. Example: brave-ocean-dance-42",
-      "loginNotFound": "Passphrase not recognised. Please check your email.",
+      "loginNotFound": "Passphrase not recognised. Please check the spelling.",
       "loginError": "Something went wrong.",
       "joinLink": "Join now",
       "youAreIn": "You're in – we'll let you know when it starts."
@@ -1280,8 +1280,148 @@
       "contact": "Contact",
       "imprint": "Imprint",
       "questions": "Questions",
-      "how": "How it works"
+      "how": "How it works",
+      "recall": "Forgot your passphrase?"
     },
     "back": "To the start page"
+  },
+  "howto": {
+    "docTitle": "How freemind works",
+    "description": "At freemind everything starts with a circle. Four steps to more understanding between people who think differently.",
+    "eyebrow": "One week · One question",
+    "title": "How freemind works",
+    "lead1": "At freemind everything starts with a circle.",
+    "lead2a": "On this circle you find",
+    "lead2b": "every opinion that takes part.",
+    "circle": "The circle",
+    "altCircle": "The freemind circle with all opinions",
+    "step": "Step {{n}}",
+    "altDiff": "Scale for the difference of opinion (screenshot in German)",
+    "captionDiff": "Difference of opinion",
+    "altUnderstanding": "Scale: how well did you feel understood? (screenshot in German)",
+    "captionUnderstanding": "Understanding",
+    "rules": "What the circle shows",
+    "exampleDiff": "Difference of opinion: 10",
+    "exampleUnderstood": "Felt understood: 5",
+    "exampleResult": "Your points: 10 × 5 =",
+    "endEyebrow": "In the end",
+    "endTitle": "The more points you receive, the closer your opinion moves to the centre.",
+    "end1": "Your opinion gets attention – and so do your good conversations with those who disagree with you.",
+    "end2": "That is how you help to overcome social division, and help others to do the same.",
+    "cta": "To the current question"
+  },
+  "recall": {
+    "docTitle": "Forgot your passphrase? · freemind",
+    "description": "Forgot your passphrase? Three ways back into your discussion.",
+    "eyebrow": "Access",
+    "title": "Forgot your passphrase?",
+    "intro": "Your passphrase is your only key to freemind – you don't need an email address to take part. Here is how to find it again:",
+    "way1Title": "On your device",
+    "way1": "Your device remembers the passphrase. Open the discussion and tap the gear icon: it is shown there and can be copied.",
+    "way2Title": "In your contact channel",
+    "way2": "If you set up a contact channel when joining, your passphrase is in the first message you received there from freemind.",
+    "way3Title": "Have it sent by email",
+    "way3": "Only if you signed up with an email address for the Berlin, Wedium or Gutefrage discussions: enter the address and we will send your passphrase again.",
+    "none": "If none of these apply, the passphrase cannot be recovered. You can always join again with a new passphrase.",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "send": "Send passphrase",
+    "sending": "Sending…",
+    "sentTitle": "Done.",
+    "sent": "If this address is signed up for one of these discussions, your passphrase is on its way. Please check your spam folder too.",
+    "invalidEmail": "Please enter a valid email address.",
+    "error": "Something went wrong. Please try again.",
+    "toDiscussion": "To the current question",
+    "link": "Forgot your passphrase?"
+  },
+  "faq": {
+    "docTitle": "Questions — freemind",
+    "back": "Back",
+    "title": "Questions",
+    "subtitle": "Frequently asked questions",
+    "items": [
+      {
+        "q": "Do I need an email address?",
+        "a": "No. All you need to take part is your passphrase. You can set up a contact channel voluntarily if you want your passphrase sent to you or want to be notified."
+      },
+      {
+        "q": "What is the passphrase?",
+        "a": "A short sequence of words that freemind creates for you when you join. It is your only key – there is no user account with a name or password. Your device remembers it; you can view and copy it in the gear menu of the discussion."
+      },
+      {
+        "q": "Does my passphrase work for several questions?",
+        "a": "Yes. The same passphrase works for every question, and you don't have to enter it again on your device. In each question you still appear with an identity of its own, separate from your others."
+      },
+      {
+        "q": "Am I anonymous?",
+        "a": "You need no name, profile or email. To prevent abuse and for legal reasons your IP address is stored securely; it is never publicly visible. What you write, however, is public – take care not to make yourself identifiable through the content itself."
+      },
+      {
+        "q": "Are the chats public?",
+        "a": "Yes. You chat one-to-one, but everyone can read along. freemind is a public discussion, not a private messaging service."
+      },
+      {
+        "q": "How do points work?",
+        "a": "After a chat, the other person rates how well they felt understood. That value is multiplied by your difference of opinion. So you earn many points for good conversations with people who think differently – and move towards the centre of the circle."
+      },
+      {
+        "q": "What happens after the week?",
+        "a": "The discussion is closed and stays in the archive to read. Then a new question starts – which one is decided by the vote on the start page."
+      },
+      {
+        "q": "What does “open protocol” mean?",
+        "a": "Public discussions can be published with a delay via the open AT Protocol, independent of any single platform. Your passphrase is never passed on. Posts published there cannot be reliably taken back."
+      },
+      {
+        "q": "Who is behind freemind?",
+        "a": "freemind is developed by the non-profit Digital Peace Talks gUG. You can read more on the start page under “About me” and in the imprint."
+      }
+    ],
+    "askTitle": "Ask your question",
+    "askIntro": "Your question is not listed? Write to us — we will answer as quickly as we can.",
+    "thanks": "Thank you! We have received your question.",
+    "another": "Another question",
+    "questionLabel": "Question",
+    "questionPlaceholder": "What would you like to know?",
+    "emailLabel": "Email (optional, for a personal answer)",
+    "send": "Send question",
+    "sending": "Sending…",
+    "tooShort": "Please write your question with at least 10 characters.",
+    "tooLong": "Please shorten your question to 1000 characters at most.",
+    "invalidEmail": "Please enter a valid email address.",
+    "error": "That did not work. Please try again later."
+  },
+  "dailyReport": {
+    "docTitle": "Daily reports — freemind",
+    "title": "Daily reports",
+    "subtitle": "What was discussed each day — summarised.",
+    "germanOnly": "The reports themselves are written in German.",
+    "loading": "Loading…",
+    "empty": "No reports yet.",
+    "older": "Earlier reports",
+    "stats": {
+      "opinionsNew": "new opinions",
+      "chatsNew": "new discussions",
+      "messagesNew": "messages",
+      "ratingsNew": "ratings"
+    }
+  },
+  "unsubscribe": {
+    "docTitle": "Unsubscribe – freemind",
+    "title": "Unsubscribe",
+    "loading": "Loading…",
+    "invalid": "This link is invalid or has expired.",
+    "already": "This email address is already unsubscribed.",
+    "prompt": "Click the button to unsubscribe from freemind emails.",
+    "confirm": "Confirm unsubscribe",
+    "confirming": "Unsubscribing…",
+    "done": "You are unsubscribed. Thank you.",
+    "error": "Something went wrong. Please try again later."
+  },
+  "legalPage": {
+    "docTitle": "Imprint — freemind",
+    "title": "Imprint",
+    "back": "Back",
+    "germanOnly": "The imprint is a German legal notice and is provided in German."
   }
 }

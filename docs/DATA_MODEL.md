@@ -81,7 +81,7 @@ Migration path: edge functions now write unified tables. Temporary bidirectional
 | Table | Notes |
 |---|---|
 | app_settings | Event tokens and phase settings. |
-| faq_items | FAQ. |
+| faq_items | FAQ (legacy, no longer read by `/faq`). |
 | question_submissions | Submitted questions. |
 | tutorial_steps | Tutorial steps. |
 | tutorial_settings | Tutorial overrides. |

@@ -17,6 +17,8 @@ export function SiteFooter({ className = "" }: { className?: string }) {
         <Link to="/faq" className="hover:text-alert">{t("start.footer.questions")}</Link>
         {sep}
         <Link to="/sogehts" className="hover:text-alert">{t("start.footer.how")}</Link>
+        {sep}
+        <Link to="/passphrase-vergessen" className="hover:text-alert">{t("start.footer.recall")}</Link>
       </div>
     </footer>
   );

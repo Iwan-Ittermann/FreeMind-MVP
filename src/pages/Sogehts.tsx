@@ -1,6 +1,11 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { SiteFooter } from "@/components/landing/SiteFooter";
+import { useFeaturedEvent } from "@/hooks/useFeaturedEvent";
+import { currentQuestionTarget } from "@/lib/landing/featured";
+import { hasDevicePassphrase } from "@/lib/device-passphrase";
 import graphShot from "@/assets/sogehts-graph.png.asset.json";
 import diffShot from "@/assets/sogehts-scale-diff.png.asset.json";
 import undShot from "@/assets/sogehts-scale-understanding.png.asset.json";
@@ -32,32 +37,34 @@ function Shot({ src, alt, caption }: { src: string; alt: string; caption?: strin
 }
 
 export default function Sogehts() {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language?.startsWith("de") ? "de" : "en";
+  const { featured } = useFeaturedEvent();
+  // The four steps and the circle rules are the start page's own texts, so both pages cannot drift apart.
+  const steps = t("start.how.steps", { returnObjects: true }) as string[];
+  const shots = [null, { src: diffShot.url, alt: t("howto.altDiff"), caption: t("howto.captionDiff") }, null, { src: undShot.url, alt: t("howto.altUnderstanding"), caption: t("howto.captionUnderstanding") }];
+
   useEffect(() => {
-    document.title = "So funktioniert freemind";
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta)
-      meta.setAttribute(
-        "content",
-        "Bei freemind beginnt alles mit einem Kreis. So sammelst du Punkte, indem du Menschen verstehst, die anders denken.",
-      );
-  }, []);
+    document.title = t("howto.docTitle");
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t("howto.description"));
+  }, [t, lang]);
 
   return (
     <main
-      lang="de"
+      lang={lang}
       className="landing-theme h-screen overflow-y-auto snap-y snap-proximity bg-background text-foreground font-sans"
     >
-      <SiteHeader languageSwitch={false} />
+      <SiteHeader />
       <section className={panelClass}>
         <div className={`${panelInner} flex flex-col items-start gap-8`}>
-          <p className={eyebrowClass}>Eine Woche · Eine Frage</p>
+          <p className={eyebrowClass}>{t("howto.eyebrow")}</p>
           <h1 className={`${displayClass} text-left`} style={{ fontSize: "clamp(2.25rem, 6.5vw, 5rem)" }}>
-            SO FUNKTIONIERT FREEMIND
+            {t("howto.title")}
           </h1>
           <div className="text-xl sm:text-2xl md:text-3xl font-bold leading-tight space-y-2">
-            <p>Bei freemind beginnt alles mit einem Kreis.</p>
+            <p>{t("howto.lead1")}</p>
             <p>
-              Auf diesem Kreis stehen <span className="text-alert">alle Meinungen, die mitmachen.</span>
+              {t("howto.lead2a")} <span className="text-alert">{t("howto.lead2b")}</span>
             </p>
           </div>
         </div>
@@ -65,52 +72,48 @@ export default function Sogehts() {
 
       <section className={panelClass}>
         <div className={`${panelInner} flex flex-col gap-8`}>
-          <p className={eyebrowClass}>Der Kreis</p>
-          <Shot src={graphShot.url} alt="Der freemind Kreis mit allen Meinungen" caption="Der Kreis" />
-        </div>
-      </section>
-
-      <section className={panelClass}>
-        <div className={`${panelInner} flex flex-col gap-8`}>
-          <p className={eyebrowClass}>Schritt 1</p>
-          <h2 className={displayClass} style={{ fontSize: "clamp(1.75rem, 5.5vw, 4rem)" }}>
-            KLICKE EINE MEINUNG AN UND BEWERTE, WIE GROSS EURE MEINUNGSVERSCHIEDENHEIT IST.
-          </h2>
-          <Shot src={diffShot.url} alt="Skala für den Meinungsunterschied" caption="Meinungsunterschied" />
-        </div>
-      </section>
-
-      <section className={panelClass}>
-        <div className={`${panelInner} flex flex-col gap-8`}>
+          <p className={eyebrowClass}>{t("howto.circle")}</p>
+          <Shot src={graphShot.url} alt={t("howto.altCircle")} />
           <div className={bodyProseClass}>
-            <p>
-              Je unterschiedlicher zwei Meinungen sind, desto weiter stehen sie sich im Kreis gegenüber.
-            </p>
+            <p>{t("start.how.graph1")}</p>
           </div>
         </div>
       </section>
 
+      {steps.map((step, i) => (
+        <section key={step} className={panelClass}>
+          <div className={`${panelInner} flex flex-col gap-8`}>
+            <p className={eyebrowClass}>{t("howto.step", { n: i + 1 })}</p>
+            <h2 className={displayClass} style={{ fontSize: "clamp(1.75rem, 5.5vw, 4rem)" }}>
+              {step}
+            </h2>
+            {shots[i] && <Shot {...shots[i]} />}
+          </div>
+        </section>
+      ))}
+
       <section className={panelClass}>
         <div className={`${panelInner} flex flex-col gap-8`}>
-          <p className={eyebrowClass}>Schritt 2</p>
+          <p className={eyebrowClass}>{t("howto.rules")}</p>
+          <ul className="text-xl sm:text-2xl md:text-3xl font-bold leading-tight space-y-4">
+            <li>{t("start.how.centre")}</li>
+            <li>{t("start.how.angle")}</li>
+            <li className="text-alert">{t("start.how.formula")}</li>
+          </ul>
           <div className={bodyProseClass}>
-            <p>
-              Du bekommst Punkte, wenn du mit Menschen chattest, die anders denken als du – und dein
-              Gegenüber das Gespräch <span className="text-alert font-bold">gut bewertet.</span>
-            </p>
+            <p>{t("start.how.graph2")}</p>
           </div>
-          <Shot src={undShot.url} alt="Skala: Wie gut versteht der/die andere dich?" caption="Verständnis" />
         </div>
       </section>
 
       <section className={panelClass}>
         <div className={`${panelInner} flex flex-col gap-8`}>
-          <p className={eyebrowClass}>Ein Beispiel</p>
+          <p className={eyebrowClass}>{t("start.how.example")}</p>
           <div className="font-hand text-2xl sm:text-3xl md:text-4xl leading-relaxed space-y-3">
-            <p>Meinungsunterschied: 10</p>
-            <p>Erhaltene Chat-Bewertung: 5</p>
+            <p>{t("howto.exampleDiff")}</p>
+            <p>{t("howto.exampleUnderstood")}</p>
             <p className="pt-2 border-t-2 border-foreground/70 inline-block">
-              Deine Punkte: 10 × 5 = <span className="text-alert">50</span>
+              {t("howto.exampleResult")} <span className="text-alert">50</span>
             </p>
           </div>
         </div>
@@ -118,22 +121,20 @@ export default function Sogehts() {
 
       <section className={panelClass}>
         <div className={`${panelInner} flex flex-col gap-8`}>
-          <p className={eyebrowClass}>Am Ende</p>
+          <p className={eyebrowClass}>{t("howto.endEyebrow")}</p>
           <h2 className={displayClass} style={{ fontSize: "clamp(1.75rem, 5vw, 3.5rem)" }}>
-            JE MEHR PUNKTE DU ERHÄLST, UMSO ZENTRALER STEHT DEINE MEINUNG.
+            {t("howto.endTitle")}
           </h2>
           <div className={bodyProseClass}>
-            <p>Deine Meinung bekommt  Aufmerksamkeit. Aber ebenso deine produktiven Dialoge, mit denen, die dir widersprechen!</p>
-            <p>
-              So trägst du dazu bei, die gesellschaftliche Spaltung zu überwinden und hilfst anderen, es dir gleichzutun!
-            </p>
+            <p>{t("howto.end1")}</p>
+            <p>{t("howto.end2")}</p>
           </div>
-          <a
-            href="/"
+          <Link
+            to={currentQuestionTarget(featured, hasDevicePassphrase())}
             className="inline-block self-start border-b-2 border-foreground pb-1 text-sm font-bold uppercase tracking-wider hover:text-alert hover:border-alert transition-colors"
           >
-            ZURÜCK
-          </a>
+            {t("howto.cta")}
+          </Link>
         </div>
       </section>
 

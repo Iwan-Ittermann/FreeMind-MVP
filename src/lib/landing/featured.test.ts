@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { archivedEvents, joinTarget, percentages, remaining, winnerId } from './featured';
+import { archivedEvents, currentQuestionTarget, joinTarget, percentages, remaining, winnerId } from './featured';
 import type { EventConfig } from '@/config/events/types';
 
 const ev = (over: Partial<EventConfig>): EventConfig => ({
@@ -16,6 +16,13 @@ describe('current question', () => {
 
   it('never links the start page to itself', () => {
     expect(joinTarget(ev({ routes: { landing: '/', discussion: '/berlin/go', confirm: '', admin: '' } }), false)).toBe('/berlin/go');
+  });
+});
+
+describe('link to the current question from subpages', () => {
+  it('falls back to the start page when no question is labelled', () => {
+    expect(currentQuestionTarget(null, true)).toBe('/');
+    expect(currentQuestionTarget(ev({ slug: 'klima', phase: 'live' }), true)).toBe('/x/go');
   });
 });
 

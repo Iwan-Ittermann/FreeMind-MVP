@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { SiteShell } from "@/components/landing/SiteShell";
 import { useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 
 type State = "loading" | "valid" | "invalid" | "already" | "confirming" | "done" | "error";
@@ -9,12 +10,16 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
 
 export default function Unsubscribe() {
+  const { t } = useTranslation();
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
   const [state, setState] = useState<State>("loading");
 
   useEffect(() => {
-    document.title = "Abmelden – freemind";
+    document.title = t("unsubscribe.docTitle");
+  }, [t]);
+
+  useEffect(() => {
     if (!token) {
       setState("invalid");
       return;
@@ -45,33 +50,33 @@ export default function Unsubscribe() {
   };
 
   return (
-    <SiteShell centered languageSwitch={false}>
+    <SiteShell centered>
       <div className="max-w-md w-full space-y-6 text-center">
-        <h1 className="font-display font-black uppercase tracking-tighter leading-[0.9] text-4xl sm:text-5xl">Abmelden</h1>
-        {state === "loading" && <p className="text-muted-foreground">Lade…</p>}
+        <h1 className="font-display font-black uppercase tracking-tighter leading-[0.9] text-4xl sm:text-5xl">{t("unsubscribe.title")}</h1>
+        {state === "loading" && <p className="text-muted-foreground">{t("unsubscribe.loading")}</p>}
         {state === "invalid" && (
-          <p className="text-muted-foreground">Dieser Link ist ungültig oder abgelaufen.</p>
+          <p className="text-muted-foreground">{t("unsubscribe.invalid")}</p>
         )}
         {state === "already" && (
-          <p className="text-muted-foreground">Diese E-Mail ist bereits abgemeldet.</p>
+          <p className="text-muted-foreground">{t("unsubscribe.already")}</p>
         )}
         {state === "valid" && (
           <>
             <p className="text-muted-foreground">
-              Klicke auf den Button, um dich von freemind-E-Mails abzumelden.
+              {t("unsubscribe.prompt")}
             </p>
             <button
               onClick={confirm}
               className="px-6 py-3 bg-foreground text-background text-sm font-bold uppercase tracking-wider"
             >
-              Abmeldung bestätigen
+              {t("unsubscribe.confirm")}
             </button>
           </>
         )}
-        {state === "confirming" && <p className="text-muted-foreground">Abmelden…</p>}
-        {state === "done" && <p>Du bist abgemeldet. Danke.</p>}
+        {state === "confirming" && <p className="text-muted-foreground">{t("unsubscribe.confirming")}</p>}
+        {state === "done" && <p>{t("unsubscribe.done")}</p>}
         {state === "error" && (
-          <p className="text-destructive">Etwas ist schiefgelaufen. Bitte versuche es später erneut.</p>
+          <p className="text-destructive">{t("unsubscribe.error")}</p>
         )}
       </div>
     </SiteShell>

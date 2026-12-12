@@ -26,7 +26,7 @@ passphrase (one per person, only on the person's device / in mails)
 | Event switch | Homepage lists events; entering one derives that event's account from the passphrase kept on the device. |
 | Logout | Sign out everywhere on this device and forget the passphrase. |
 | Test accounts | Admin-issued test passphrases with `is_test`, excluded from stats in every event. |
-| Recovery | `/passphrase-vergessen` per e-mail and event; resend only the welcome mail for that event. |
+| Recovery | `/passphrase-vergessen` explains three ways: device (gear menu), the first message in a contact channel, e-mail resend for historic signups only (berlin, wedium, gutefrage). Otherwise no recovery; join again with a new passphrase. |
 | Admin | Admin role on a normal account; admin pages never depend on an event passphrase. |
 
 ## AT Protocol

@@ -8,6 +8,11 @@ export function joinTarget(event: EventConfig, hasPassphrase: boolean): string {
   return event.routes.landing === '/' ? event.routes.discussion : event.routes.landing;
 }
 
+/** Link to the current question from subpages; the start page when no question is labelled. */
+export function currentQuestionTarget(featured: EventConfig | null, hasPassphrase: boolean): string {
+  return featured ? joinTarget(featured, hasPassphrase) : '/';
+}
+
 /** Finished events for the archive list; the current question is never listed there. */
 export function archivedEvents(events: EventConfig[], today: string, featuredSlug: string | null): EventConfig[] {
   return events.filter((e) => {

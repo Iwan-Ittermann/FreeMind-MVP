@@ -8,6 +8,8 @@ Status: 2026-12-08. Documented only; part A is not scheduled for execution.
 3. Theme and tutorial per event (tutorial needs a `tutorial_steps`/`tutorial_settings` schema change; theme is read globally by `ThemeContext`).
 4. Playback of finished events (follow-up 2026-12-10).
 5. `supabase/functions/_shared/event-join.test.ts` does not load under Vitest (https imports); app unaffected.
+6. `faq_items` is no longer read: `/faq` renders the fixed bilingual list `faq.items` from the locale files (2026-12-12). Table kept untouched; drop or re-add an editor later.
+7. `/passphrase-vergessen` resends only for historic e-mail signups (berlin, wedium, gutefrage); native events have no resend via stored contact channels yet.
 
 ## B. Prerequisites for the AT Protocol switch
 Decisions:

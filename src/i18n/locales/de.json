@@ -1036,7 +1036,7 @@
       "loginButton": "Anmelden",
       "loginSuccess": "Willkommen zurück!",
       "loginInvalidFormat": "Ungültiges Format. Beispiel: brave-ocean-dance-42",
-      "loginNotFound": "Passphrase nicht erkannt. Bitte prüfe deine E-Mail.",
+      "loginNotFound": "Passphrase nicht erkannt. Bitte prüfe die Schreibweise.",
       "loginError": "Etwas ist schiefgelaufen.",
       "joinLink": "Jetzt teilnehmen",
       "youAreIn": "Du bist dabei – wir melden uns zum Start."
@@ -1280,8 +1280,148 @@
       "contact": "Kontakt",
       "imprint": "Impressum",
       "questions": "Fragen",
-      "how": "So geht's"
+      "how": "So geht's",
+      "recall": "Passphrase vergessen?"
     },
     "back": "Zur Startseite"
+  },
+  "howto": {
+    "docTitle": "So funktioniert freemind",
+    "description": "Bei freemind beginnt alles mit einem Kreis. In vier Schritten zu mehr Verständnis zwischen Menschen, die anders denken.",
+    "eyebrow": "Eine Woche · Eine Frage",
+    "title": "So funktioniert freemind",
+    "lead1": "Bei freemind beginnt alles mit einem Kreis.",
+    "lead2a": "Auf diesem Kreis stehen",
+    "lead2b": "alle Meinungen, die mitmachen.",
+    "circle": "Der Kreis",
+    "altCircle": "Der freemind-Kreis mit allen Meinungen",
+    "step": "Schritt {{n}}",
+    "altDiff": "Skala für den Meinungsunterschied",
+    "captionDiff": "Meinungsunterschied",
+    "altUnderstanding": "Skala: Wie gut hast du dich verstanden gefühlt?",
+    "captionUnderstanding": "Verständnis",
+    "rules": "Was der Kreis zeigt",
+    "exampleDiff": "Meinungsunterschied: 10",
+    "exampleUnderstood": "Verstanden gefühlt: 5",
+    "exampleResult": "Deine Punkte: 10 × 5 =",
+    "endEyebrow": "Am Ende",
+    "endTitle": "Je mehr Punkte du erhältst, umso näher rückt deine Meinung in die Mitte.",
+    "end1": "Deine Meinung bekommt Aufmerksamkeit – und ebenso deine guten Gespräche mit denen, die dir widersprechen.",
+    "end2": "So trägst du dazu bei, die gesellschaftliche Spaltung zu überwinden, und hilfst anderen, es dir gleichzutun.",
+    "cta": "Zur aktuellen Frage"
+  },
+  "recall": {
+    "docTitle": "Passphrase vergessen? · freemind",
+    "description": "Passphrase vergessen? Drei Wege, wie du wieder in deine Diskussion kommst.",
+    "eyebrow": "Zugang",
+    "title": "Passphrase vergessen?",
+    "intro": "Deine Passphrase ist dein einziger Schlüssel zu freemind – eine E-Mail-Adresse brauchst du zum Mitmachen nicht. So findest du sie wieder:",
+    "way1Title": "Auf deinem Gerät",
+    "way1": "Dein Gerät merkt sich die Passphrase. Öffne die Diskussion und tippe auf das Zahnrad: Dort steht sie und lässt sich kopieren.",
+    "way2Title": "In deinem Kontaktweg",
+    "way2": "Hast du beim Mitmachen einen Kontaktweg eingerichtet, steht deine Passphrase in der ersten Nachricht, die du dort von freemind bekommen hast.",
+    "way3Title": "Per E-Mail zusenden lassen",
+    "way3": "Nur wenn du dich bei den Diskussionen Berlin, Wedium oder Gutefrage mit E-Mail angemeldet hast: Gib die Adresse ein und wir schicken dir die Passphrase erneut.",
+    "none": "Trifft nichts davon zu, lässt sich die Passphrase nicht wiederherstellen. Du kannst jederzeit mit einer neuen Passphrase neu mitmachen.",
+    "emailLabel": "E-Mail-Adresse",
+    "emailPlaceholder": "deine@email.de",
+    "send": "Passphrase senden",
+    "sending": "Senden…",
+    "sentTitle": "Erledigt.",
+    "sent": "Falls diese Adresse bei einer dieser Diskussionen angemeldet ist, ist deine Passphrase unterwegs. Schau auch im Spam-Ordner nach.",
+    "invalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
+    "error": "Etwas ist schiefgelaufen. Bitte versuch es erneut.",
+    "toDiscussion": "Zur aktuellen Frage",
+    "link": "Passphrase vergessen?"
+  },
+  "faq": {
+    "docTitle": "Fragen — freemind",
+    "back": "Zurück",
+    "title": "Fragen",
+    "subtitle": "Häufig gestellte Fragen",
+    "items": [
+      {
+        "q": "Brauche ich eine E-Mail-Adresse?",
+        "a": "Nein. Zum Mitmachen brauchst du nur deine Passphrase. Einen Kontaktweg kannst du freiwillig einrichten, wenn du deine Passphrase zugeschickt bekommen oder benachrichtigt werden möchtest."
+      },
+      {
+        "q": "Was ist die Passphrase?",
+        "a": "Eine kurze Wortfolge, die freemind beim Mitmachen für dich erstellt. Sie ist dein einziger Schlüssel – es gibt kein Benutzerkonto mit Name oder Passwort. Dein Gerät merkt sie sich; im Zahnrad-Menü der Diskussion kannst du sie ansehen und kopieren."
+      },
+      {
+        "q": "Gilt meine Passphrase für mehrere Fragen?",
+        "a": "Ja. Dieselbe Passphrase gilt für alle Fragen, und du musst sie auf deinem Gerät nicht erneut eingeben. In jeder Frage trittst du trotzdem mit einer eigenen Identität auf, die von deinen anderen getrennt ist."
+      },
+      {
+        "q": "Bin ich anonym?",
+        "a": "Du brauchst weder Namen noch Profil oder E-Mail. Zum Schutz vor Missbrauch und aus rechtlichen Gründen wird deine IP-Adresse geschützt gespeichert; sie ist nie öffentlich sichtbar. Was du schreibst, ist dagegen öffentlich – achte darauf, dich nicht über den Inhalt selbst erkennbar zu machen."
+      },
+      {
+        "q": "Sind die Chats öffentlich?",
+        "a": "Ja. Du chattest zu zweit, aber alle können mitlesen. freemind ist eine öffentliche Diskussion, keine private Nachrichtenfunktion."
+      },
+      {
+        "q": "Wie entstehen Punkte?",
+        "a": "Nach einem Chat bewertet dein Gegenüber, wie gut es sich verstanden gefühlt hat. Dieser Wert wird mit eurem Meinungsunterschied multipliziert. Viele Punkte bekommst du also für gute Gespräche mit Menschen, die anders denken – und rückst damit in die Mitte des Kreises."
+      },
+      {
+        "q": "Was passiert nach der Woche?",
+        "a": "Die Diskussion wird geschlossen und bleibt im Archiv zum Nachlesen. Danach startet eine neue Frage – welche, entscheidet die Abstimmung auf der Startseite."
+      },
+      {
+        "q": "Was bedeutet „offenes Protokoll“?",
+        "a": "Öffentliche Diskussionen können zeitversetzt über das offene AT Protocol veröffentlicht werden, unabhängig von einer einzelnen Plattform. Deine Passphrase wird dabei nicht weitergegeben. Einmal dort veröffentlichte Beiträge lassen sich nicht zuverlässig zurückholen."
+      },
+      {
+        "q": "Wer steckt hinter freemind?",
+        "a": "freemind wird von der gemeinnützigen Digital Peace Talks gUG entwickelt. Mehr dazu steht auf der Startseite unter „Über mich“ und im Impressum."
+      }
+    ],
+    "askTitle": "Deine Frage stellen",
+    "askIntro": "Deine Frage ist nicht dabei? Schreib sie uns — wir antworten so schnell wir können.",
+    "thanks": "Danke! Deine Frage ist bei uns angekommen.",
+    "another": "Weitere Frage",
+    "questionLabel": "Frage",
+    "questionPlaceholder": "Was möchtest du wissen?",
+    "emailLabel": "E-Mail (optional, für eine persönliche Antwort)",
+    "send": "Frage senden",
+    "sending": "Sendet…",
+    "tooShort": "Bitte formuliere deine Frage mit mindestens 10 Zeichen.",
+    "tooLong": "Bitte kürze deine Frage auf maximal 1000 Zeichen.",
+    "invalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
+    "error": "Das hat leider nicht funktioniert. Bitte versuche es später erneut."
+  },
+  "dailyReport": {
+    "docTitle": "Tagesberichte — freemind",
+    "title": "Tagesberichte",
+    "subtitle": "Was jeden Tag diskutiert wurde — zusammengefasst.",
+    "germanOnly": "",
+    "loading": "Lädt…",
+    "empty": "Noch keine Berichte.",
+    "older": "Frühere Berichte",
+    "stats": {
+      "opinionsNew": "neue Meinungen",
+      "chatsNew": "neue Diskussionen",
+      "messagesNew": "Nachrichten",
+      "ratingsNew": "Bewertungen"
+    }
+  },
+  "unsubscribe": {
+    "docTitle": "Abmelden – freemind",
+    "title": "Abmelden",
+    "loading": "Lade…",
+    "invalid": "Dieser Link ist ungültig oder abgelaufen.",
+    "already": "Diese E-Mail ist bereits abgemeldet.",
+    "prompt": "Klicke auf den Button, um dich von freemind-E-Mails abzumelden.",
+    "confirm": "Abmeldung bestätigen",
+    "confirming": "Abmelden…",
+    "done": "Du bist abgemeldet. Danke.",
+    "error": "Etwas ist schiefgelaufen. Bitte versuche es später erneut."
+  },
+  "legalPage": {
+    "docTitle": "Impressum — freemind",
+    "title": "Impressum",
+    "back": "Zurück",
+    "germanOnly": ""
   }
 }
