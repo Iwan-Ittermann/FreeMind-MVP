@@ -1,13 +1,11 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Sparkle } from "lucide-react";
-import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import postShot from "@/assets/landing/explain-post.webp.asset.json";
 import chatShot from "@/assets/landing/explain-chat.webp.asset.json";
 import rateShot from "@/assets/landing/explain-rate.png.asset.json";
-import avatarYou from "@/assets/landing/explain-avatar-you.png.asset.json";
-import avatarA from "@/assets/landing/explain-avatar-a.png.asset.json";
-import avatarB from "@/assets/landing/explain-avatar-b.png.asset.json";
+import { WEDIUM_PEOPLE } from "@/lib/wedium-people";
 
 
 /** The three steps as screens, in the order people go through them. */
@@ -38,195 +36,149 @@ export function ExplainSteps() {
   );
 }
 
-const INK = "hsl(var(--foreground))";
-const PAPER = "hsl(var(--background))";
-const RING = "hsl(var(--foreground) / 0.18)";
-const WARM = "hsl(var(--accent-warm))";
-const HOT = "hsl(var(--alert))";
-const STEP_MS = 9000;
+// The phone shows the app's own dark circle view, so its colours are fixed and not taken from the page theme.
+const SCREEN = "#0E0720";
+const FRAME = "#342A44";
+const NODE_BG = "#1D1840";
+const LILAC = "#C9BEEA";
+const PAPER = "#FBF4FF";
+const STAR = "#F7C63C";
+const TAB = "#C24FD0";
 
-/** The five rating icons, drawn around (0,0), from "agree fully" to "disagree fully". */
-function RatingIcon({ level, colour }: { level: number; colour: string }) {
-  const p = { fill: "none", stroke: colour, strokeWidth: 4.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  if (level === 0) return <path d="M-19 0 l8 8 l15 -17 M-3 8 l20 -17" {...p} />;
-  if (level === 1) return <path d="M-14 0 l10 10 l19 -19" {...p} />;
-  if (level === 2) return <path d="M-13 0 h26" {...p} />;
-  if (level === 3) return <path d="M-11 -11 l22 22 M11 -11 l-22 22" {...p} />;
-  return <><circle r="16" {...p} /><path d="M-7 -7 l14 14 M7 -7 l-14 14" {...p} /></>;
-}
-
-const star = (cx: number, cy: number, r: number) => {
-  const k = r * 0.3;
-  return `${cx},${cy - r} ${cx + k},${cy - k} ${cx + r},${cy} ${cx + k},${cy + k} ${cx},${cy + r} ${cx - k},${cy + k} ${cx - r},${cy} ${cx - k},${cy - k}`;
-};
-
-// Step 1 geometry, taken from the supplied graphic: centre (500,1000), outer ring 280.
-const C = { x: 500, y: 1000 };
-const SCALE = [
-  { x: 152.6, y: 913.4, lx: 94.4, ly: 907.9 },
-  { x: 294.7, y: 706.7, lx: 260.2, ly: 666.6 },
-  { x: 500, y: 642, lx: 500, ly: 591 },
-  { x: 720.4, y: 717.9, lx: 757.3, ly: 679.6 },
-  { x: 854.5, y: 950.2, lx: 925.8, ly: 949.2 },
+// Geometry of the circle view (1020 × 1500), read off the original screen.
+const C = { x: 510, y: 850 };
+const RINGS = [55, 165, 295, 397, 463, 620];
+const NODE_R = 42;
+const RING_R = 340;
+const INNER_R = 132;
+const OTHERS: [number, number][] = [
+  [483, 493], [302, 609], [376, 624], [385, 693], [532, 651], [583, 705], [415, 757], [568, 775],
+  [673, 755], [740, 783], [261, 789], [172, 850], [418, 827], [367, 879], [494, 944], [661, 944],
+  [261, 972], [277, 1042], [332, 1085], [407, 1086], [605, 1042], [716, 1093], [530, 1127],
 ];
 const rad = (deg: number) => (deg * Math.PI) / 180;
+const polar = (r: number, deg: number) => ({ x: C.x + r * Math.cos(rad(deg)), y: C.y + r * Math.sin(rad(deg)) });
+const starPath = (r: number) => {
+  const k = r * 0.24;
+  return `M${C.x} ${C.y - r} L${C.x + k} ${C.y - k} L${C.x + r} ${C.y} L${C.x + k} ${C.y + k} L${C.x} ${C.y + r} L${C.x - k} ${C.y + k} L${C.x - r} ${C.y} L${C.x - k} ${C.y - k} Z`;
+};
 
-/** Step 1: the more two people disagree, the wider the angle between them. */
-function AngleStage({ still, you, fmt }: { still: boolean; you: string; fmt: (n: number) => string }) {
-  const deg = useMotionValue(still ? 360 : 225);
-  const [level, setLevel] = useState(still ? 4 : 1);
-  const x = useTransform(deg, (d) => C.x + 280 * Math.cos(rad(d)));
-  const y = useTransform(deg, (d) => C.y + 280 * Math.sin(rad(d)));
-  const arc = useTransform(deg, (d) => (d - 180) / 180);
-  useMotionValueEvent(deg, "change", (d) => setLevel(Math.round((d - 180) / 45)));
-  useEffect(() => {
-    if (still) return;
-    const run = animate(deg, [225, 225, 270, 270, 315, 315, 360, 360], {
-      duration: 8, times: [0, 0.14, 0.26, 0.4, 0.52, 0.66, 0.78, 1], ease: "easeInOut", repeat: Infinity, repeatDelay: 0.6,
-    });
-    return () => run.stop();
-  }, [deg, still]);
+/** Scroll progress (0–1) at which each of the four stations begins. */
+export const STATION_STARTS = [0, 0.16, 0.54, 0.86];
+export const stationAt = (p: number) => STATION_STARTS.reduce((found, start, i) => (p >= start ? i : found), 0);
+
+function Face({ index, ring = LILAC, width = 3 }: { index: number; ring?: string; width?: number }) {
   return (
-    <svg viewBox="70 562 890 520" className="h-full w-full" aria-hidden="true">
-      {[92.4, 184.8, 280].map((r) => (
-        <path key={r} d={`M${C.x - r} ${C.y} A${r} ${r} 0 0 1 ${C.x + r} ${C.y}`} fill="none" stroke={RING} strokeWidth="2.5" strokeLinecap="round" />
-      ))}
-      <line x1={C.x} y1={C.y} x2={220} y2={C.y} stroke={INK} strokeOpacity="0.45" strokeWidth="2.5" strokeDasharray="6 7" />
-      <motion.line x1={C.x} y1={C.y} x2={x} y2={y} stroke={INK} strokeOpacity="0.45" strokeWidth="2.5" strokeDasharray="6 7" />
-      <motion.path d={`M${C.x - 150} ${C.y} A150 150 0 0 1 ${C.x + 150} ${C.y}`} fill="none" stroke={HOT} strokeWidth="12" strokeLinecap="round" style={{ pathLength: arc }} />
-      <polygon points={star(C.x, C.y, 22)} fill={WARM} stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
-      {SCALE.map((s, i) => (
-        <g key={i} opacity={i === level ? 1 : 0.35} style={{ transition: "opacity 0.3s" }}>
-          <rect x={s.x - 43} y={s.y - 28} width="86" height="56" rx="28" fill={i === level ? HOT : INK} style={{ transition: "fill 0.3s" }} />
-          <g transform={`translate(${s.x} ${s.y})`}><RatingIcon level={i} colour={PAPER} /></g>
-          <text x={s.lx} y={s.ly} fontSize="28" fontWeight="800" fill={INK} textAnchor="middle">{fmt(i * 2.5)}</text>
+    <>
+      <circle r={NODE_R} fill={NODE_BG} stroke={ring} strokeWidth={width} />
+      <image href={WEDIUM_PEOPLE[index % WEDIUM_PEOPLE.length]} x={-NODE_R + 6} y={-NODE_R + 6} width={(NODE_R - 6) * 2} height={(NODE_R - 6) * 2} />
+    </>
+  );
+}
+
+function PhoneCircle({ p, question, you, tabs }: { p: MotionValue<number>; question: string[]; you: string; tabs: string[] }) {
+  // Station 2: the other person travels along the ring, away from you, and the arc grows with them.
+  const partnerDeg = useTransform(p, [0.24, 0.52], [-15, -150], { clamp: true });
+  const px = useTransform(partnerDeg, (d) => polar(RING_R, d).x);
+  const py = useTransform(partnerDeg, (d) => polar(RING_R, d).y);
+  const arc = useTransform(partnerDeg, (d) => {
+    const a = polar(RING_R, -9), b = polar(RING_R, d + 9);
+    return `M${a.x} ${a.y} A${RING_R} ${RING_R} 0 0 0 ${b.x} ${b.y}`;
+  });
+  const arcOpacity = useTransform(p, [0.2, 0.26, 0.6, 0.66, 0.86, 0.92], [0, 1, 1, 0.45, 0.45, 0]);
+  // Station 3: you move along the line towards the star.
+  const youR = useTransform(p, [0.6, 0.84], [RING_R, INNER_R], { clamp: true });
+  const youX = useTransform(youR, (r) => C.x + r);
+  const lineX = useTransform(youR, (r) => C.x + r - NODE_R - 8);
+  const lineOpacity = useTransform(p, [0.54, 0.6, 0.86, 0.92], [0, 1, 1, 0]);
+  // The crowd steps back while the two are explained and returns at the end.
+  const crowd = useTransform(p, [0.14, 0.22, 0.86, 0.94], [1, 0.14, 0.14, 1]);
+  const focus = useTransform(p, [0.14, 0.22], [0, 1]);
+
+  return (
+    <svg viewBox="0 0 1020 1500" className="block h-full w-auto max-w-full" aria-hidden="true">
+      <defs>
+        <clipPath id="explain-screen"><rect x="30" y="30" width="960" height="1440" rx="96" /></clipPath>
+        <radialGradient id="explain-glow" cx="50%" cy="57%" r="60%">
+          <stop offset="0" stopColor="#221a3c" /><stop offset="1" stopColor={SCREEN} />
+        </radialGradient>
+      </defs>
+      <rect width="1020" height="1500" rx="124" fill={FRAME} />
+      <g clipPath="url(#explain-screen)">
+        <rect x="30" y="30" width="960" height="1440" fill="url(#explain-glow)" />
+        {RINGS.map((r) => <circle key={r} cx={C.x} cy={C.y} r={r} fill="none" stroke={LILAC} strokeOpacity="0.16" strokeWidth="2" />)}
+        <rect x="30" y="30" width="960" height="330" fill={SCREEN} />
+        <line x1="30" x2="990" y1="150" y2="150" stroke={LILAC} strokeOpacity="0.14" strokeWidth="2" />
+        <text x="78" y="106" fontSize="46" fill={PAPER} fontWeight="500" letterSpacing="-1.5">freemind</text>
+        <g fill="none" stroke={LILAC} strokeWidth="4.5">
+          <circle cx="750" cy="90" r="20" /><circle cx="834" cy="90" r="20" /><circle cx="918" cy="90" r="20" />
         </g>
-      ))}
-      <motion.g style={{ x, y }}>
-        <image href={avatarA.url} x="-30" y="-30" width="60" height="60" />
-      </motion.g>
-      <g transform={`translate(220 ${C.y})`}>
-        <image href={avatarYou.url} x="-30" y="-30" width="60" height="60" />
-        <circle r="33.5" fill="none" stroke={INK} strokeWidth="4" />
-        <text y="68" fontSize="26" fontWeight="800" fill={INK} textAnchor="middle">{you}</text>
+        <text textAnchor="middle" fontSize="54" fontStyle="italic" fontFamily="Georgia, 'Times New Roman', serif" fill={PAPER}>
+          {question.map((line, i) => <tspan key={line} x="510" y={question.length > 1 ? 232 + i * 76 : 270}>{line}</tspan>)}
+        </text>
+
+        <path d={starPath(48)} fill={STAR} />
+        <motion.g style={{ opacity: crowd }}>
+          {OTHERS.map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><Face index={i} /></g>)}
+        </motion.g>
+
+        <motion.path d={arc} fill="none" stroke={PAPER} strokeWidth="6" strokeLinecap="round" style={{ opacity: arcOpacity }} />
+        <motion.line x1={C.x + 52} y1={C.y} x2={lineX} y2={C.y} stroke={PAPER} strokeWidth="6" strokeLinecap="round" style={{ opacity: lineOpacity }} />
+        <motion.g style={{ x: px, y: py }}><Face index={5} /></motion.g>
+        <motion.g style={{ x: youX, y: C.y }}>
+          <Face index={9} />
+          <motion.circle r={NODE_R + 3} fill="none" stroke={STAR} strokeWidth="7" style={{ opacity: focus }} />
+          <motion.text y={NODE_R + 50} textAnchor="middle" fontSize="38" fontWeight="800" fill={STAR} style={{ opacity: focus }}>{you}</motion.text>
+        </motion.g>
+
+        <rect x="30" y="1320" width="960" height="150" fill={SCREEN} />
+        <line x1="30" x2="990" y1="1320" y2="1320" stroke={LILAC} strokeOpacity="0.14" strokeWidth="2" />
+        {tabs.map((tab, i) => (
+          <text key={tab} x={190 + i * 320} y="1412" textAnchor="middle" fontSize="32" fontWeight="700" letterSpacing="5" fill={i === 1 ? TAB : LILAC}>{tab.toUpperCase()}</text>
+        ))}
+        <rect x="462" y="1436" width="96" height="6" rx="3" fill={TAB} />
       </g>
     </svg>
   );
 }
 
-// Step 2: difference × "felt understood" = points; more points sit closer to the centre.
-const UNDERSTOOD = 72;
-const CASES = [
-  { level: 1, diff: 2.5, reach: 1 },
-  { level: 2, diff: 5, reach: 0.62 },
-  { level: 4, diff: 10, reach: 0.33 },
-];
-const P = { x: 190, y: 252, r: 118, dir: rad(205) };
-
-function PointsStage({ still, fmt, labels, cases }: {
-  still: boolean; fmt: (n: number) => string;
-  labels: { diff: string; understood: string; points: string; slider: string };
-  cases: { a: string; b: string }[];
-}) {
-  const [i, setI] = useState(still ? 2 : 0);
-  useEffect(() => {
-    if (still) return;
-    const id = setInterval(() => setI((n) => (n + 1) % CASES.length), 2700);
-    return () => clearInterval(id);
-  }, [still]);
-  const c = CASES[i];
-  const nx = P.x + P.r * c.reach * Math.cos(P.dir);
-  const ny = P.y + P.r * c.reach * Math.sin(P.dir);
-  const knob = 196 + 220 * (UNDERSTOOD / 100);
-  const small = { fontSize: 17, fontWeight: 700, fill: INK, fillOpacity: 0.7, textAnchor: "middle" as const };
-  return (
-    <svg viewBox="0 0 660 386" className="h-full w-full" aria-hidden="true">
-      <rect x="20" y="8" width="100" height="64" rx="32" fill={INK} />
-      <g transform="translate(70 40)"><RatingIcon level={c.level} colour={PAPER} /></g>
-      <text x="70" y="100" {...small}>{labels.diff} {fmt(c.diff)}</text>
-      <text x="148" y="54" fontSize="40" fontWeight="700" fill={INK} textAnchor="middle">×</text>
-      <rect x="176" y="2" width="260" height="76" rx="18" fill={INK} />
-      <text x="196" y="29" fontSize="15" fontWeight="700" fill={PAPER}>{labels.slider}</text>
-      <line x1="196" y1="54" x2="416" y2="54" stroke={PAPER} strokeOpacity="0.3" strokeWidth="7" strokeLinecap="round" />
-      <line x1="196" y1="54" x2={knob} y2="54" stroke={HOT} strokeWidth="7" strokeLinecap="round" />
-      <circle cx={knob} cy="54" r="11" fill={HOT} stroke={PAPER} strokeWidth="2.5" />
-      <text x="306" y="100" {...small}>{labels.understood} {UNDERSTOOD}</text>
-      <text x="466" y="54" fontSize="40" fontWeight="700" fill={INK} textAnchor="middle">=</text>
-      <rect x="496" y="8" width="144" height="64" rx="32" fill={HOT} />
-      <motion.text key={i} x="568" y="53" fontSize="36" fontWeight="800" fill={INK} textAnchor="middle" initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
-        {fmt(c.diff * UNDERSTOOD)}
-      </motion.text>
-      <text x="568" y="100" {...small}>{labels.points}</text>
-
-      {[0.25, 0.5, 0.75, 1].map((f) => <circle key={f} cx={P.x} cy={P.y} r={P.r * f} fill="none" stroke={RING} strokeWidth="2.5" />)}
-      <line x1={P.x} y1={P.y} x2={P.x + P.r * Math.cos(P.dir)} y2={P.y + P.r * Math.sin(P.dir)} stroke={INK} strokeOpacity="0.45" strokeWidth="2" strokeDasharray="5 6" />
-      <polygon points={star(P.x, P.y, 17)} fill={WARM} stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
-      <motion.g initial={false} animate={{ x: nx, y: ny }} transition={{ duration: still ? 0 : 0.9, ease: "easeInOut" }}>
-        <image href={avatarB.url} x="-24" y="-24" width="48" height="48" />
-      </motion.g>
-
-      <rect x="352" y="206" width="296" height="92" rx="18" fill={PAPER} stroke={RING} strokeWidth="2" />
-      <text x="372" y="242" fontSize="18" fontWeight="600" fill={INK} fillOpacity="0.75">{cases[i]?.a}</text>
-      <text x="372" y="276" fontSize="21" fontWeight="800" fill={INK}>{cases[i]?.b}</text>
-    </svg>
-  );
-}
-
-/** The circle explained in two animated steps: first the angle, then the distance to the centre. */
-export function ExplainCircle() {
-  const { t, i18n } = useTranslation();
+/**
+ * The circle explained while scrolling: the phone stays in place and the four stations
+ * (everyone, angle, distance to the centre, resolution) follow the scroll position in both directions.
+ */
+export function ExplainCircle({ scroller }: { scroller: RefObject<HTMLElement> }) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { amount: 0.4 });
-  const still = !!useReducedMotion();
-  const [step, setStep] = useState(0);
-  const [auto, setAuto] = useState(true);
-  useEffect(() => {
-    if (!auto || !inView || still) return;
-    const id = setTimeout(() => setStep((s) => 1 - s), STEP_MS);
-    return () => clearTimeout(id);
-  }, [auto, inView, still, step]);
-
-  const fmt = (n: number) => n.toLocaleString(i18n.language);
-  const steps = [
-    { tab: t("start.how.stepAngle"), title: t("start.how.angleTitle"), text: t("start.how.angleText") },
-    { tab: t("start.how.stepCentre"), title: t("start.how.centreTitle"), text: t("start.how.centreText") },
-  ];
-  const cases = t("start.how.cases", { returnObjects: true }) as { a: string; b: string }[];
+  const { scrollYProgress } = useScroll({ target: ref, container: scroller, offset: ["start start", "end end"] });
+  const p = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
+  const [station, setStation] = useState(0);
+  useMotionValueEvent(p, "change", (v) => setStation(stationAt(v)));
+  const stations = t("start.how.stations", { returnObjects: true }) as { title: string; text: string }[];
 
   return (
-    <figure ref={ref} className="mx-auto grid w-full max-w-4xl grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-x-10">
-      <figcaption className="md:col-span-2 flex items-center justify-center gap-2 text-center text-lg sm:text-xl font-bold">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-warm"><Sparkle aria-hidden="true" className="h-4 w-4" /></span>
-        {t("start.how.centre")}
-      </figcaption>
-      <div role="img" aria-label={t("start.how.altCircle")} className="relative aspect-[890/520] w-full overflow-hidden">
-        <AnimatePresence initial={false}>
-          <motion.div key={step} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.45 }}>
-            {inView || still ? (step === 0
-              ? <AngleStage still={still} you={t("start.how.you")} fmt={fmt} />
-              : <PointsStage still={still} fmt={fmt} cases={cases} labels={{ diff: t("start.how.lblDiff"), understood: t("start.how.lblUnderstood"), points: t("start.how.lblPoints"), slider: t("start.how.slider") }} />) : null}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      <div className="flex flex-col gap-4">
-        <div className="flex gap-2">
-          {steps.map((s, i) => (
-            <button key={s.tab} type="button" aria-pressed={step === i} onClick={() => { setAuto(false); setStep(i); }}
-              className={`flex min-h-11 items-center gap-2 rounded-full border-2 border-foreground px-4 text-sm sm:text-base font-bold transition-colors ${step === i ? "bg-foreground text-background" : "bg-transparent text-foreground"}`}>
-              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${step === i ? "bg-alert text-foreground" : "bg-foreground/15"}`}>{i + 1}</span>
-              {s.tab}
-            </button>
-          ))}
-        </div>
-        <div aria-live="polite" className="grid">
-          {steps.map((s, i) => (
-            <div key={s.tab} aria-hidden={step !== i} className={`col-start-1 row-start-1 flex flex-col gap-2 transition-opacity duration-300 ${step === i ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-              <p className="text-xl sm:text-2xl font-bold leading-tight">{s.title}</p>
-              <p className="text-base sm:text-lg leading-snug">{s.text}</p>
-            </div>
-          ))}
+    <section ref={ref} aria-label={t("start.how.altCircle")} className="relative h-[320svh] w-full border-b border-foreground/15">
+      <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden px-5 pb-5 pt-20 sm:px-8 md:px-12">
+        <div className="mx-auto grid h-full w-full max-w-5xl grid-cols-1 grid-rows-[minmax(0,1fr)_auto] items-center gap-5 md:grid-cols-2 md:grid-rows-1 md:gap-12">
+          <div className="flex h-full min-h-0 items-center justify-center md:order-2 md:max-h-[760px]">
+            <PhoneCircle p={p} you={t("start.how.you")}
+              question={t("start.how.demoQuestion", { returnObjects: true }) as string[]}
+              tabs={t("start.how.phoneTabs", { returnObjects: true }) as string[]} />
+          </div>
+          <div aria-live="polite" className="grid md:order-1">
+            {stations.map((s, i) => (
+              <div key={s.title} aria-hidden={station !== i} className={`col-start-1 row-start-1 flex flex-col gap-2 transition-opacity duration-300 ${station === i ? "opacity-100" : "opacity-0"}`}>
+                <p className="flex items-center gap-3 text-sm font-bold uppercase tracking-wider text-alert">
+                  <span aria-hidden="true" className="flex gap-1.5">
+                    {stations.map((_, j) => <span key={j} className={`h-1.5 w-6 rounded-full ${j <= i ? "bg-alert" : "bg-foreground/20"}`} />)}
+                  </span>
+                </p>
+                <p className="text-xl font-bold leading-tight sm:text-2xl md:text-4xl">{s.title}</p>
+                <p className="text-base leading-snug sm:text-lg md:text-xl">{s.text}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-    </figure>
+    </section>
   );
 }

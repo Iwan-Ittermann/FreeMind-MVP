@@ -37,7 +37,6 @@ Desktop                                  Handy
 ## Weitere Punkte
 
 - Die Frage im Handy steht auf Deutsch bzw. Englisch, passend zur Seitensprache.
-- Wer am Gerät „Bewegung reduzieren" eingestellt hat, sieht ein Standbild des vollen Kreises mit beiden Erklärtexten darunter.
 - Die drei Bildschirm-Bilder (Meinung → Chat → Bewerten) darüber bleiben unverändert.
 - `/2` bleibt unberührt.
 
@@ -54,7 +53,6 @@ Desktop                                  Handy
 - Fortschritt über Framer Motion `useScroll({ target, offset: ["start start", "end end"] })`; daraus per `useTransform` Winkel des Partners (ca. 15° → 150°), `pathLength` des Bogens, Radius des eigenen Knotens (Außenring → innerer Ring) und Opacity der übrigen Knoten. Kein Scroll-Hijacking, nur natives Scrollen.
 - Kreis als SVG mit viewBox 1020×1920 wie das Bild: Mittelpunkt (510, 948), Ringe und Knotenpositionen aus der Vorlage abgelesen; Gesichter aus `src/lib/wedium-people.ts`, eigener Knoten zuletzt gezeichnet. Handyrahmen, Kopfzeile und untere Leiste als einfache SVG-Formen.
 - Aktuelle Station aus dem Fortschritt (`useMotionValueEvent`) für den Textwechsel; Textfeld mit `aria-live="polite"`, alle Stationstexte übereinander im selben Grid-Feld für feste Höhe.
-- `useReducedMotion`: kein Sticky, statisches SVG, beide Texte sichtbar.
 - i18n `start.how.*` in `de.json`/`en.json`: Stationstexte und Beispiel-Frage neu, `stepAngle`/`stepCentre` und die Rechenbeispiel-Schlüssel entfernen; Paritäts-Test bleibt grün.
 - Nicht mehr gebrauchte Assets `explain-avatar-*.asset.json` entfernen.
 

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
@@ -23,6 +23,7 @@ export default function Landing() {
   const { featured, featuredSlug, events, texts } = useFeaturedEvent();
   const returning = hasDevicePassphrase();
   const archive = archivedEvents(events, new Date().toISOString().slice(0, 10), featuredSlug);
+  const scroller = useRef<HTMLElement>(null);
   const steps = t("start.how.steps", { returnObjects: true }) as string[];
 
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function Landing() {
   }, [t, lang]);
 
   return (
-    <main id="top" lang={lang} className="landing-theme h-screen overflow-y-auto snap-y snap-proximity scroll-smooth motion-reduce:scroll-auto bg-background text-foreground font-sans relative">
+    <main ref={scroller} id="top" lang={lang} className="landing-theme h-screen overflow-y-auto snap-y snap-proximity scroll-smooth motion-reduce:scroll-auto bg-background text-foreground font-sans relative">
       <SiteHeader sections />
 
       <section className={panelClass}>
@@ -78,11 +79,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className={panelClass}>
-        <div className={`${panelInner} flex flex-col gap-10`}>
-          <ExplainCircle />
-        </div>
-      </section>
+      <ExplainCircle scroller={scroller} />
 
       <section id="simulation" className="simulation-section snap-start min-h-[100svh] w-full flex items-center justify-center px-5 sm:px-8 md:px-12 pt-24 pb-12 border-b border-foreground/15">
         <div className={`${panelInner} flex flex-col gap-6`}>

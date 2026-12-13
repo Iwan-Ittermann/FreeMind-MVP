@@ -1224,35 +1224,38 @@
       "altPost": "Screen: writing an opinion",
       "altChat": "Screen: chat between two participants",
       "altRate": "Screen: rating after the chat",
-      "altCircle": "Animated graphic: first the angle shows how much two opinions differ, then a person with more points moves closer to the centre.",
+      "altCircle": "Graphic that plays as you scroll: first the angle shows how much two opinions differ, then a person moves closer to the centre.",
       "centre": "Best listeners in the centre",
       "angle": "Angle = disagreement",
       "formula": "Felt understood × disagreement = proximity to centre",
       "example": "Example",
-      "stepAngle": "Angle",
-      "stepCentre": "Centre",
-      "angleTitle": "The angle shows the disagreement",
-      "angleText": "How you rate an opinion decides how far apart you stand in the circle.",
-      "centreTitle": "More points, closer to the centre",
-      "centreText": "Disagreement × felt understood = points. You rate after every chat.",
       "you": "You",
-      "lblDiff": "Difference",
-      "lblUnderstood": "Understood",
-      "lblPoints": "Points",
-      "slider": "I felt understood",
-      "cases": [
+      "stations": [
         {
-          "a": "Same opinion + understood",
-          "b": "= few points"
+          "title": "All opinions in one circle",
+          "text": "Every face stands for one opinion on the question of the week."
         },
         {
-          "a": "Partly disagree + understood",
-          "b": "= medium points"
+          "title": "Angle = disagreement",
+          "text": "The more you disagree, the further apart you stand in the circle."
         },
         {
-          "a": "Fully disagree + understood",
-          "b": "= most points"
+          "title": "Felt understood × disagreement = proximity to centre",
+          "text": "If the other person feels understood after the chat, you move inwards."
+        },
+        {
+          "title": "Best listeners in the centre",
+          "text": "Whoever understands people who think differently ends up in the centre."
         }
+      ],
+      "demoQuestion": [
+        "Which party do you vote for –",
+        "and why?"
+      ],
+      "phoneTabs": [
+        "Opinions",
+        "Circle",
+        "Chats"
       ]
     },
     "join": {
