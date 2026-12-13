@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { demoOpinion, getDemoState, isDemoSession, useDemoVersion } from '@/lib/demo-session';
 
 /**
  * One directed chat arrow: drawn at `fromOpinionId`, pointing towards
@@ -22,7 +24,8 @@ export interface ChatArrow {
  * arrow per chat participant. Read-only, uses existing public RPCs.
  */
 export function useChatArrows(topicId: string, enabled = true) {
-  return useQuery({
+  const demoVersion = useDemoVersion();
+  const query = useQuery({
     queryKey: ['chat-arrows', topicId],
     enabled: enabled && !!topicId,
     refetchInterval: 8000,
@@ -78,4 +81,23 @@ export function useChatArrows(topicId: string, enabled = true) {
       return arrows;
     },
   });
+  // Simulations: add the visitor's own in-memory chats.
+  const data = useMemo(() => {
+    const own = isDemoSession() ? demoOpinion(topicId) : null;
+    if (!query.data || !own) return query.data;
+    const state = getDemoState();
+    const extra: ChatArrow[] = [];
+    for (const chat of state.chats.values()) {
+      if (!chat.messages.length) continue;
+      const difference = state.differences.get(chat.theirOpinionId)?.value;
+      const given = chat.myRespect.length ? chat.myRespect[chat.myRespect.length - 1].empathy : null;
+      extra.push(
+        { fromOpinionId: own.id, toOpinionId: chat.theirOpinionId, messageCount: chat.messages.length, receivedPoints: chat.theirRespect != null ? (chat.theirRespect / 10) * (difference ?? 5) : null, givenDifference: difference, givenRespect: given },
+        { fromOpinionId: chat.theirOpinionId, toOpinionId: own.id, messageCount: chat.messages.length, receivedPoints: given != null ? (given / 10) * 5 : null, givenRespect: chat.theirRespect },
+      );
+    }
+    return [...query.data, ...extra];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query.data, demoVersion, topicId]);
+  return { ...query, data };
 }

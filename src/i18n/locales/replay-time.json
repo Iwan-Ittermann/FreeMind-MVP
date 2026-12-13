@@ -28,7 +28,21 @@
     "datasetSocial": "KI-Simulation",
     "datasetAugust": "August-Diskussion (echt)",
     "previewAugust": "Echte August-Diskussion, anonymisiert & beschleunigt",
-    "augustNotice": "Wiedergabe: Das ist die echte August-Diskussion, anonymisiert und beschleunigt abgespielt. Du kannst mitmachen — deine Meinung gilt nur für diese Sitzung."
+    "augustNotice": "Wiedergabe: Das ist die echte August-Diskussion, anonymisiert und beschleunigt abgespielt. Du kannst mitmachen — deine Meinung gilt nur für diese Sitzung.",
+    "demoNotice": "Simulierte Demo-Diskussion. Deine Beiträge werden nicht gespeichert.",
+    "demoStatus": "Demo – nichts wird gespeichert",
+    "cannedReplies": [
+      "Danke, dass du deine Perspektive teilst. Welche Erfahrung hat deine Sicht besonders geprägt?",
+      "Ich sehe das anders, möchte deine Gründe aber verstehen. Was ist dir dabei am wichtigsten?",
+      "Das ist ein interessanter Punkt. Wie würde eine konkrete Verbesserung für dich aussehen?",
+      "Die Sorge kann ich nachvollziehen. Wie könnten wir sie ernst nehmen, ohne andere Perspektiven auszuschließen?",
+      "Vielleicht verbindet uns mehr, als es zunächst scheint. Auf welches Ziel könnten wir uns einigen?",
+      "So habe ich das noch nicht betrachtet. Kannst du mir ein Beispiel nennen?",
+      "Ich habe noch Vorbehalte. Was würdest du jemandem sagen, der ganz andere Erfahrungen gemacht hat?",
+      "Danke, dass du sachlich bleibst. Wo würdest du persönlich die Grenze ziehen?",
+      "Ich würde nicht allem zustimmen, aber dein Punkt bringt mich zum Nachdenken. Was wäre ein fairer Kompromiss?",
+      "Vielleicht müssen wir uns nicht in allem einig sein. Was sollte ich aus deiner Perspektive mitnehmen?"
+    ]
   },
   "en": {
     "simTime": "Simulation time",
@@ -59,6 +73,20 @@
     "datasetSocial": "AI simulation",
     "datasetAugust": "August discussion (real)",
     "previewAugust": "Real August discussion, anonymized & sped up",
-    "augustNotice": "Replay: this is the real August discussion, anonymized and sped up. You can join in — your opinion only lasts for this session."
+    "augustNotice": "Replay: this is the real August discussion, anonymized and sped up. You can join in — your opinion only lasts for this session.",
+    "demoNotice": "Simulated demo discussion. Your posts will not be saved.",
+    "demoStatus": "Demo – nothing is saved",
+    "cannedReplies": [
+      "Thanks for sharing your perspective. What experience has shaped your view most?",
+      "I see this differently, but I would like to understand your reasoning. What matters most to you here?",
+      "That is an interesting point. What would a concrete improvement look like to you?",
+      "I can understand that concern. How could we take it seriously without excluding other perspectives?",
+      "We may have more common ground than it first appears. Which goal could we agree on?",
+      "I had not looked at it that way before. Can you give me an example?",
+      "I still have reservations. What would you say to someone who has had a very different experience?",
+      "Thank you for keeping the conversation constructive. Where would you draw the line?",
+      "I would not agree with every part, but your point makes me think. What would be a fair compromise?",
+      "Maybe we do not need to agree on everything. What should I take away from your perspective?"
+    ]
   }
 }

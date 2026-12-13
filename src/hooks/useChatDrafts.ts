@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { isDemoSession } from '@/lib/demo-session';
 
 /**
  * Local (per-device) chat drafts. Keyed by the OTHER side's opinion id so a
@@ -8,6 +9,7 @@ const PREFIX = 'tt:chat-draft:';
 const EVENT = 'tt:chat-draft-changed';
 
 export function readDraft(opinionId: string): string {
+  if (isDemoSession()) return '';
   try {
     return localStorage.getItem(PREFIX + opinionId) ?? '';
   } catch {
@@ -16,6 +18,8 @@ export function readDraft(opinionId: string): string {
 }
 
 export function writeDraft(opinionId: string, value: string) {
+  // Simulations store nothing on the device.
+  if (isDemoSession()) return;
   try {
     if (value.trim()) localStorage.setItem(PREFIX + opinionId, value);
     else localStorage.removeItem(PREFIX + opinionId);

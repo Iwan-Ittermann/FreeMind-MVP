@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { ensureSilentAuth } from '@/lib/silent-auth';
+import { isDemoSession } from '@/lib/demo-session';
 
 /**
  * Open topics (the sandbox) accept writes from any silently created account,
@@ -44,6 +45,7 @@ export function closeVerificationDialog() {
  * Server-side RLS still enforces the same rule; this only improves UX.
  */
 export async function requireVerified(): Promise<boolean> {
+  if (isDemoSession()) return true;
   if (verificationBypass) {
     await ensureSilentAuth().catch(() => {});
     return true;

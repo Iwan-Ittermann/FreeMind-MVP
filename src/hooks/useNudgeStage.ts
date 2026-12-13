@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { demoNudgeStage, getDemoState, isDemoSession, useDemoVersion } from '@/lib/demo-session';
 
 export type NudgeStage = 'rate' | 'chat' | null;
 
@@ -12,9 +13,11 @@ export type NudgeStage = 'rate' | 'chat' | null;
 export function useNudgeStage(topicId: string, ownOpinionId: string | null | undefined) {
   const { user } = useAuth();
 
-  return useQuery({
+  const demo = isDemoSession();
+  useDemoVersion();
+  const query = useQuery({
     queryKey: ['nudge-stage', topicId, ownOpinionId, user?.id],
-    enabled: !!topicId && !!ownOpinionId && !!user,
+    enabled: !!topicId && !!ownOpinionId && !!user && !demo,
     staleTime: 15_000,
     queryFn: async (): Promise<NudgeStage> => {
       const [{ count: ratingCount }, { count: messageCount }] = await Promise.all([
@@ -33,4 +36,5 @@ export function useNudgeStage(topicId: string, ownOpinionId: string | null | und
       return null;
     },
   });
+  return demo ? { ...query, data: demoNudgeStage(getDemoState()) } : query;
 }

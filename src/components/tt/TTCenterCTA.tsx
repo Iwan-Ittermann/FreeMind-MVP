@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { ensureSilentAuth } from '@/lib/silent-auth';
 import { enableTopicNotifications, requestBrowserNotificationPermission } from '@/lib/tt-browser-notifications';
 import { requireVerified } from '@/lib/verification';
+import { isDemoSession, postDemoOpinion } from '@/lib/demo-session';
 
 type CTAState = 'collapsed' | 'half' | 'full';
 
@@ -81,6 +82,17 @@ export function TTCenterCTA({
   const handleSubmit = async () => {
     if (text.trim().length < 10) {
       toast.error(t('tt.opinionTooShort'));
+      return;
+    }
+    if (isDemoSession()) {
+      // Simulation: the opinion appears in this tab only and is never sent anywhere.
+      const id = postDemoOpinion(topicId, text.trim());
+      try { sessionStorage.setItem('tt:fresh-opinion', JSON.stringify({ id, ts: Date.now() })); } catch { /* ignore */ }
+      setText('');
+      setState('collapsed');
+      toast.success(t('tt.opinionPosted'));
+      onOpinionCommitted?.();
+      onOpinionSubmitted?.();
       return;
     }
     if (!(await requireVerified())) {

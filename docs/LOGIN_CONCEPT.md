@@ -22,7 +22,8 @@ passphrase (one per person, only on the person's device / in mails)
 | Signup to new event X | Create/reuse and show passphrase -> participate without e-mail -> optionally choose/confirm a contact channel -> receive access link. Historic funnels keep their DOI-first flow. |
 | Magic link `?p=` | Signs into event X only, strips the parameter. |
 | Re-login | Passphrase field on every event discussion page; signs into that event's account. |
-| Silent login | Only for simulations/playground; throwaway accounts flagged as sim, never counted, never upgraded to real participants. |
+| Silent login | Only for the reopened archive playground; throwaway accounts, never counted, never upgraded to real participants. |
+| Simulations | No login and no account at all: the visitor's posts stay in the browser tab's memory (`src/lib/demo-session.ts`) and vanish on reload. |
 | Event switch | Homepage lists events; entering one derives that event's account from the passphrase kept on the device. |
 | Logout | Sign out everywhere on this device and forget the passphrase. |
 | Test accounts | Admin-issued test passphrases with `is_test`, excluded from stats in every event. |

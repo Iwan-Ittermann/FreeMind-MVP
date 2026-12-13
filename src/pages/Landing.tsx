@@ -91,7 +91,7 @@ export default function Landing() {
       <section id="simulation" className="simulation-section snap-start min-h-[100svh] w-full flex items-center justify-center px-5 sm:px-8 md:px-12 pt-24 pb-12 border-b border-foreground/15">
         <div className={`${panelInner} flex flex-col gap-6`}>
           <p className={eyebrowClass}>{t("start.how.example")}</p>
-          <EventSimulationEmbed />
+          <EventSimulationEmbed compact />
         </div>
       </section>
 

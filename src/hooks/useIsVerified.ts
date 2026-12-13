@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { isDemoSession } from '@/lib/demo-session';
 
 /**
  * Returns true iff the current auth user is in public.event_participants
@@ -12,7 +13,7 @@ export function useIsVerified() {
 
   const query = useQuery({
     queryKey: ['is-verified', uid],
-    enabled: !!uid,
+    enabled: !!uid && !isDemoSession(),
     staleTime: 60_000,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { getAnimationChannel } from '@/lib/animation-channel';
+import { getDemoState, isDemoSession, setDemoDifference, useDemoVersion } from '@/lib/demo-session';
 
 /**
  * Hook for standalone disagreement ratings on opinions.
@@ -18,10 +19,12 @@ export function useDisagreementRating(
   const [localDisagreement, setLocalDisagreement] = useState<number | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const demo = isDemoSession();
+  const demoVersion = useDemoVersion();
   const queryKey = ['opinionRating', myOpinionId, targetOpinionId];
 
   // Fetch existing rating
-  const { data: existingRating, isLoading } = useQuery({
+  const { data: dbRating, isLoading: dbLoading } = useQuery({
     queryKey,
     queryFn: async () => {
       if (!myOpinionId || !targetOpinionId) return null;
@@ -34,8 +37,12 @@ export function useDisagreementRating(
       if (error) throw error;
       return data;
     },
-    enabled: !!myOpinionId && !!targetOpinionId,
+    enabled: !!myOpinionId && !!targetOpinionId && !demo,
   });
+  // Simulations keep the rating in memory only.
+  const demoValue = demo && targetOpinionId && demoVersion >= 0 ? getDemoState().differences.get(targetOpinionId)?.value : undefined;
+  const existingRating = demo ? (demoValue != null ? { id: 'demo', disagreement: demoValue } : null) : dbRating;
+  const isLoading = demo ? false : dbLoading;
 
   // Reset local state when target changes
   useEffect(() => {
@@ -56,6 +63,7 @@ export function useDisagreementRating(
   const mutation = useMutation({
     mutationFn: async (disagreement: number) => {
       if (!myOpinionId || !targetOpinionId || !topicId) throw new Error('Missing IDs');
+      if (demo) { setDemoDifference(targetOpinionId, disagreement); return; }
 
       if (existingRating?.id) {
         const { error } = await supabase
@@ -94,7 +102,7 @@ export function useDisagreementRating(
         queryClient.invalidateQueries({ queryKey: ['topic', topicId] });
         const detail = { topicId, events: [{ id: `difference:${myOpinionId}:${targetOpinionId}:${Date.now()}`, type: 'difference_rating', sourceOpinionId: myOpinionId, targetOpinionId, disagreement }] };
         // Broadcast so every viewer sees the badge (self:true echoes it back to us).
-        const channel = getAnimationChannel(topicId);
+        const channel = demo ? null : getAnimationChannel(topicId);
         if (channel) void channel.send({ type: 'broadcast', event: 'graph-event', payload: detail });
         else window.dispatchEvent(new CustomEvent('tt:sim-events', { detail }));
       }

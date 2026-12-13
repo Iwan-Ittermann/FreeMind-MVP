@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { forgetDevicePassphrase } from '@/lib/device-passphrase';
+import { demoUser, isDemoSession } from '@/lib/demo-session';
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -55,6 +56,9 @@ export function useAuth() {
     const { error } = await supabase.auth.signOut({ scope: 'local' });
     return { error };
   };
+
+  // Simulations run on an in-memory visitor: no account, no session.
+  if (isDemoSession()) return { user: demoUser, session: null, loading: false, signUp, signIn, signOut };
 
   return {
     user,

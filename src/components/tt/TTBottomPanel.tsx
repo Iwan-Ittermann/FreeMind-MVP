@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { useDisagreementRating } from '@/hooks/useOpinionRating';
 import { ReportDialog } from '@/components/moderation/ReportDialog';
 import { ensureSilentAuth } from '@/lib/silent-auth';
+import { isDemoSession, postDemoOpinion } from '@/lib/demo-session';
 import { enableTopicNotifications, requestBrowserNotificationPermission } from '@/lib/tt-browser-notifications';
 
 interface SelectedOpinion {
@@ -132,6 +133,16 @@ export function TTBottomPanel({
   const handleSubmit = async () => {
     if (text.trim().length < 10) {
       toast.error(t('tt.opinionTooShort'));
+      return;
+    }
+    if (isDemoSession()) {
+      // Simulation: the opinion appears in this tab only and is never sent anywhere.
+      postDemoOpinion(topicId, text.trim());
+      setText('');
+      setFocused(false);
+      toast.success(t('tt.opinionPosted'));
+      onOpinionCommitted?.();
+      onOpinionSubmitted?.();
       return;
     }
     setSubmitting(true);

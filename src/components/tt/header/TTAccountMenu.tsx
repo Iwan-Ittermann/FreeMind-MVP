@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isDemoSession } from '@/lib/demo-session';
 import { Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Waves, Scale, MoveUpRight, Orbit, Sparkles, CircleHelp, Trash2, LogOut } from 'lucide-react';
@@ -31,7 +32,8 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
     toast.success(t('tt.event.loginSuccess'));
     void queryClient.invalidateQueries();
   };
-  const devicePhrase = user ? getDevicePassphrase() : null;
+  const demo = isDemoSession();
+  const devicePhrase = user && !demo ? getDevicePassphrase() : null;
   return (
       <AnimatePresence>
         {accountOpen && (
@@ -46,7 +48,7 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
           >
             <div className="rounded-2xl bg-background/95 backdrop-blur-xl border border-border/40 shadow-2xl p-3">
               <p className="px-2 pb-2 mb-1 border-b border-border/30 text-[11px] text-muted-foreground">
-                {user ? `${t('tt.status.signedIn')} · ${event?.title ?? slug}` : t('tt.status.guest')}
+                {demo ? t('replay.demoStatus') : user ? `${t('tt.status.signedIn')} · ${event?.title ?? slug}` : t('tt.status.guest')}
               </p>
               {onOpenStream && (
                 <button

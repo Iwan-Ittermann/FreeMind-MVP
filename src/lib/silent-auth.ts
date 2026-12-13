@@ -21,6 +21,7 @@ import {
   passphraseToEmail,
   passphraseToPassword,
 } from '@/lib/passphrase';
+import { demoUser, isDemoSession } from '@/lib/demo-session';
 
 let inflight: Promise<User> | null = null;
 
@@ -63,6 +64,8 @@ async function trySignUp(): Promise<User> {
  * Returns the current user, transparently creating a silent account if needed.
  */
 export async function ensureSilentAuth(): Promise<User> {
+  // Simulations never create an account.
+  if (isDemoSession()) return demoUser;
   // Already signed in?
   const { data: sessionData } = await supabase.auth.getSession();
   if (sessionData.session?.user) return sessionData.session.user;

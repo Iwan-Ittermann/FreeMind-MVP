@@ -357,6 +357,7 @@
 /* The landing invitation unfolds around the existing, already loaded discussion. */
 .simulation-stage { height: 560px; max-width: 440px; border-radius: 8px; transition: height 400ms ease; }
 .simulation-stage-active { height: 720px; }
+.simulation-stage-fit.simulation-stage-active { height: clamp(520px, calc(100svh - 13rem), 720px); }
 .simulation-placeholder { background: hsl(var(--foreground) / 0.05); }
 .simulation-section { scroll-snap-stop: normal; }
 .simulation-section:has(.simulation-stage-active) { scroll-snap-align: none; }

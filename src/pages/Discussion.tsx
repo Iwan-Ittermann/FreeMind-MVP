@@ -52,6 +52,7 @@ import { DiscussionPresentationContext, resolveDiscussionPresentation } from '@/
 import wediumScreenBg from '@/assets/wedium-screen-bg.webp.asset.json';
 import wediumGraphDisc from '@/assets/wedium-graph-disc.webp.asset.json';
 import type { TTBackgroundStyle } from '@/hooks/useBackgroundPref';
+import { isDemoSession, resetDemoSession, setDemoSession } from '@/lib/demo-session';
 
 
 /**
@@ -59,6 +60,12 @@ import type { TTBackgroundStyle } from '@/hooks/useBackgroundPref';
  * multi-topic swipe/loop logic has been removed.
  */
 export default function TT({ mode = 'real', eventPreview = false, embedded = false, embedInteractive = false, presentationSlug, simDataset = 'social', graphBackground }: { simDataset?: SimDataset; mode?: 'real' | 'sandbox' | 'archive' | 'sim'; eventPreview?: boolean; embedded?: boolean; embedInteractive?: boolean; presentationSlug?: string; graphBackground?: TTBackgroundStyle }) {
+  // Simulations run on an in-memory visitor: no account, nothing saved. Set before any hook reads it.
+  setDemoSession(mode === 'sim');
+  useEffect(() => {
+    setDemoSession(mode === 'sim');
+    return () => setDemoSession(false);
+  }, [mode]);
   useParams<{ topicId?: string }>(); // single-topic routes; params ignored
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -112,7 +119,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
   }, [user, activeData]);
   const { data: directOwnOpinionId = null, isLoading: directOwnOpinionLoading } = useQuery({
     queryKey: ['tt-own-opinion', activeTopicId, user?.id],
-    enabled: !!activeTopicId && !!user,
+    enabled: !!activeTopicId && !!user && mode !== 'sim',
     queryFn: async () => {
        if (!user) return null;
       const { data, error } = await supabase
@@ -203,6 +210,12 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
   useSandboxBots(isSandbox, activeTopicId, hasOwnOpinion, 'sandbox');
 
   const handleDeleteOwnOpinion = useCallback(async () => {
+    if (isDemoSession()) {
+      resetDemoSession();
+      setSelectedNode(null);
+      setChatNodeId(null);
+      return;
+    }
     const { error } = await supabase.rpc('delete_my_opinion', { _topic_id: activeTopicId });
     if (error) throw error;
     setSelectedNode(null);
@@ -249,13 +262,13 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
     if (!ownOpinionKnown || !activeTopicId) return;
     const prev = prevHasOwnRef.current;
     prevHasOwnRef.current = hasOwnOpinion;
-    if (prev === false && hasOwnOpinion) {
+    if (prev === false && hasOwnOpinion && !isSim) {
       if (!getPrefs(activeTopicId)?.enabled) {
         setPrefs(activeTopicId, { enabled: true });
         window.dispatchEvent(new CustomEvent('tt:subscription-changed', { detail: { topicId: activeTopicId, enabled: true } }));
       }
     }
-  }, [hasOwnOpinion, ownOpinionKnown, activeTopicId]);
+  }, [hasOwnOpinion, ownOpinionKnown, activeTopicId, isSim]);
 
   useDiscussionViewportLock();
 
@@ -468,7 +481,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
 
 
 
-        <TTSandboxPassphrase enabled={isPlayground && !eventPreview} />
+        <TTSandboxPassphrase enabled={isPlayground && !eventPreview && !isSim} />
 
         {(isSandbox || isArchive) && !eventPreview && !streamActive && (
           <TTModeNotice

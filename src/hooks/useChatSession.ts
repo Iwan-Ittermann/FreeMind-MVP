@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { isBotUser } from '@/lib/constants';
+import { DEMO_PARTNER_ID, DEMO_USER_ID, demoChatId, demoOpinion, getDemoState, isDemoSession, saveDemoRespect, useDemoVersion } from '@/lib/demo-session';
 
 interface Opinion {
   id: string;
@@ -41,9 +42,12 @@ export function useChatSession(theirOpinionId: string | null, sourceOpinionId?: 
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [chatId, setChatId] = useState<string | null>(null);
+  // Simulations: chat and ratings live in memory only (never for read-only observation).
+  const demo = isDemoSession() && !sourceOpinionId;
+  const demoVersion = useDemoVersion();
 
   // Fetch ALL ratings for the chat (both participants)
-  const { data: allRatings, isLoading: loadingRatings } = useQuery({
+  const { data: dbRatings, isLoading: loadingRatings } = useQuery({
     queryKey: ['chatAllRatings', chatId],
     queryFn: async () => {
       if (!chatId) return null;
@@ -55,13 +59,20 @@ export function useChatSession(theirOpinionId: string | null, sourceOpinionId?: 
       if (error) throw error;
       return data;
     },
-    enabled: !!chatId,
+    enabled: !!chatId && !demo,
   });
+  const demoChat = demo && theirOpinionId && demoVersion >= 0 ? getDemoState().chats.get(theirOpinionId) : undefined;
+  const allRatings = demo
+    ? [
+        ...(demoChat?.myRespect ?? []).map((r) => ({ empathy: r.empathy, disagreement: r.disagreement, rater_id: DEMO_USER_ID, message_count: r.messageCount })),
+        ...(demoChat?.theirRespect != null ? [{ empathy: demoChat.theirRespect, disagreement: 5, rater_id: DEMO_PARTNER_ID, message_count: 0 }] : []),
+      ]
+    : dbRatings;
 
 
   // Real-time subscription for chat ratings updates
   useEffect(() => {
-    if (!chatId) return;
+    if (!chatId || demo) return;
 
     const channel = supabase
       .channel(`chat-ratings-${chatId}`)
@@ -83,7 +94,7 @@ export function useChatSession(theirOpinionId: string | null, sourceOpinionId?: 
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [chatId, queryClient]);
+  }, [chatId, queryClient, demo]);
 
   // Ratings can be given once per round, so a user may have several rows.
   const myRatingRows = (allRatings ?? []).filter((r) => r.rater_id === user?.id);
@@ -149,7 +160,7 @@ export function useChatSession(theirOpinionId: string | null, sourceOpinionId?: 
 
   // Fetch the current user's opinion for this topic using secure view (excludes ip_address)
   // Only fetch if we don't have a sourceOpinionId (normal chat mode)
-  const { data: myOpinion, isLoading: loadingMy, error: myError } = useQuery({
+  const { data: dbMyOpinion, isLoading: loadingMy, error: myError } = useQuery({
     queryKey: ['myOpinion', theirOpinion?.topic_id, user?.id],
     queryFn: async () => {
       if (!theirOpinion?.topic_id || !user?.id) return null;
@@ -162,8 +173,12 @@ export function useChatSession(theirOpinionId: string | null, sourceOpinionId?: 
       if (error) throw error;
       return data;
     },
-    enabled: !!theirOpinion?.topic_id && !!user?.id && !sourceOpinionId,
+    enabled: !!theirOpinion?.topic_id && !!user?.id && !sourceOpinionId && !demo,
   });
+  const demoOwn = demo ? demoOpinion(theirOpinion?.topic_id) : null;
+  const myOpinion = demo
+    ? (demoOwn && theirOpinion ? { id: demoOwn.id, topic_id: theirOpinion.topic_id, text: demoOwn.text, user_id: DEMO_USER_ID, visible: true, status: 'Visible', notice_text: null } : null)
+    : dbMyOpinion;
 
   // Determine which opinion to use as "my" opinion
   // If sourceOpinionId is provided (read-only edge view), use sourceOpinion
@@ -177,6 +192,7 @@ export function useChatSession(theirOpinionId: string | null, sourceOpinionId?: 
       // Don't create chats in read-only edge viewing mode
       if (sourceOpinionId) return;
       if (!effectiveMyOpinion || !theirOpinion || chatId) return;
+      if (demo) { setChatId(demoChatId(theirOpinion.id)); return; }
 
       const { data, error } = await supabase.rpc('get_or_create_chat', {
         topic_uuid: effectiveMyOpinion.topic_id,
@@ -193,7 +209,7 @@ export function useChatSession(theirOpinionId: string | null, sourceOpinionId?: 
     }
 
     getOrCreateChat();
-  }, [effectiveMyOpinion, theirOpinion, chatId, sourceOpinionId]);
+  }, [effectiveMyOpinion, theirOpinion, chatId, sourceOpinionId, demo]);
 
   // Mutation for saving a rating round (one row per round)
   const ratingMutation = useMutation({
@@ -203,6 +219,16 @@ export function useChatSession(theirOpinionId: string | null, sourceOpinionId?: 
       messageCount,
     }: { empathy: number; disagreement: number; messageCount: number }) => {
       if (!chatId || !user?.id) throw new Error('No chat or user');
+      if (demo) {
+        if (!theirOpinion?.id || !effectiveMyOpinion) throw new Error('No chat');
+        saveDemoRespect(theirOpinion.id, { empathy, disagreement, messageCount });
+        window.dispatchEvent(new CustomEvent('tt:sim-events', { detail: {
+          topicId: theirOpinion.topic_id,
+          events: [{ id: `rating:${chatId}:${Date.now()}`, type: 'rating', chatId,
+            sourceOpinionId: effectiveMyOpinion.id, targetOpinionId: theirOpinion.id, respect: empathy }],
+        } }));
+        return;
+      }
 
       const { data: existing } = await supabase
         .from('chat_ratings')

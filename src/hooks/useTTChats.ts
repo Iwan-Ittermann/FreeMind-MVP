@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { useChatDrafts } from './useChatDrafts';
+import { demoOpinion, getDemoState, isDemoSession, useDemoVersion } from '@/lib/demo-session';
+import type { TopicData } from './useTopicData';
 
 export interface TTChatItem {
   /** Chat id, or `pending:<opinionId>` when the conversation has not started. */
@@ -30,8 +32,10 @@ export function useTTChats(topicId: string, unreadMap?: Map<string, number>) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const drafts = useChatDrafts();
+  const demo = isDemoSession();
+  const demoVersion = useDemoVersion();
 
-  const { data: myOpinion } = useQuery({
+  const { data: dbOpinion } = useQuery({
     queryKey: ['myOpinionForTopic', topicId, user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
@@ -44,14 +48,35 @@ export function useTTChats(topicId: string, unreadMap?: Map<string, number>) {
       if (error) throw error;
       return data;
     },
-    enabled: !!topicId && !!user?.id,
+    enabled: !!topicId && !!user?.id && !demo,
     // Poll so a freshly posted opinion is picked up without a reload —
     // otherwise the chat list stays permanently empty for new participants.
     refetchInterval: 5000,
     staleTime: 0,
   });
+  const demoOwn = demo ? demoOpinion(topicId) : null;
+  const myOpinion = demo ? (demoOwn ? { id: demoOwn.id } : null) : dbOpinion;
 
-  const { data: raw = [] } = useQuery({
+  // Simulations: the chat list comes from the in-memory demo session.
+  const demoRaw = useMemo((): TTChatItem[] => {
+    if (!demo || !demoOwn) return [];
+    const state = getDemoState();
+    const texts = new Map((queryClient.getQueryData<TopicData>(['topic', topicId])?.opinions ?? []).map((o) => [o.id, o.text]));
+    const items: TTChatItem[] = [];
+    for (const chat of state.chats.values()) {
+      const last = chat.messages[chat.messages.length - 1];
+      if (!last || !texts.has(chat.theirOpinionId)) continue;
+      items.push({ id: chat.id, theirOpinionId: chat.theirOpinionId, opinionText: texts.get(chat.theirOpinionId)!, title: null, lastMessage: last.content, lastMessageAt: last.createdAt, started: true, ratedAt: state.differences.get(chat.theirOpinionId)?.at });
+    }
+    for (const [id, rating] of state.differences) {
+      if (state.chats.get(id)?.messages.length || !texts.has(id)) continue;
+      items.push({ id: `pending:${id}`, theirOpinionId: id, opinionText: texts.get(id)!, title: null, started: false, ratedAt: rating.at });
+    }
+    return items;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo, demoOwn, demoVersion, topicId, queryClient]);
+
+  const { data: dbRaw = [] } = useQuery({
     queryKey: ['ttChats', topicId, myOpinion?.id],
     queryFn: async (): Promise<TTChatItem[]> => {
       if (!myOpinion?.id) return [];
@@ -140,9 +165,10 @@ export function useTTChats(topicId: string, unreadMap?: Map<string, number>) {
 
       return items;
     },
-    enabled: !!myOpinion?.id,
+    enabled: !!myOpinion?.id && !demo,
     refetchInterval: 4000,
   });
+  const raw = demo ? demoRaw : dbRaw;
 
   // Merge drafts + unread counts and sort messenger-style.
   const chats = useMemo(() => {
@@ -172,7 +198,7 @@ export function useTTChats(topicId: string, unreadMap?: Map<string, number>) {
 
   // Realtime: refresh on chat changes
   useEffect(() => {
-    if (!myOpinion?.id || !topicId) return;
+    if (!myOpinion?.id || !topicId || demo) return;
     const channel = supabase
       .channel(`tt-chats-${topicId}-${Date.now()}`)
       .on(
@@ -186,17 +212,21 @@ export function useTTChats(topicId: string, unreadMap?: Map<string, number>) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [topicId, myOpinion?.id, queryClient]);
+  }, [topicId, myOpinion?.id, queryClient, demo]);
 
   return { chats, myOpinionId: myOpinion?.id ?? null };
 }
 
 /** All disagreement ratings the current user gave in this topic. */
 export function useMyOpinionRatings(topicId: string, myOpinionId: string | null) {
+  const demo = isDemoSession();
+  const demoVersion = useDemoVersion();
   return useQuery({
-    queryKey: ['myOpinionRatings', topicId, myOpinionId],
+    queryKey: ['myOpinionRatings', topicId, myOpinionId, demo ? demoVersion : 0],
+    placeholderData: (previous) => previous,
     queryFn: async (): Promise<Map<string, number>> => {
       if (!myOpinionId) return new Map();
+      if (demo) return new Map([...getDemoState().differences].map(([id, r]) => [id, r.value]));
       const { data, error } = await supabase
         .from('opinion_ratings')
         .select('target_opinion_id, disagreement')
@@ -206,6 +236,6 @@ export function useMyOpinionRatings(topicId: string, myOpinionId: string | null)
       return new Map((data ?? []).map((r) => [r.target_opinion_id, r.disagreement]));
     },
     enabled: !!topicId && !!myOpinionId,
-    refetchInterval: 8000,
+    refetchInterval: demo ? false : 8000,
   });
 }

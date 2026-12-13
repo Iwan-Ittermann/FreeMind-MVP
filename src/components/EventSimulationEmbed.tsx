@@ -6,16 +6,17 @@ import { cn } from '@/lib/utils';
 import { SimDatasetSwitch } from '@/components/SimDatasetSwitch';
 import { useSimDataset } from '@/hooks/useSimDataset';
 
-export function EventSimulationEmbed({ wedium = false }: { wedium?: boolean }) {
+/** `compact`: only the always-interactive AI simulation with its demo notice (start page). */
+export function EventSimulationEmbed({ wedium = false, compact = false }: { wedium?: boolean; compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language.startsWith('de') ? 'de' : 'en';
   const sectionRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [preload, setPreload] = useState(false);
-  const [interactive, setInteractive] = useState(false);
+  const [interactive, setInteractive] = useState(compact);
   const [chosenDataset, setDataset] = useSimDataset();
   // Wedium only ever shows the AI simulation, never the August discussion.
-  const dataset = wedium ? 'social' : chosenDataset;
+  const dataset = wedium || compact ? 'social' : chosenDataset;
   const sendInteraction = () => frameRef.current?.contentWindow?.postMessage({ type: 'freemind:embed-interaction', active: interactive }, window.location.origin);
   useEffect(() => {
     const main = sectionRef.current?.closest('main');
@@ -28,6 +29,22 @@ export function EventSimulationEmbed({ wedium = false }: { wedium?: boolean }) {
     return () => { main.removeEventListener('scroll', start); observer.disconnect(); };
   }, []);
   useEffect(() => { sendInteraction(); }, [interactive]);
+  if (compact) return (
+    <div ref={sectionRef} className="flex w-full flex-col items-center gap-4">
+      <div id="simulation-frame" className="simulation-stage simulation-stage-active simulation-stage-fit relative w-full overflow-hidden">
+        {preload ? <iframe
+          ref={frameRef}
+          key={lang}
+          title={t('replay.embedTitle')}
+          src={`/berlin/go?embed=1&lang=${lang}&dataset=social`}
+          loading="eager"
+          onLoad={sendInteraction}
+          className="absolute inset-0 h-full w-full border-0"
+        /> : <div className="simulation-placeholder absolute inset-0 flex items-center justify-center" aria-hidden><div className="aspect-square w-4/5 rounded-full border border-foreground/20" /></div>}
+      </div>
+      <p className="max-w-md text-center text-sm text-muted-foreground">{t('replay.demoNotice')}</p>
+    </div>
+  );
   return (
     <div ref={sectionRef} className="simulation-editorial w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] items-center gap-8 lg:gap-16">
       <div className="flex min-w-0 flex-col items-start gap-6">

@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Opinion, ChatRating } from '@/types/graph';
 import { setAnimationChannel, removeAnimationChannel } from '@/lib/animation-channel';
 import { useAppSetting } from '@/hooks/useAppSettings';
+import { DEMO_USER_ID, demoGraphOverlay, demoOpinion, getDemoState, isDemoSession, useDemoVersion } from '@/lib/demo-session';
 import { GRAPH_ANIMATION, graphActivityFields, readingDuration, scheduleOpinionReaction } from '@/lib/graph-animation';
 
 export interface TopicData {
@@ -543,9 +544,22 @@ export function useTopicData(topicId: string) {
     };
   }, [query.data, hideFakeNodes]);
 
+  // Simulations: the visitor's own opinion and ratings exist only in this browser tab.
+  const demoVersion = useDemoVersion();
+  const data = useMemo(() => {
+    const own = isDemoSession() ? demoOpinion(topicId) : null;
+    if (!filteredData || !own) return filteredData;
+    const overlay = demoGraphOverlay(getDemoState());
+    const nodePoints = new Map(filteredData.nodePoints);
+    overlay.points.forEach((value, id) => nodePoints.set(id, (nodePoints.get(id) ?? 0) + value));
+    const ownOpinion: Opinion = { id: own.id, text: own.text, authorId: DEMO_USER_ID, createdAt: new Date(own.createdAt), status: 'Visible', visible: true };
+    return { ...filteredData, opinions: [...filteredData.opinions, ownOpinion], ratings: [...filteredData.ratings, ...overlay.ratings], nodePoints };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filteredData, demoVersion, topicId]);
+
   return {
     ...query,
-    data: filteredData,
+    data,
     activeChats,
     messageAnimations,
     opinionAnimations,

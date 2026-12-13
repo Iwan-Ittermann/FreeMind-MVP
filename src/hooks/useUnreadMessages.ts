@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { isDemoSession } from '@/lib/demo-session';
 
 export interface UnreadMessageCount {
   opinionId: string;
@@ -14,7 +15,7 @@ export function useUnreadMessages(topicId: string, myOpinionId: string | null | 
 
   // Subscribe to real-time updates for new messages with unique channel
   useEffect(() => {
-    if (!topicId || !user?.id) return;
+    if (!topicId || !user?.id || isDemoSession()) return;
 
     // Use unique channel name with timestamp to avoid subscription conflicts
     const channelName = `unread-messages-${topicId}-${user.id}-${Date.now()}`;
@@ -96,7 +97,7 @@ export function useUnreadMessages(topicId: string, myOpinionId: string | null | 
 
       return unreadCounts;
     },
-    enabled: !!user?.id && !!myOpinionId && !!topicId,
+    enabled: !!user?.id && !!myOpinionId && !!topicId && !isDemoSession(),
     refetchInterval: 30000, // Refetch every 30 seconds as backup
   });
 }

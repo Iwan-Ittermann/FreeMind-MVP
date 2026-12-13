@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useVoiceRecorder } from '@/hooks/useVoiceRecorder';
 import { respectUnlocked } from '@/lib/rating-rounds';
+import { isDemoSession } from '@/lib/demo-session';
 
 
 interface EmbeddedChatViewProps {
@@ -50,8 +51,10 @@ export function EmbeddedChatView({ theirOpinionId, readOnly: readOnlyProp = fals
       ? { sourceOpinionId, targetOpinionId: theirOpinionId, sourceUserId: myOpinion?.user_id }
       : undefined,
   );
-  const { partnerTyping, setTyping } = useTypingIndicator(chatId);
-  const { isBlocked, isBlockedByOther, blockUser, unblockUser, isBlocking, isUnblocking } = useUserBlocks(chatId, theirUserId);
+  // Simulations stay in memory: no typing broadcast, blocking or voice upload.
+  const demo = isDemoSession() && !readOnly;
+  const { partnerTyping, setTyping } = useTypingIndicator(demo ? null : chatId);
+  const { isBlocked, isBlockedByOther, blockUser, unblockUser, isBlocking, isUnblocking } = useUserBlocks(demo ? null : chatId, theirUserId);
   
   const { isRecording, duration, startRecording, stopRecording } = useVoiceRecorder();
 
@@ -199,7 +202,7 @@ export function EmbeddedChatView({ theirOpinionId, readOnly: readOnlyProp = fals
                       {t('chat.theirOpinion', 'Their opinion')}
                     </span>
                   </div>
-                  {theirUserId && !isBotChat && !readOnly && (
+                  {theirUserId && !isBotChat && !readOnly && !demo && (
                     <button
                       onClick={() => {
                         if (isBlocked) {
@@ -371,7 +374,7 @@ export function EmbeddedChatView({ theirOpinionId, readOnly: readOnlyProp = fals
             isSending={isSending}
             simulation={isSimulation}
             placeholder={t('floatingChat.typeMessage')}
-            onVoiceToggle={handleVoiceToggle}
+            onVoiceToggle={demo ? undefined : handleVoiceToggle}
             onHeightChange={scrollToEnd}
           />
         )}

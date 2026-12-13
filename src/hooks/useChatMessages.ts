@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { getAnimationChannel } from '@/lib/animation-channel';
 import { requireVerified } from '@/lib/verification';
 import { useTranslation } from 'react-i18next';
+import { DEMO_PARTNER_ID, DEMO_USER_ID, addDemoMessage, cannedReplyIndex, getDemoState, givePartnerRespect, isDemoSession, useDemoVersion } from '@/lib/demo-session';
 
 export interface ChatMessage {
   id: string;
@@ -74,10 +75,25 @@ export function useChatMessages(
   readOnlyPair?: { sourceOpinionId: string; targetOpinionId: string; sourceUserId?: string | null },
 ): UseChatMessagesResult {
   const { user } = useAuth();
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const queryClient = useQueryClient();
+  // Simulations: messages live in memory only and the partner answers with canned replies.
+  const demo = isDemoSession() && !readOnlyPair;
+  const demoVersion = useDemoVersion();
+  const demoPartner = broadcastInfo?.theirOpinionId;
+  const demoMessages = useMemo((): ChatMessage[] => {
+    if (!demo || !demoPartner) return [];
+    return (getDemoState().chats.get(demoPartner)?.messages ?? []).map((m) => ({
+      id: m.id, content: m.content, senderId: m.own ? DEMO_USER_ID : DEMO_PARTNER_ID, isOwn: m.own,
+      createdAt: new Date(m.createdAt), replyToId: m.replyToId, audioUrl: null, transcript: null,
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo, demoPartner, demoVersion]);
+  const emitDemoEvent = (event: Record<string, unknown>) => window.dispatchEvent(new CustomEvent('tt:sim-events', {
+    detail: { topicId: broadcastInfo?.topicId, events: [{ id: `demo:${crypto.randomUUID()}`, chatId, ...event }] },
+  }));
 
-  const { data: isSimulation = false } = useQuery({
+  const { data: simTopic = false } = useQuery({
     queryKey: ['sim-chat-topic', broadcastInfo?.topicId],
     enabled: !!broadcastInfo?.topicId && !readOnlyPair,
     queryFn: async () => {
@@ -88,10 +104,11 @@ export function useChatMessages(
     },
     staleTime: 60_000,
   });
+  const isSimulation = demo || simTopic;
 
   // Fetch existing messages
   // Include user?.id in query key to refetch when user changes (fixes isOwn calculation)
-  const { data: messages = [], isLoading } = useQuery({
+  const { data: dbMessages = [], isLoading: dbLoading } = useQuery({
     queryKey: ['chat-messages', chatId, user?.id, readOnlyPair?.sourceOpinionId, readOnlyPair?.targetOpinionId, readOnlyPair?.sourceUserId],
     queryFn: async () => {
       if (readOnlyPair) {
@@ -137,13 +154,15 @@ export function useChatMessages(
         transcript: (msg as ChatMessageRow).transcript ?? null,
       }));
     },
-    enabled: !!readOnlyPair || (!!chatId && !!user?.id),
+    enabled: !!readOnlyPair || (!!chatId && !!user?.id && !demo),
     refetchInterval: readOnlyPair ? 4000 : false,
   });
+  const messages = demo ? demoMessages : dbMessages;
+  const isLoading = demo ? false : dbLoading;
 
   // Mark other user's messages as read when chat is open
   useEffect(() => {
-    if (!chatId || !user?.id || readOnlyPair) return;
+    if (!chatId || !user?.id || readOnlyPair || demo) return;
 
     const markAsRead = async () => {
       const { error } = await supabase
@@ -163,11 +182,11 @@ export function useChatMessages(
     };
 
     markAsRead();
-  }, [chatId, user?.id, messages.length, queryClient, readOnlyPair]);
+  }, [chatId, user?.id, messages.length, queryClient, readOnlyPair, demo]);
 
   // Subscribe to real-time updates with unique channel name
   useEffect(() => {
-    if (!chatId || readOnlyPair) return;
+    if (!chatId || readOnlyPair || demo) return;
 
     const queryKey = ['chat-messages', chatId, user?.id, undefined, undefined, undefined];
 
@@ -227,13 +246,17 @@ export function useChatMessages(
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [chatId, user?.id, queryClient, readOnlyPair]);
+  }, [chatId, user?.id, queryClient, readOnlyPair, demo]);
 
   const [isBotTyping, setIsBotTyping] = useState(false);
 
   // Send message mutation
   const sendMutation = useMutation({
     mutationFn: async ({ content, replyToId }: { content: string; replyToId?: string | null }) => {
+      if (demo) {
+        if (!demoPartner) throw new Error('Cannot send message');
+        return addDemoMessage(demoPartner, true, content, replyToId ?? null).id;
+      }
       if (!chatId || !user?.id) throw new Error('Cannot send message');
       if (!(await requireVerified())) throw new Error('verification_required');
       
@@ -255,6 +278,25 @@ export function useChatMessages(
       return data.id;
     },
     onSuccess: async (messageId, variables) => {
+      if (demo && demoPartner && broadcastInfo) {
+        const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+        emitDemoEvent({ type: 'message', sourceOpinionId: broadcastInfo.myOpinionId, targetOpinionId: demoPartner, content: variables.content });
+        setIsBotTyping(true);
+        try {
+          await pause(2200);
+          const replies = t('replay.cannedReplies', { returnObjects: true }) as string[];
+          const ownCount = getDemoState().chats.get(demoPartner)?.messages.filter((m) => m.own).length ?? 1;
+          const reply = replies[cannedReplyIndex(ownCount) % replies.length];
+          addDemoMessage(demoPartner, false, reply, messageId);
+          emitDemoEvent({ type: 'message', sourceOpinionId: demoPartner, targetOpinionId: broadcastInfo.myOpinionId, content: reply });
+        } finally {
+          setIsBotTyping(false);
+        }
+        await pause(1800);
+        const respect = givePartnerRespect(demoPartner);
+        emitDemoEvent({ type: 'rating', sourceOpinionId: demoPartner, targetOpinionId: broadcastInfo.myOpinionId, respect });
+        return;
+      }
       // Ensure the new message appears even if realtime is delayed
       queryClient.invalidateQueries({ queryKey: ['chat-messages', chatId] });
 
@@ -320,7 +362,7 @@ export function useChatMessages(
   };
 
   const sendVoiceMessage = async (audioBlob: Blob) => {
-    if (!chatId || !user?.id) throw new Error('Cannot send voice message');
+    if (!chatId || !user?.id || demo) throw new Error('Cannot send voice message');
     if (!(await requireVerified())) throw new Error('verification_required');
 
     const fileName = `${user.id}/${chatId}/${crypto.randomUUID()}.webm`;
