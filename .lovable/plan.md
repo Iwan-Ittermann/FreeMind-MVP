@@ -1,75 +1,63 @@
-# „So funktioniert's": Kreis-Erklärung nach der HTML-Vorlage, animiert
+# „So funktioniert's": Kreis-Erklärung, die beim Scrollen abläuft
 
-## Befund (HTML-Datei und Vorschau geprüft)
+## Befund (neue Datei geprüft)
 
-- In deiner HTML-Datei ist der Kreis selbst ein Bild (Handy mit Punkten, weißem Winkelbogen und gelber Linie). Als Code liegen dort nur die beiden gelben Hinweislinien vom Handy zu den Beschriftungen und die Beschriftungen selbst.
-- Beim Bau der Startseite habe ich das Bild übernommen, die beiden Hinweislinien aber weggelassen. Deshalb endet die gelbe Linie jetzt am Handyrand im Nichts, und die Texte stehen ohne Verbindung daneben (Desktop) oder weit darunter (Handy).
-- Beide Erklärungen erscheinen gleichzeitig, obwohl sie aufeinander aufbauen.
+- Deine Datei `freemind-circle-ui.svg` enthält die originale Ansicht als ein einziges Bild (Handy, Frage, Ringe, Stern, 26 Gesichter, weißer Bogen, weiße Linie zur Mitte). Getrennt liegen nur die Überschrift mit Stern und die zwei gelben Hinweislinien mit Text.
+- Eingebrannte Gesichter lassen sich nicht bewegen. Damit sich die Punkte bewegen, baue ich die Ansicht im selben Aussehen nach: Handyrahmen, dunkler Hintergrund, Ringe, Stern und die Gesichter, die der echte Kreis in der App schon verwendet. Dein Bild dient als Vorlage für Positionen, Größen und Farben.
+- Der Abschnitt zeigt im Moment noch die nachgezeichnete Fassung aus der falschen Datei mit den zwei Antipp-Knöpfen. Die wird ersetzt.
 
-## Lösung
+## Was man sieht
 
-Das Handy-Bild aus deiner Datei bleibt. Die Hinweislinien aus der Datei kommen zurück, mit denselben Ansatzpunkten (gelber Punkt auf dem Bogen, gelber Punkt auf der Linie zur Mitte), und werden nacheinander gezeichnet.
+Das Handy bleibt beim Scrollen stehen, während die Erklärung in vier Stationen durchläuft. Scrollt man zurück, läuft alles rückwärts. Es gibt keine Knöpfe und keine Abdunkel-Lösung mehr.
 
-### Ablauf
+1. **Ausgangsbild:** Der volle Kreis wie in deiner Vorlage, mit Überschrift „Die besten Zuhörer stehen in der Mitte".
+2. **Winkel:** Die übrigen Gesichter treten zurück, zwei bleiben: du und eine andere Person, zunächst direkt nebeneinander auf demselben Ring. Mit dem Scrollen wandert die andere Person auf dem Ring von dir weg, der weiße Bogen zwischen euch wächst mit. Text: „Winkel = Meinungsunterschied".
+3. **Nähe zur Mitte:** Der Bogen bleibt stehen. Dein Gesicht wandert entlang der weißen Linie Richtung Stern, je mehr sich die andere Person verstanden fühlt. Text: „Verstanden gefühlt × Meinungsunterschied = Nähe zur Mitte".
+4. **Auflösung:** Alle Gesichter kommen zurück, du stehst jetzt weiter innen. Danach scrollt die Seite normal weiter.
 
-1. **Winkel:** Der Rest des Kreises wird leicht abgedunkelt, der Winkelbogen bleibt hell. Der gelbe Punkt auf dem Bogen pulsiert, die Hinweislinie zeichnet sich von dort zum Text, der Text „Winkel = Meinungsunterschied" blendet ein.
-2. **Nähe zur Mitte:** Die Hervorhebung wandert auf die Linie zum Stern. Der zweite gelbe Punkt pulsiert, die zweite Hinweislinie zeichnet sich, der Text „Verstanden gefühlt × Meinungsunterschied = Nähe zur Mitte" blendet ein.
-3. Kurze Pause, dann von vorn.
-
-### Wo der Text Platz hat
+## Wo der Text Platz hat
 
 ```text
-Desktop (wie in deiner Vorlage)        Handy
+Desktop                                  Handy
 
-  Winkel =  ───┐                        ┌────────────┐
-  Meinungs-    │  ┌────────┐            │   Handy    │──┐
-  unterschied  └──│ Handy  │            │  mit Kreis │  │  Linie läuft am
-                  │  mit   │──┐         └────────────┘  │  Rand nach unten
-                  │ Kreis  │  │ Verstanden            ┌─┘
-                  └────────┘  └ gefühlt × …           ▼
-                                                 ● 1 Winkel  ○ 2 Mitte
-                                                ┌──────────────────────┐
-                                                │ Text des aktuellen   │
-                                                │ Schritts, feste Höhe │
-                                                └──────────────────────┘
+ ┌──────────────┐  ┌────────┐            ┌──────────────────┐
+ │ Text der     │  │ Handy  │            │ Handy mit Kreis  │
+ │ aktuellen    │  │ mit    │            │ (bleibt stehen)  │
+ │ Station      │  │ Kreis  │            └──────────────────┘
+ └──────────────┘  └────────┘            ┌──────────────────┐
+  Text links, Handy rechts,              │ Text der Station │
+  beide bleiben stehen                   │ feste Höhe       │
+                                         └──────────────────┘
 ```
 
-- **Desktop:** Texte links und rechts neben dem Handy, genau wie in der Vorlage. Nach dem zweiten Schritt stehen beide.
-- **Handy:** Neben dem Bild ist kein Platz (je rund 60 px). Der Text steht deshalb in einem festen Feld direkt unter dem Handy, und es ist immer nur der Text des aktuellen Schritts zu sehen. Die Hinweislinie führt vom gelben Punkt am rechten Rand entlang nach unten in dieses Feld. Das Feld behält seine Höhe, damit beim Wechsel nichts springt.
+- **Desktop:** Text links neben dem Handy, wechselt mit der Station.
+- **Handy:** Das Handy-Bild nimmt etwa die oberen zwei Drittel des Bildschirms ein, direkt darunter steht der Text der aktuellen Station in einem Feld mit fester Höhe. Nichts springt, nichts wird abgeschnitten.
+- Die gelben Hinweislinien aus der Vorlage entfallen, weil der Text jetzt direkt zur Bewegung gehört.
 
-### Bedienung
+## Weitere Punkte
 
-- Startet erst, wenn die Grafik sichtbar ist; läuft dann als Schleife (rund 5 Sekunden pro Schritt).
-- Zwei kleine Schritt-Marken („1 Winkel", „2 Mitte") sind antippbar; Antippen hält die Schleife an und zeigt diesen Schritt.
-- Wer am Gerät „Bewegung reduzieren" eingestellt hat, sieht ein ruhiges Standbild mit beiden Linien und beiden Texten.
-- Deutsch und Englisch wie auf der übrigen Seite.
-
-### Aufräumen im selben Abschnitt
-
-- Überschrift „Die besten Zuhörer stehen in der Mitte" bleibt über dem Handy.
-- Die zwei Absätze unter der Grafik entfallen, sie wiederholen die Beschriftungen.
-- Die drei Bildschirm-Bilder (Meinung → Chat → Bewerten) bleiben unverändert.
-
-## Grenze dieser Lösung
-
-Bogen, Linie zur Mitte und die Frage („Which party do you vote for") sind Teil des Bildes. Sie lassen sich hervorheben und abdunkeln, aber nicht selbst bewegen (kein wachsender Winkel, kein Punkt, der zur Mitte wandert), und die Frage bleibt auch auf der deutschen Seite englisch. Wenn du das möchtest, müsste der Kreis neu gezeichnet werden statt das Bild zu nutzen; das ist hier nicht eingeplant.
+- Die Frage im Handy steht auf Deutsch bzw. Englisch, passend zur Seitensprache.
+- Wer am Gerät „Bewegung reduzieren" eingestellt hat, sieht ein Standbild des vollen Kreises mit beiden Erklärtexten darunter.
+- Die drei Bildschirm-Bilder (Meinung → Chat → Bewerten) darüber bleiben unverändert.
+- `/2` bleibt unberührt.
 
 ## Reihenfolge
 
-1. Hinweislinien aus der Vorlage über das Handy-Bild legen, als Standbild auf Handy (432 px) und Desktop prüfen: nichts abgeschnitten, nichts überlappt, Linien treffen die gelben Punkte.
-2. Zwei-Schritt-Animation, Hervorhebung, Schritt-Marken, „Bewegung reduzieren".
-3. Doppelte Absätze entfernen, Texte der Schritt-Marken in Deutsch und Englisch.
-4. Im Browser prüfen: Ablauf, Antippen, Sprachwechsel, kein seitliches Scrollen.
+1. Handy-Ansicht nachbauen und als Standbild neben deine Vorlage legen, bis beides gleich aussieht.
+2. Ablauf an das Scrollen koppeln: Stehenbleiben, vier Stationen, Bewegung der Gesichter, wachsender Bogen.
+3. Texte je Station in Deutsch und Englisch, alte Knöpfe und nicht mehr gebrauchte Texte entfernen.
+4. Im Browser prüfen bei 432 px und Desktop: vorwärts und rückwärts scrollen, nichts abgeschnitten, kein seitliches Scrollen, „Bewegung reduzieren", Sprachwechsel.
 
 ## Technische Details
 
-- `src/components/landing/ExplainGraphic.tsx`, `ExplainCircle`: Bild in einem `relative` Container, darüber ein SVG mit der viewBox der Vorlage (Handy 420×790). Ansatzpunkte aus der HTML-Datei umgerechnet: Bogenpunkt (307, 281), Punkt Richtung Mitte (419, 461). Die Pfade enden an gemessenen Positionen der Textfelder (`ResizeObserver`), damit sie bei jeder Breite ankommen.
-- Hervorhebung: halbtransparente dunkle Fläche über dem Bild mit SVG-Maske, die Bogen bzw. Linie ausspart.
-- Animation mit dem vorhandenen Framer Motion (`pathLength` für die Linien, Opacity für Text und Maske), Schritt per `useState` + Timer, Start über `useInView`, `useReducedMotion` für das Standbild.
-- Textfeld auf dem Handy mit `aria-live="polite"` und fester Mindesthöhe; Schritt-Marken als Buttons mit `aria-pressed`.
-- `src/pages/Landing.tsx`: Absätze `start.how.graph1/graph2` aus dem Abschnitt entfernen; neue Schlüssel `start.how.stepAngle`, `start.how.stepCentre` in `de.json`/`en.json`.
-- `/2` bleibt unberührt.
+- `src/components/landing/ExplainGraphic.tsx`: `ExplainCircle` neu als Abschnitt mit hohem Außencontainer (rund 320 svh) und innerem `sticky top-[Kopfzeilenhöhe]`-Bereich in Bildschirmhöhe. `AngleStage`, `PointsStage`, Schritt-Knöpfe und Timer entfallen.
+- Fortschritt über Framer Motion `useScroll({ target, offset: ["start start", "end end"] })`; daraus per `useTransform` Winkel des Partners (ca. 15° → 150°), `pathLength` des Bogens, Radius des eigenen Knotens (Außenring → innerer Ring) und Opacity der übrigen Knoten. Kein Scroll-Hijacking, nur natives Scrollen.
+- Kreis als SVG mit viewBox 1020×1920 wie das Bild: Mittelpunkt (510, 948), Ringe und Knotenpositionen aus der Vorlage abgelesen; Gesichter aus `src/lib/wedium-people.ts`, eigener Knoten zuletzt gezeichnet. Handyrahmen, Kopfzeile und untere Leiste als einfache SVG-Formen.
+- Aktuelle Station aus dem Fortschritt (`useMotionValueEvent`) für den Textwechsel; Textfeld mit `aria-live="polite"`, alle Stationstexte übereinander im selben Grid-Feld für feste Höhe.
+- `useReducedMotion`: kein Sticky, statisches SVG, beide Texte sichtbar.
+- i18n `start.how.*` in `de.json`/`en.json`: Stationstexte und Beispiel-Frage neu, `stepAngle`/`stepCentre` und die Rechenbeispiel-Schlüssel entfernen; Paritäts-Test bleibt grün.
+- Nicht mehr gebrauchte Assets `explain-avatar-*.asset.json` entfernen.
 
-## Offen aus dem letzten Schritt
+## Offen aus früheren Schritten
 
 - Die 45 alten gespeicherten Beiträge in der Demo bleiben stehen, bis du sagst, ob sie gelöscht werden sollen.
