@@ -1224,11 +1224,36 @@
       "altPost": "Bildschirm: eine Meinung schreiben",
       "altChat": "Bildschirm: Chat zwischen zwei Teilnehmenden",
       "altRate": "Bildschirm: Bewertung nach dem Chat",
-      "altCircle": "Der freemind-Kreis mit allen Meinungen auf einem Handy",
+      "altCircle": "Animierte Grafik: Erst zeigt der Winkel den Meinungsunterschied, dann rückt eine Person mit mehr Punkten näher zur Mitte.",
       "centre": "Die besten Zuhörer stehen in der Mitte",
       "angle": "Winkel = Meinungsunterschied",
       "formula": "Verstanden gefühlt × Meinungsunterschied = Nähe zur Mitte",
-      "example": "Beispiel"
+      "example": "Beispiel",
+      "stepAngle": "Winkel",
+      "stepCentre": "Mitte",
+      "angleTitle": "Der Winkel zeigt den Meinungsunterschied",
+      "angleText": "Wie du eine Meinung bewertest, bestimmt, wie weit ihr im Kreis auseinander steht.",
+      "centreTitle": "Mehr Punkte, näher an der Mitte",
+      "centreText": "Meinungsunterschied × verstanden gefühlt = Punkte. Bewertet wird nach jedem Chat.",
+      "you": "Du",
+      "lblDiff": "Unterschied",
+      "lblUnderstood": "Verstanden",
+      "lblPoints": "Punkte",
+      "slider": "Ich fühlte mich verstanden",
+      "cases": [
+        {
+          "a": "Gleiche Meinung + verstanden",
+          "b": "= wenig Punkte"
+        },
+        {
+          "a": "Teils uneinig + verstanden",
+          "b": "= mittlere Punkte"
+        },
+        {
+          "a": "Völlig uneinig + verstanden",
+          "b": "= höchste Punkte"
+        }
+      ]
     },
     "join": {
       "title": "Diskutiere mit",

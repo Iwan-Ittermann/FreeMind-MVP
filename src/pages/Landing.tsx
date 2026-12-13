@@ -81,10 +81,6 @@ export default function Landing() {
       <section className={panelClass}>
         <div className={`${panelInner} flex flex-col gap-10`}>
           <ExplainCircle />
-          <div className={`${bodyProseClass} mx-auto`}>
-            <p>{t("start.how.graph1")}</p>
-            <p className="font-bold">{t("start.how.graph2")}</p>
-          </div>
         </div>
       </section>
 

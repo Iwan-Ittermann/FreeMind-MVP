@@ -1224,11 +1224,36 @@
       "altPost": "Screen: writing an opinion",
       "altChat": "Screen: chat between two participants",
       "altRate": "Screen: rating after the chat",
-      "altCircle": "The freemind circle with all opinions on a phone",
+      "altCircle": "Animated graphic: first the angle shows how much two opinions differ, then a person with more points moves closer to the centre.",
       "centre": "Best listeners in the centre",
       "angle": "Angle = disagreement",
       "formula": "Felt understood × disagreement = proximity to centre",
-      "example": "Example"
+      "example": "Example",
+      "stepAngle": "Angle",
+      "stepCentre": "Centre",
+      "angleTitle": "The angle shows the disagreement",
+      "angleText": "How you rate an opinion decides how far apart you stand in the circle.",
+      "centreTitle": "More points, closer to the centre",
+      "centreText": "Disagreement × felt understood = points. You rate after every chat.",
+      "you": "You",
+      "lblDiff": "Difference",
+      "lblUnderstood": "Understood",
+      "lblPoints": "Points",
+      "slider": "I felt understood",
+      "cases": [
+        {
+          "a": "Same opinion + understood",
+          "b": "= few points"
+        },
+        {
+          "a": "Partly disagree + understood",
+          "b": "= medium points"
+        },
+        {
+          "a": "Fully disagree + understood",
+          "b": "= most points"
+        }
+      ]
     },
     "join": {
       "title": "Join in",
