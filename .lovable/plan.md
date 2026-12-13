@@ -1,74 +1,74 @@
-# „So funktioniert's": animierte Kreis-Erklärung
+# „So funktioniert's": Kreis-Erklärung nach der HTML-Vorlage, animiert
 
-## Was heute stört (geprüft in der Vorschau, Handy 432 px und Desktop)
+## Befund (HTML-Datei und Vorschau geprüft)
 
-- Die gelbe Linie und der Winkelbogen sind fest ins Bild eingebrannt. Die Linie endet am Bildrand im Nichts, die Texte stehen ohne Verbindung daneben (Desktop) bzw. weit darunter (Handy).
+- In deiner HTML-Datei ist der Kreis selbst ein Bild (Handy mit Punkten, weißem Winkelbogen und gelber Linie). Als Code liegen dort nur die beiden gelben Hinweislinien vom Handy zu den Beschriftungen und die Beschriftungen selbst.
+- Beim Bau der Startseite habe ich das Bild übernommen, die beiden Hinweislinien aber weggelassen. Deshalb endet die gelbe Linie jetzt am Handyrand im Nichts, und die Texte stehen ohne Verbindung daneben (Desktop) oder weit darunter (Handy).
 - Beide Erklärungen erscheinen gleichzeitig, obwohl sie aufeinander aufbauen.
-- Das Bild zeigt eine englische Frage („Which party do you vote for") und ändert sich nicht mit der Sprache.
-- Unter der Grafik wiederholen zwei Absätze fast dasselbe wie die Beschriftungen.
 
-## Lösung: eine gezeichnete, animierte Grafik in zwei Schritten
+## Lösung
 
-Statt des Screenshots wird der Kreis direkt auf der Seite gezeichnet (Ringe, Punkte, Stern in der Mitte, im Look der Seite). So kann nichts mehr abgeschnitten werden, und jede Linie lässt sich einzeln ein- und ausblenden.
-
-```text
-        ┌──────────────────────────┐
-        │                          │
-        │        Kreis mit         │
-        │    Punkten und Ringen    │   ← Animation spielt hier
-        │                          │
-        └──────────────────────────┘
-          ●  1 Winkel   ○  2 Mitte      ← Schritt-Anzeige, antippbar
-        ┌──────────────────────────┐
-        │ Je weiter zwei Meinungen │   ← fester Textplatz, immer
-        │ auseinanderliegen, desto │     gleich hoch, Text wechselt
-        │ größer der Winkel.       │     pro Schritt
-        └──────────────────────────┘
-```
-
-### Wo der Text Platz hat
-
-Ein fester Textbereich direkt unter dem Kreis, auf Handy und Desktop gleich. Er zeigt immer nur den Satz des aktuellen Schritts und behält seine Höhe, damit beim Wechsel nichts springt. Auf breiten Bildschirmen steht derselbe Bereich rechts neben dem Kreis. Im Kreis selbst stehen nur zwei kurze Marken („A", „B", „Du"), keine Sätze.
+Das Handy-Bild aus deiner Datei bleibt. Die Hinweislinien aus der Datei kommen zurück, mit denselben Ansatzpunkten (gelber Punkt auf dem Bogen, gelber Punkt auf der Linie zur Mitte), und werden nacheinander gezeichnet.
 
 ### Ablauf
 
-1. **Schritt 1 – Winkel:** Zwei Punkte leuchten auf, vom Mittelpunkt wachsen zwei Linien zu ihnen, der Bogen dazwischen zeichnet sich. Dann rückt einer der Punkte auf dem Ring weiter weg, der Bogen wächst mit. Text: „Winkel = Meinungsunterschied. Je stärker zwei Meinungen auseinanderliegen, desto weiter stehen sie auseinander."
-2. **Schritt 2 – Nähe zur Mitte:** Der Bogen bleibt blass stehen. Zwischen beiden Punkten fliegt eine Sprechblase hin und zurück, ein Smiley erscheint, und der eine Punkt wandert auf der gelben Linie Richtung Stern. Text: „Verstanden gefühlt × Meinungsunterschied = Nähe zur Mitte. Wer Andersdenkende versteht, rückt nach innen."
+1. **Winkel:** Der Rest des Kreises wird leicht abgedunkelt, der Winkelbogen bleibt hell. Der gelbe Punkt auf dem Bogen pulsiert, die Hinweislinie zeichnet sich von dort zum Text, der Text „Winkel = Meinungsunterschied" blendet ein.
+2. **Nähe zur Mitte:** Die Hervorhebung wandert auf die Linie zum Stern. Der zweite gelbe Punkt pulsiert, die zweite Hinweislinie zeichnet sich, der Text „Verstanden gefühlt × Meinungsunterschied = Nähe zur Mitte" blendet ein.
 3. Kurze Pause, dann von vorn.
+
+### Wo der Text Platz hat
+
+```text
+Desktop (wie in deiner Vorlage)        Handy
+
+  Winkel =  ───┐                        ┌────────────┐
+  Meinungs-    │  ┌────────┐            │   Handy    │──┐
+  unterschied  └──│ Handy  │            │  mit Kreis │  │  Linie läuft am
+                  │  mit   │──┐         └────────────┘  │  Rand nach unten
+                  │ Kreis  │  │ Verstanden            ┌─┘
+                  └────────┘  └ gefühlt × …           ▼
+                                                 ● 1 Winkel  ○ 2 Mitte
+                                                ┌──────────────────────┐
+                                                │ Text des aktuellen   │
+                                                │ Schritts, feste Höhe │
+                                                └──────────────────────┘
+```
+
+- **Desktop:** Texte links und rechts neben dem Handy, genau wie in der Vorlage. Nach dem zweiten Schritt stehen beide.
+- **Handy:** Neben dem Bild ist kein Platz (je rund 60 px). Der Text steht deshalb in einem festen Feld direkt unter dem Handy, und es ist immer nur der Text des aktuellen Schritts zu sehen. Die Hinweislinie führt vom gelben Punkt am rechten Rand entlang nach unten in dieses Feld. Das Feld behält seine Höhe, damit beim Wechsel nichts springt.
 
 ### Bedienung
 
-- Startet erst, wenn die Grafik sichtbar ist; läuft dann als Schleife (ca. 6 Sekunden pro Schritt).
-- Die zwei Schritt-Marken sind antippbar; Antippen hält die Schleife an und zeigt diesen Schritt.
-- Wer in seinem Gerät „Bewegung reduzieren" eingestellt hat, sieht beide Schritte als ruhige Standbilder mit beiden Texten untereinander.
+- Startet erst, wenn die Grafik sichtbar ist; läuft dann als Schleife (rund 5 Sekunden pro Schritt).
+- Zwei kleine Schritt-Marken („1 Winkel", „2 Mitte") sind antippbar; Antippen hält die Schleife an und zeigt diesen Schritt.
+- Wer am Gerät „Bewegung reduzieren" eingestellt hat, sieht ein ruhiges Standbild mit beiden Linien und beiden Texten.
 - Deutsch und Englisch wie auf der übrigen Seite.
 
 ### Aufräumen im selben Abschnitt
 
-- Überschrift „Die besten Zuhörer stehen in der Mitte" bleibt über der Grafik.
-- Die zwei Absätze darunter entfallen; ihr Inhalt steckt in den beiden Schritt-Texten.
-- Die drei Bildschirm-Bilder (Meinung → Chat → Bewerten) im Abschnitt davor bleiben unverändert.
+- Überschrift „Die besten Zuhörer stehen in der Mitte" bleibt über dem Handy.
+- Die zwei Absätze unter der Grafik entfallen, sie wiederholen die Beschriftungen.
+- Die drei Bildschirm-Bilder (Meinung → Chat → Bewerten) bleiben unverändert.
+
+## Grenze dieser Lösung
+
+Bogen, Linie zur Mitte und die Frage („Which party do you vote for") sind Teil des Bildes. Sie lassen sich hervorheben und abdunkeln, aber nicht selbst bewegen (kein wachsender Winkel, kein Punkt, der zur Mitte wandert), und die Frage bleibt auch auf der deutschen Seite englisch. Wenn du das möchtest, müsste der Kreis neu gezeichnet werden statt das Bild zu nutzen; das ist hier nicht eingeplant.
 
 ## Reihenfolge
 
-1. Neue gezeichnete Kreisgrafik mit beiden Schritten als Standbild bauen, auf Handy (432 px) und Desktop prüfen: nichts abgeschnitten, nichts überlappt.
-2. Animation und Schleife ergänzen, Schritt-Marken, „Bewegung reduzieren".
-3. Texte Deutsch/Englisch, doppelte Absätze entfernen.
+1. Hinweislinien aus der Vorlage über das Handy-Bild legen, als Standbild auf Handy (432 px) und Desktop prüfen: nichts abgeschnitten, nichts überlappt, Linien treffen die gelben Punkte.
+2. Zwei-Schritt-Animation, Hervorhebung, Schritt-Marken, „Bewegung reduzieren".
+3. Doppelte Absätze entfernen, Texte der Schritt-Marken in Deutsch und Englisch.
 4. Im Browser prüfen: Ablauf, Antippen, Sprachwechsel, kein seitliches Scrollen.
 
 ## Technische Details
 
-- `src/components/landing/ExplainGraphic.tsx`: `ExplainCircle` wird durch eine SVG-Komponente ersetzt (viewBox quadratisch, feste Koordinaten für ca. 18 Punkte, Ringe, Stern); `explain-circle.png` wird nicht mehr verwendet. `ExplainSteps` bleibt.
-- Animation mit dem vorhandenen Framer Motion (`pathLength` für Linien und Bogen, `animate` für Punktpositionen), Schrittzustand per `useState` + Timer, Start über `IntersectionObserver`, `useReducedMotion` für die Standbild-Variante.
-- Winkel- und Bogen-Geometrie als kleine reine Funktion (`src/lib/landing/explain-geometry.ts`) mit Test: Bogen bleibt innerhalb der viewBox.
-- Textbereich mit `aria-live="polite"` und fester Mindesthöhe; Schritt-Marken als Buttons mit `aria-pressed`.
-- `src/pages/Landing.tsx`: Absätze `start.how.graph1/graph2` aus dem Abschnitt entfernen; i18n-Schlüssel `start.how.angleText`, `start.how.centreText`, `start.how.stepAngle`, `start.how.stepCentre` in `de.json`/`en.json`.
-- `/2` (`LandingClassic`) bleibt unberührt.
-
-## Annahmen
-
-- Der gezeichnete Kreis ersetzt den Handy-Screenshot samt Handy-Rahmen; die echte Ansicht sieht man direkt darunter in der Demo.
-- Die englischen und die ausformulierten deutschen Schritt-Texte stammen von mir und können geändert werden.
+- `src/components/landing/ExplainGraphic.tsx`, `ExplainCircle`: Bild in einem `relative` Container, darüber ein SVG mit der viewBox der Vorlage (Handy 420×790). Ansatzpunkte aus der HTML-Datei umgerechnet: Bogenpunkt (307, 281), Punkt Richtung Mitte (419, 461). Die Pfade enden an gemessenen Positionen der Textfelder (`ResizeObserver`), damit sie bei jeder Breite ankommen.
+- Hervorhebung: halbtransparente dunkle Fläche über dem Bild mit SVG-Maske, die Bogen bzw. Linie ausspart.
+- Animation mit dem vorhandenen Framer Motion (`pathLength` für die Linien, Opacity für Text und Maske), Schritt per `useState` + Timer, Start über `useInView`, `useReducedMotion` für das Standbild.
+- Textfeld auf dem Handy mit `aria-live="polite"` und fester Mindesthöhe; Schritt-Marken als Buttons mit `aria-pressed`.
+- `src/pages/Landing.tsx`: Absätze `start.how.graph1/graph2` aus dem Abschnitt entfernen; neue Schlüssel `start.how.stepAngle`, `start.how.stepCentre` in `de.json`/`en.json`.
+- `/2` bleibt unberührt.
 
 ## Offen aus dem letzten Schritt
 
