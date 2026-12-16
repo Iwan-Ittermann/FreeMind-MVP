@@ -232,9 +232,6 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
                           <Input value={phraseInput} onChange={(ev) => setPhraseInput(ev.target.value)} aria-label={t('tt.yourPassphrase', 'Deine Passphrase')} className="font-mono text-xs" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
                           <button type="submit" disabled={loginBusy} className="w-full rounded-full border border-border px-3 py-1.5 text-xs hover:bg-muted disabled:opacity-50">{t('tt.event.loginButton')}</button>
                         </form>
-                        <Link to="/passphrase-vergessen" onClick={() => setAccountOpen(false)} className="mt-2 block text-center text-[11px] text-muted-foreground hover:underline">
-                          {t('recall.link')}
-                        </Link>
                       </motion.div>
                     )}
                   </AnimatePresence>

@@ -101,3 +101,10 @@ Migration path: edge functions now write unified tables. Temporary bidirectional
 | atproto_identities | active | Event-local public identity (`event_slug`, opaque `internal_ref`, `did`/`handle`, later `key_ref`). Service role only. Explicit PDS tests use reserved scope `atproto-test`; no credentials are stored. |
 | atproto_batches | foundation | Mixed publication groups with item/identity counts and rounded timestamp. Service role only. |
 | atproto_outbox | foundation | Private queue: `record_kind`, `source_id`, `payload`, `release_after`/`release_deadline`, unique `idempotency_key`. Service role only; gated by `app_settings.atproto_enabled` (default `false`). |
+
+## Footer contact (2026-12-16)
+| Table | Status | Purpose |
+|---|---|---|
+| contact_submissions | active | Private email/message/language, explicit newsletter interest (default false), created timestamp and IP HMAC for abuse limits. Admin-only SELECT; service-only writes via `submit_contact`. No event identity links. |
+
+`submit_contact(text,text,boolean,text,text)` is service-role-only and serializes submissions per IP HMAC before enforcing a maximum of three per hour. No automatic newsletter sending or confirmed marketing subscription is implemented.

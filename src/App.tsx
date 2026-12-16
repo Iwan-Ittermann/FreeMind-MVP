@@ -29,7 +29,6 @@ import Fragen from "./pages/Fragen";
 import Sogehts from "./pages/Sogehts";
 import Bericht from "./pages/Bericht";
 import NotificationsPage from "./pages/Notifications";
-import PassphraseRecall from "./pages/PassphraseRecall";
 import SlideAssets from "./pages/SlideAssets";
 
 
@@ -89,7 +88,6 @@ function AppRoutes() {
 
       <Route path="/unsubscribe" element={<Unsubscribe />} />
       <Route path="/legal" element={<Legal />} />
-      <Route path="/passphrase-vergessen" element={<PassphraseRecall />} />
       <Route path="/faq" element={<Fragen />} />
       <Route path="/sogehts" element={<Sogehts />} />
       <Route path="/slide-assets" element={<SlideAssets />} />

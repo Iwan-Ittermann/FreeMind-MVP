@@ -20,7 +20,7 @@ const linkClass = "inline-flex items-center gap-2 border-b-2 border-foreground p
 export default function Landing() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.startsWith("de") ? "de" : "en";
-  const { featured, featuredSlug, events, texts } = useFeaturedEvent();
+  const { featured, featuredSlug, events, texts, archiveTopicTitles } = useFeaturedEvent();
   const returning = hasDevicePassphrase();
   const archive = archivedEvents(events, new Date().toISOString().slice(0, 10), featuredSlug);
   const scroller = useRef<HTMLElement>(null);
@@ -155,7 +155,7 @@ export default function Landing() {
               {archive.map((ev) => (
                 <li key={ev.slug} className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
                   <div className="min-w-0 space-y-1">
-                    <p className="text-xl sm:text-2xl font-bold leading-snug break-words">{eventQuestion(ev, texts, lang)}</p>
+                    <p className="text-xl sm:text-2xl font-bold leading-snug break-words">{eventQuestion(ev, texts, lang, archiveTopicTitles)}</p>
                     {(ev.timeline.startsAt || ev.timeline.endsAt) && (
                       <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                         {[ev.timeline.startsAt, ev.timeline.endsAt].filter(Boolean).map((d) => new Date(d!).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB")).join(" – ")}

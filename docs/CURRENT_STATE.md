@@ -12,7 +12,7 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 | `/aug-test` | Discussion(archive) | August pilot archive / silent playground |
 | `/admin`, `/admin/:slug` | Admin, EventAdmin | Role-gated master and event dashboards |
 | `/:slug/join`, `/:slug/confirm` | EventJoin, EventConfirm | Contact-free join and optional channel confirmation for database-created events; retired Wedium/Gutefrage confirmation slugs excluded |
-| `/confirm`, `/unsubscribe`, `/passphrase-vergessen`, `/legal`, `/faq`, `/sogehts`, `/bericht`, `/benachrichtigungen`, `/slide-assets` | misc | DOI, mail opt-out, recall, legal, help, report, notification prefs, slide export (noindex) |
+| `/confirm`, `/unsubscribe`, `/legal`, `/faq`, `/sogehts`, `/bericht`, `/benachrichtigungen`, `/slide-assets` | misc | DOI, mail opt-out, legal, help, report, notification prefs, slide export (noindex) |
 
 Legacy forwarding aliases (`/go`, `/sim`, `/test`, `/main/go`, `/admin/main` and old event-admin URLs) were removed. Only the wildcard unknown-path → `/` and unknown event discussion slug → `/` fallbacks remain. `/admin/main` now matches the ordinary role-gated `/admin/:slug` page, not an alias. The backup page's full-demo link uses `/berlin/go?embed=1` directly. Routing regression check: `scripts/test-retired-routes.py`.
 
@@ -76,3 +76,11 @@ Signups, verified participants and campaign sends exist in unified `event_*` tab
 
 ## Gear menu (TTAccountMenu)
 Status line (signed in · event / guest read-only); signed in: device passphrase with copy; guest with a remembered device passphrase: one-click `loginToEvent(slug)`; passphrase input via `loginWithPassphrase(…, slug)`; join link to the event landing.
+
+## Footer contact and retired recall page (2026-12-16)
+- `src/components/landing/FooterContactForm.tsx` is shared by `/` and `SiteShell`: email, message (1–2000 characters), optional newsletter yes/no (default no), privacy link, inline success/error. Newsletter records interest only, not a confirmed subscription or an automatic send.
+- `/legal` explains the contact data, admin-only access, owner notification, IP hashing and newsletter-interest-only behavior in German.
+- `supabase/functions/footer-contact/index.ts` validates on the server, rejects oversized requests, discards honeypots, and uses `submit_contact` to insert privately with an atomic limit of three submissions per IP HMAC per hour. No raw IP is stored. `notifyOwner` sends one plain-text notification to the project owner’s Lovable sign-in address; its hourly workspace limit may prevent a notification, but the saved request remains.
+- `/admin` → Contact enquiries lists `contact_submissions` newest first in 20-row pages; only admins have SELECT access, only the service role can submit.
+- `/passphrase-vergessen` and its source page were removed; footer/account-menu links were removed. The device and first-contact-message recovery instructions live in `/faq`. The unused historic `passphrase-recall` API is unchanged.
+- Archive question labels now prefer the actual topic bound by each event’s topic setting, not mutable event text (`src/hooks/useFeaturedEvent.ts`, regression tests alongside it). Featured-question behavior is unchanged.

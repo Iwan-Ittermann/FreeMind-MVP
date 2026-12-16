@@ -1305,6 +1305,28 @@
       "read": "Diskussion ansehen",
       "empty": "Noch keine abgeschlossenen Fragen."
     },
+    "contact": {
+      "title": "Kontakt",
+      "email": "Deine E-Mail",
+      "message": "Deine Nachricht",
+      "newsletter": "Newsletter?",
+      "no": "Nein",
+      "yes": "Ja, bitte",
+      "send": "Senden",
+      "sending": "Wird gesendet …",
+      "sent": "Danke, deine Nachricht ist angekommen.",
+      "invalid": "Bitte gib eine gültige E-Mail und eine Nachricht mit höchstens 2.000 Zeichen ein.",
+      "error": "Nicht gespeichert. Bitte versuche es später erneut.",
+      "privacy": "Zur Bearbeitung gespeichert. Newsletter: nur Interesse, noch kein Versand.",
+      "privacyLink": "Datenschutz",
+      "adminTitle": "Kontaktanfragen",
+      "adminHint": "Newsletter-Auswahl = Interesse, keine bestätigte Newsletter-Anmeldung.",
+      "loading": "Anfragen werden geladen …",
+      "loadError": "Anfragen konnten nicht geladen werden.",
+      "empty": "Noch keine Kontaktanfragen.",
+      "previous": "Zurück",
+      "next": "Weiter"
+    },
     "footer": {
       "contact": "Kontakt",
       "imprint": "Impressum",
@@ -1375,7 +1397,7 @@
       },
       {
         "q": "Was ist die Passphrase?",
-        "a": "Eine kurze Wortfolge, die freemind beim Mitmachen für dich erstellt. Sie ist dein einziger Schlüssel – es gibt kein Benutzerkonto mit Name oder Passwort. Dein Gerät merkt sie sich; im Zahnrad-Menü der Diskussion kannst du sie ansehen und kopieren."
+        "a": "Eine kurze Wortfolge, die freemind beim Mitmachen für dich erstellt. Sie ist dein einziger Schlüssel – es gibt kein Benutzerkonto mit Name oder Passwort. Dein Gerät merkt sie sich; im Zahnrad-Menü der Diskussion kannst du sie ansehen und kopieren. Hast du einen Kontaktweg eingerichtet, findest du sie auch in der ersten Nachricht von freemind."
       },
       {
         "q": "Gilt meine Passphrase für mehrere Fragen?",

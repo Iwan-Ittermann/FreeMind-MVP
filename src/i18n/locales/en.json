@@ -1305,6 +1305,28 @@
       "read": "View discussion",
       "empty": "No finished questions yet."
     },
+    "contact": {
+      "title": "Contact",
+      "email": "Your email",
+      "message": "Your message",
+      "newsletter": "Newsletter?",
+      "no": "No",
+      "yes": "Yes, please",
+      "send": "Send",
+      "sending": "Sending …",
+      "sent": "Thank you, your message has been received.",
+      "invalid": "Please enter a valid email and a message of up to 2,000 characters.",
+      "error": "Not saved. Please try again later.",
+      "privacy": "Stored to handle your enquiry. Newsletter: interest only, no mailings yet.",
+      "privacyLink": "Privacy",
+      "adminTitle": "Contact enquiries",
+      "adminHint": "Newsletter selection records interest, not a confirmed subscription.",
+      "loading": "Loading enquiries …",
+      "loadError": "Could not load enquiries.",
+      "empty": "No contact enquiries yet.",
+      "previous": "Previous",
+      "next": "Next"
+    },
     "footer": {
       "contact": "Contact",
       "imprint": "Imprint",
@@ -1375,7 +1397,7 @@
       },
       {
         "q": "What is the passphrase?",
-        "a": "A short sequence of words that freemind creates for you when you join. It is your only key – there is no user account with a name or password. Your device remembers it; you can view and copy it in the gear menu of the discussion."
+        "a": "A short sequence of words that freemind creates for you when you join. It is your only key – there is no user account with a name or password. Your device remembers it; you can view and copy it in the gear menu of the discussion. If you set up a contact channel, you can also find it in the first message from freemind."
       },
       {
         "q": "Does my passphrase work for several questions?",

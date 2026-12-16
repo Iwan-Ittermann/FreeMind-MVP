@@ -30,7 +30,7 @@
 5. [x] Discussion presentation, showcase sim and graph strategy read the shared config (landing pages stay hand-built); read-only event playback is deferred.
 6. [x] Top-level auth concept decided and its core built: one passphrase per person, one account space per event, the device keeps the passphrase, logout forgets it everywhere (docs/LOGIN_CONCEPT.md).
    - [x] Shared join without e-mail + optional contact channels (e-mail live; Telegram/WhatsApp wait for connections).
-   - [ ] Server-side HMAC derivation, silent login for sims, `/passphrase-vergessen` recovery flow, admin-issued test accounts.
+   - [ ] Server-side HMAC derivation, silent login for sims, recovery instructions in `/faq` (standalone recall page retired), admin-issued test accounts.
 7. [ ] Split monoliths: `TTHeader` and `TTSideTabs` modularized (2026-12-08); `Discussion` remains.
 
 - Open points: [OPEN_POINTS.md](OPEN_POINTS.md)

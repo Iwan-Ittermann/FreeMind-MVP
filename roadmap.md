@@ -231,3 +231,9 @@ Siehe [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) (Rest-Aufräumen nur dokumentie
 - [x] Legacy-Routen und main-Sonderweiterleitung entfernen; Wildcard/Slug-Fallbacks behalten
 - [x] Demo-Link direkt auf gültige Event-URL richten und Dokumentation aktualisieren
 - [x] Browser: sieben alte Aliase, unbekannter Pfad/Slug, /admin/main ohne Umleitung und gültige Berlin-Demo geprüft
+
+## Archiv, Kontakt und alte Wiederherstellungsseite (16. Dezember 2026)
+- [x] Archivfrage aus dem tatsächlich verknüpften Diskussionsthema übernehmen; Berlin-Thema per Abfrage und Browser bestätigt
+- [x] Minimalistisches Kontaktformular mit freiwilliger Newsletter-Auswahl, privater Speicherung und Admin-Ansicht
+- [x] Besitzer-Benachrichtigung erfolgreich versendet; echte Anfrage im Admin, Deutsch/Englisch und Handy/Desktop geprüft
+- [x] /passphrase-vergessen samt Verweisen entfernt; Hinweise in FAQ behalten

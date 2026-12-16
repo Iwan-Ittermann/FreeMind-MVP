@@ -618,6 +618,37 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_submissions: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          ip_hash: string
+          language: string
+          message: string
+          newsletter: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          ip_hash: string
+          language?: string
+          message: string
+          newsletter?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          ip_hash?: string
+          language?: string
+          message?: string
+          newsletter?: boolean
+        }
+        Relationships: []
+      }
       court_cases: {
         Row: {
           admin_id: string | null
@@ -2250,6 +2281,16 @@ export type Database = {
       set_notification_digest_opt_in: {
         Args: { _enabled: boolean }
         Returns: boolean
+      }
+      submit_contact: {
+        Args: {
+          p_email: string
+          p_ip_hash: string
+          p_language: string
+          p_message: string
+          p_newsletter: boolean
+        }
+        Returns: string
       }
       submit_opinion: {
         Args: { _ip_address?: string; _text: string; _topic_id: string }

@@ -134,6 +134,20 @@
       "when": 1797454743471,
       "tag": "0018_restrict_event_reads_to_public_phases",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797456254732,
+      "tag": "0019_private_footer_contact_submissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797456446882,
+      "tag": "0020_revoke_direct_contact_submission_access",
+      "breakpoints": true
     }
   ]
 }

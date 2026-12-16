@@ -11,6 +11,7 @@ import { ReportCard } from '@/components/moderation/ReportCard';
 import { AuditLogTable } from '@/components/moderation/AuditLogTable';
 import { EventsOverviewPanel } from '@/components/admin/EventsOverviewPanel';
 import { WeeklyQuestionPanel } from '@/components/admin/WeeklyQuestionPanel';
+import { ContactSubmissionsPanel } from '@/components/admin/ContactSubmissionsPanel';
 import { AuthDialog } from '@/components/AuthDialog';
 import { useReports } from '@/hooks/useReports';
 import { useGrantAdminRole, useIsAdmin } from '@/hooks/useAdminRole';
@@ -183,6 +184,7 @@ export default function Admin() {
                       </Badge>
                     )}
                   </TabsTrigger>
+                  <TabsTrigger value="contact">{t('start.contact.adminTitle')}</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="events">
@@ -192,6 +194,7 @@ export default function Admin() {
                 <TabsContent value="weekly">
                   <WeeklyQuestionPanel />
                 </TabsContent>
+                <TabsContent value="contact"><ContactSubmissionsPanel /></TabsContent>
 
 
 

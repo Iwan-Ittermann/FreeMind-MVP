@@ -27,7 +27,7 @@ async def main():
             await expect(page.get_by_role('status').filter(has_text='Dieser Link ist ungültig oder wurde schon benutzt.')).to_be_visible()
             await expect(page).to_have_url('http://localhost:8080/berlin/confirm')
             print('PASS other event confirmation remains available')
-            for path in ['/wedium','/gutefrage','/go?p=retired#old','/sim','/test','/gutefrage/admin','/wedium/admin','/aug-test/admin','/main/go','/missing-event-2026/go','/missing-path-2026']:
+            for path in ['/passphrase-vergessen','/wedium','/gutefrage','/go?p=retired#old','/sim','/test','/gutefrage/admin','/wedium/admin','/aug-test/admin','/main/go','/missing-event-2026/go','/missing-path-2026']:
                 await page.goto('http://localhost:8080'+path,wait_until='domcontentloaded')
                 await expect(page).to_have_url('http://localhost:8080/')
                 await expect(page.get_by_role('heading',level=1)).to_be_visible()

@@ -44,6 +44,22 @@ export default function Legal() {
           </div>
 
           <div className="pt-6 border-t border-border">
+            <h2 className="text-xl font-semibold mb-3">Kontaktformular und Datenschutz</h2>
+            <p>
+              Wenn du das Kontaktformular nutzt, speichern wir deine E-Mail-Adresse, Nachricht,
+              Sprache und freiwillige Newsletter-Auswahl zur Bearbeitung deiner Anfrage. Die
+              Anfrage ist nur für Administratoren sichtbar und wird dem Projektbesitzer per
+              E-Mail gemeldet. Zur Begrenzung wiederholter Einsendungen speichern wir einen
+              geschützten Hash deiner IP-Adresse, nicht die IP-Adresse selbst.
+            </p>
+            <p className="mt-3">
+              Die Newsletter-Auswahl vermerkt derzeit nur dein Interesse. Sie ist keine
+              bestätigte Newsletter-Anmeldung und löst keinen Newsletter-Versand aus.
+              Bei Fragen oder Löschwünschen kannst du dich an die oben genannte E-Mail-Adresse wenden.
+            </p>
+          </div>
+
+          <div className="pt-6 border-t border-border">
             <h2 className="text-xl font-semibold mb-3 break-words [overflow-wrap:anywhere]">Verbraucherstreitbeilegung/Universalschlichtungsstelle</h2>
             <p>
               Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer
