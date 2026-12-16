@@ -14,6 +14,7 @@ import { aggregateCampaigns } from '@/lib/admin/campaign-stats';
 import { EventUserManagement } from '@/components/admin/EventUserManagement';
 import { EventMailOverview } from '@/components/admin/EventMailOverview';
 import { EventToolsPanel } from '@/components/admin/EventToolsPanel';
+import { EventControlPanel } from '@/components/admin/EventControlPanel';
 import { FakeNodesPanel } from '@/components/admin/FakeNodesPanel';
 import { ThemePanel } from '@/components/admin/ThemePanel';
 import { TutorialSettingsPanel } from '@/components/admin/TutorialSettingsPanel';
@@ -104,6 +105,7 @@ export default function EventAdmin() {
             ))}
             <div className="flex gap-1"><dt>{t('admin.events.mails')}</dt><dd className="font-semibold text-foreground">{stats.mailsSent} ({stats.mailsOpened})</dd></div>
           </dl>
+          {ev.phase && <EventControlPanel event={ev} />}
           <Tabs defaultValue={EVENT_TOOLS[slug] ? 'tools' : 'people'}>
             <TabsList className="mb-4 flex-wrap h-auto">
               {EVENT_TOOLS[slug] && <TabsTrigger value="tools">{t('admin.eventAdmin.tabTools')}</TabsTrigger>}

@@ -683,6 +683,30 @@
         "error": "Aktion fehlgeschlagen."
       }
     },
+    "eventControl": {
+      "save": "Speichern",
+      "title": "Event-Steuerung",
+      "phase": "Phase",
+      "saved": "Gespeichert",
+      "saveError": "Speichern fehlgeschlagen",
+      "phases": {
+        "draft": "Entwurf",
+        "preregistration": "Voranmeldung",
+        "live": "Live",
+        "ended": "Beendet"
+      },
+      "hints": {
+        "draft": "Nur für Admins sichtbar. Niemand kann beitreten.",
+        "preregistration": "Öffentlich sichtbar, Beitritt möglich. Die Diskussion zeigt noch den Sperrbildschirm.",
+        "live": "Beitritt und Diskussion sind offen.",
+        "ended": "Die Diskussion bleibt lesbar. Kein Beitritt, keine neuen Beiträge."
+      },
+      "notices": {
+        "datesInvalid": "Das Ende liegt vor dem Start.",
+        "notYetOpen": "Der Start liegt in der Zukunft: Bis dahin kann niemand schreiben.",
+        "alreadyOver": "Das Ende ist überschritten: Es kann niemand mehr schreiben."
+      }
+    },
     "eventAdmin": {
       "tabTools": "Werkzeuge",
       "title": "Event-Dashboard: {{slug}}",

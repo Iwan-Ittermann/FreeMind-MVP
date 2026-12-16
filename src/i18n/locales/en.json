@@ -683,6 +683,30 @@
         "error": "Action failed."
       }
     },
+    "eventControl": {
+      "save": "Save",
+      "title": "Event control",
+      "phase": "Phase",
+      "saved": "Saved",
+      "saveError": "Could not save",
+      "phases": {
+        "draft": "Draft",
+        "preregistration": "Pre-registration",
+        "live": "Live",
+        "ended": "Ended"
+      },
+      "hints": {
+        "draft": "Visible to admins only. Nobody can join.",
+        "preregistration": "Publicly visible, joining is open. The discussion still shows the lock screen.",
+        "live": "Joining and discussion are open.",
+        "ended": "The discussion stays readable. No joining, no new posts."
+      },
+      "notices": {
+        "datesInvalid": "The end is before the start.",
+        "notYetOpen": "The start is in the future: nobody can post until then.",
+        "alreadyOver": "The end has passed: nobody can post any more."
+      }
+    },
     "eventAdmin": {
       "tabTools": "Tools",
       "title": "Event dashboard: {{slug}}",
