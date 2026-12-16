@@ -226,3 +226,8 @@
 
 ## Offene Punkte
 Siehe [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) (Rest-Aufräumen nur dokumentiert; AT-Voraussetzungen).
+
+## Alte Weiterleitungen entfernen (16. Dezember 2026)
+- [x] Legacy-Routen und main-Sonderweiterleitung entfernen; Wildcard/Slug-Fallbacks behalten
+- [x] Demo-Link direkt auf gültige Event-URL richten und Dokumentation aktualisieren
+- [x] Browser: sieben alte Aliase, unbekannter Pfad/Slug, /admin/main ohne Umleitung und gültige Berlin-Demo geprüft

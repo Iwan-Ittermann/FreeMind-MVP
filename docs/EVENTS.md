@@ -22,7 +22,7 @@ Defined in `src/config/events/types.ts`, registered in `src/config/events/regist
 - `/admin` – master: all events, status, signups, conversion, mail health.
 - `/admin/:slug` – per event: participants, mails/resend, text tokens, survey stats. Same components for every event, parameterized by slug.
 
-Today: `/admin/:slug` uses the shared participant/mail components below and still embeds historic template, campaign, text and reporting toolsets. Historic aliases remain available.
+Today: `/admin/:slug` uses the shared participant/mail components below and still embeds historic template, campaign, text and reporting toolsets. Historic forwarding aliases have been removed; only unknown-path and unknown-discussion-slug fallbacks remain.
 
 ## Adding an event
 1. Create a draft in the master dashboard (stored in `events`, no code change).
@@ -32,8 +32,8 @@ Today: `/admin/:slug` uses the shared participant/mail components below and stil
 
 ## Event dashboards (`/admin/:slug`)
 
-- Each registry event has a `title` and an admin dashboard at `/admin/<slug>`. `berlin` (formerly `main`) is the August test (`/`, old `/aug-test/admin` redirects to `/admin/berlin`).
-- The default "Werkzeuge" tab renders `EventToolsPanel` from `src/lib/admin/event-tools.ts` (templates, bulk sends, event texts, Endspurt focus counts, legacy import, daily reports, polarization) via each event's admin function under the admin role. `Admin2`/`Admin3`/`GutefrageAdmin` were removed (2026-12-08); `/aug-test/admin`, `/wedium/admin`, `/gutefrage/admin` redirect to `/admin/:slug`.
+- Each registry event has a `title` and an admin dashboard at `/admin/<slug>`. `berlin` is the August pilot, with dashboard `/admin/berlin` and archive `/aug-test`.
+- The default "Werkzeuge" tab renders `EventToolsPanel` from `src/lib/admin/event-tools.ts` (templates, bulk sends, event texts, Endspurt focus counts, legacy import, daily reports, polarization) via each event's admin function under the admin role. `Admin2`/`Admin3`/`GutefrageAdmin` were removed (2026-12-08); The old `/aug-test/admin`, `/wedium/admin`, `/gutefrage/admin` aliases have been removed; use `/admin/:slug` directly.
 - "Anmeldungen" uses `src/components/admin/EventUserManagement.tsx` for every event: search/test filters, confirmation and participation, mail counts/details, resend and delete. Main/Wedium/Gutefrage keep their scoped resend/ban APIs; main/Wedium also retain passphrase and separately protected IP reveal. Native events can resend confirmation/access through `contact-channel` and delete their own signup through the admin-only `event-user-admin` function. Shared contact channels are never deleted with one event membership.
 - "Mails" uses `src/components/admin/EventMailOverview.tsx` for unified campaign delivery/open counts.
 - `admin2-overview`, `admin3-overview` and `gutefrage-admin` accept either the legacy password or a signed-in user with the `admin` role (`supabase/functions/_shared/admin-role.ts`). IP reveal still requires the separate IP password.

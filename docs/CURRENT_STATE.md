@@ -8,15 +8,15 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 | `/` | Landing | Start page: idea, explainer graphic, embedded `/berlin/go?embed=1` sim iframe, current question (`featured_event_slug`), vote on the next question, uses, about, archive |
 | `/2` | LandingClassic | Unlinked noindex backup of the previous start page |
 | `/:slug/go` | EventGo (slug from params, unknown slug → `/`) | Event discussion: lock screen (countdown, join link) before `discussion_open_at`, then real topic; only `embed=1` shows the showcase sim |
-| `/berlin/go` | EventGo | Main event (slug `berlin`, formerly `main`, account space `freemind`); `/main/go` redirects here |
-| `/go` | Redirect | Legacy; forwards to `/berlin/go` keeping query (`?p=`, `?chat=`) |
-| `/wedium`, `/wedium/confirm`, `/wedium/admin`→`/admin/wedium` | Wedium, Confirm, redirect | Wedium event (own look, own account scope) |
-| `/gutefrage`, `/gutefrage/confirm`, `/gutefrage/admin`→`/admin/gutefrage` | Gutefrage, Confirm, redirect | Pre-registration funnel with attribution |
-| `/aug-test`, `/aug-test/admin`→`/admin/berlin` | Discussion(archive), redirect | August pilot archive / silent playground |
-| `/test`, `/sim` | Redirects | Retired; redirect to `/` and `/berlin/go` |
+| `/berlin/go` | EventGo | Berlin event (slug `berlin`, account space `freemind`) |
+| `/wedium`, `/wedium/confirm` | Wedium, Confirm | Wedium event (own look, own account scope) |
+| `/gutefrage`, `/gutefrage/confirm` | Gutefrage, Confirm | Pre-registration funnel with attribution |
+| `/aug-test` | Discussion(archive) | August pilot archive / silent playground |
 | `/admin`, `/admin/:slug` | Admin, EventAdmin | Role-gated master and event dashboards |
 | `/:slug/join`, `/:slug/confirm` | EventJoin, EventConfirm | Contact-free join and optional channel confirmation for database-created events |
 | `/confirm`, `/unsubscribe`, `/passphrase-vergessen`, `/legal`, `/faq`, `/sogehts`, `/bericht`, `/benachrichtigungen`, `/slide-assets` | misc | DOI, mail opt-out, recall, legal, help, report, notification prefs, slide export (noindex) |
+
+Legacy forwarding aliases (`/go`, `/sim`, `/test`, `/main/go`, `/admin/main` and old event-admin URLs) were removed. Only the wildcard unknown-path → `/` and unknown event discussion slug → `/` fallbacks remain. `/admin/main` now matches the ordinary role-gated `/admin/:slug` page, not an alias. The backup page's full-demo link uses `/berlin/go?embed=1` directly. Routing regression check: `scripts/test-retired-routes.py`.
 
 ## Events today
 The `events` table stores dashboard-created events; `useAllEvents()` merges them with the static registry (historic entries win). Landing pages remain hand-built. Historic event runtime is still the combination of:
@@ -71,7 +71,7 @@ Signups, verified participants and campaign sends exist in unified `event_*` tab
 
 ## Cleanup 2026-12-08
 - Floating desktop chat windows removed; clicking a graph edge opens that chat read-only in the chat side panel (`TTSideTabsHandle.openReadOnlyChat`).
-- `/test` and `/sim` retired (redirects); Discussion `mode="test"` removed. Tour state lives in `useDiscussionTour`.
+- `/test` and `/sim` removed (no dedicated redirects); Discussion `mode="test"` removed. Tour state lives in `useDiscussionTour`.
 - `passphrase-recall` searches confirmed signups of berlin, wedium and gutefrage. Native DB events store only a passphrase HMAC, so their passphrase cannot be re-sent; recovery there needs a reset flow.
 
 ## Gear menu (TTAccountMenu)

@@ -12,7 +12,7 @@
 - Chat arrows encode giver-to-recipient respect, converting the directed-pair RPC's 0–10 respect to 0–100; bridge products remain separate so disagreement cannot change arrow color. Keep opinion-difference icons separate from respect smileys and use the existing animation path for giver reactions.
 - Reuse the message hook's simulation-topic detection for Enter-to-send overrides in both chat layouts, so real-topic mobile keyboard behavior stays unchanged.
 - Generate reading pauses in presentation seconds mapped to replay time, and serialize queued message flights per chat so catch-up batches cannot animate both sides simultaneously.
-- Discussions live at `/:slug/go` (`/go` redirects); before `discussion_open_at` the real topic shows a lock screen, no sim and no submission phase, so nobody sees an unrelated topic.
+- Discussions use `/:slug/go`; only wildcard/unknown-event redirects remain; before `discussion_open_at` the real topic shows a lock screen, no sim and no submission phase, so nobody sees an unrelated topic.
 - Render /wedium/go through the shared EventGo discussion in simulation-only presentation mode and pass route-specific background overrides without changing device preferences, so standalone and embedded views reuse one renderer.
 - Measure graph text bubbles from rendered text before sizing their SVG container, so three lines fit.
 - Clamp flying text bubbles by full bubble size; serialize opinion reactions per giver in bounded lanes and share the five-step icons with the rating control, so batches stay visible without overlapping giver badges.
@@ -25,7 +25,7 @@
 - Assign wedium person icons by hashing the node id and paint the own node last, so every participant keeps one face across sim and live views and the own highlight is never covered.
 - Event question/date are app_settings tokens scoped per context (main_*, wedium_*, gutefrage_*), edited only in that context's admin panel and injected into mails as {{eventQuestion}}/{{eventDate}} by template key, so /, /wedium and /gutefrage never share copy.
 - Every new automatic wedium mail must be added to the admin3-overview tracked template list, `src/lib/admin/event-tools.ts` templates and the `user-management.ts` mail-column/resend lists, so the admin dashboard always shows all mails.
-- Legacy event admin tools live as declarative `EVENT_TOOLS` entries rendered by `EventToolsPanel` in `/admin/:slug`; old `/…/admin` routes only redirect, so there is one admin UI.
+- Legacy event admin tools live as declarative `EVENT_TOOLS` entries rendered by `EventToolsPanel` in `/admin/:slug`; no legacy admin aliases.
 - Wedium access mails link /wedium/go?p=<passphrase> (consumed and stripped by EventGo) and the passphrase login stays visible to unverified visitors, so confirmed participants can always get in with one click or the emailed passphrase.
 - Wedium reply reminders require one signup per request, recheck the latest visible message and suppression at send time, and use a stable per-signup idempotency key; never broadcast reminders to the signup list.
 - Use managed authenticated HTTP schedules for Wedium callbacks, accepting the generated cron authentication helper alongside exact service-role credentials, so legacy five-second HTTP timeouts do not abort scheduled sends.
