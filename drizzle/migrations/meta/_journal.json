@@ -127,6 +127,13 @@
       "when": 1797091511113,
       "tag": "0017_question_vote",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797454743471,
+      "tag": "0018_restrict_event_reads_to_public_phases",
+      "breakpoints": true
     }
   ]
 }
