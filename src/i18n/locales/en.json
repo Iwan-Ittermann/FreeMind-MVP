@@ -1305,6 +1305,16 @@
       "read": "View discussion",
       "empty": "No finished questions yet."
     },
+    "newsletter": {
+      "title": "Newsletter",
+      "placeholder": "Email for newsletter",
+      "submit": "Register newsletter interest",
+      "note": "Register interest. No mailings yet.",
+      "sent": "Thank you, your interest has been registered.",
+      "invalid": "Please enter a valid email address.",
+      "error": "Not saved. Please try again later.",
+      "contactImage": "Contact address as an image"
+    },
     "contact": {
       "title": "Contact",
       "email": "Your email",

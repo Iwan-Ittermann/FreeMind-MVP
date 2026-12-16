@@ -18,10 +18,13 @@ Deno.serve(async req => {
     const ip = (req.headers.get('x-forwarded-for') ?? req.headers.get('cf-connecting-ip') ?? '').split(',')[0].trim();
     if (!ip || ip.length > 100) return json({ status: 'invalid' }, 400);
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const { email, message, newsletter, language } = parsed.data;
+    const { email, language } = parsed.data;
+    const newsletterOnly = 'purpose' in parsed.data;
+    const message = newsletterOnly ? 'Newsletter interest' : parsed.data.message;
+    const newsletter = newsletterOnly ? true : parsed.data.newsletter;
     const { data: id, error } = await db.rpc('submit_contact', { p_email: email, p_message: message, p_newsletter: newsletter, p_language: language, p_ip_hash: await hmac('footer-contact-ip', ip) });
     if (error) return json({ status: error.message.includes('contact_rate_limited') ? 'limited' : 'error' }, error.message.includes('contact_rate_limited') ? 429 : 500);
-    const result = await notifyOwner({ subject: 'freemind: neue Kontaktanfrage', text: `E-Mail: ${email}\nNewsletter-Interesse: ${newsletter ? 'Ja' : 'Nein'}\n\n${message}`, replyTo: email }, { apiKey: Deno.env.get('LOVABLE_API_KEY'), idempotencyKey: `footer-contact-${id}` });
+    const result = await notifyOwner({ subject: newsletterOnly ? 'freemind: Newsletter-Interesse' : 'freemind: neue Kontaktanfrage', text: `E-Mail: ${email}\nNewsletter-Interesse: ${newsletter ? 'Ja' : 'Nein'}\n\n${message}`, replyTo: email }, { apiKey: Deno.env.get('LOVABLE_API_KEY'), idempotencyKey: `footer-contact-${id}` });
     // This project has no email-log tool; retain only the notification result for verification.
     console.log('owner notification', JSON.stringify(result));
     return json({ status: 'ok' });

@@ -105,6 +105,6 @@ Migration path: edge functions now write unified tables. Temporary bidirectional
 ## Footer contact (2026-12-16)
 | Table | Status | Purpose |
 |---|---|---|
-| contact_submissions | active | Private email/message/language, explicit newsletter interest (default false), created timestamp and IP HMAC for abuse limits. Admin-only SELECT; service-only writes via `submit_contact`. No event identity links. |
+| contact_submissions | active | Private email/message/language, newsletter interest, created timestamp and IP HMAC for abuse limits. Email-only newsletter requests set newsletter=true with a server-supplied message marker; historic contact requests remain preserved. Admin-only SELECT; service-only writes via `submit_contact`. No event identity links. |
 
 `submit_contact(text,text,boolean,text,text)` is service-role-only and serializes submissions per IP HMAC before enforcing a maximum of three per hour. No automatic newsletter sending or confirmed marketing subscription is implemented.

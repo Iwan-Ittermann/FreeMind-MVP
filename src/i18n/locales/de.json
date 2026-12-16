@@ -1305,6 +1305,16 @@
       "read": "Diskussion ansehen",
       "empty": "Noch keine abgeschlossenen Fragen."
     },
+    "newsletter": {
+      "title": "Newsletter",
+      "placeholder": "E-Mail für Newsletter",
+      "submit": "Newsletter-Interesse eintragen",
+      "note": "Interesse vormerken. Noch kein Versand.",
+      "sent": "Danke, dein Interesse ist vorgemerkt.",
+      "invalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
+      "error": "Nicht gespeichert. Bitte später erneut versuchen.",
+      "contactImage": "Kontaktadresse als Bild"
+    },
     "contact": {
       "title": "Kontakt",
       "email": "Deine E-Mail",

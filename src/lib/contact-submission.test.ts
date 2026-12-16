@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { contactSubmissionSchema } from './contact-submission';
+import { contactSubmissionSchema, newsletterSubmissionSchema } from './contact-submission';
 const input = { email: 'person@example.com', message: 'Hello', newsletter: false, language: 'en', trap: '' };
 describe('minimal contact form', () => {
+  it('accepts email-only newsletter interest without a message or radio choice', () => {
+    const newsletter = { purpose: 'newsletter', email: 'person@example.com', language: 'de' };
+    expect(newsletterSubmissionSchema.safeParse(newsletter).success).toBe(true);
+    expect(newsletterSubmissionSchema.safeParse({ ...newsletter, email: 'bad' }).success).toBe(false);
+    expect(newsletterSubmissionSchema.safeParse({ ...newsletter, purpose: 'contact' }).success).toBe(false);
+  });
   it('records newsletter interest only when explicitly chosen', () => {
     expect(contactSubmissionSchema.parse(input).newsletter).toBe(false);
     expect(contactSubmissionSchema.parse({ ...input, newsletter: true }).newsletter).toBe(true);

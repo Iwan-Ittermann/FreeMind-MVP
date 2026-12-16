@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { SiteShell } from "@/components/landing/SiteShell";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft } from "lucide-react";
+import { ContactAddress } from '@/components/landing/ContactAddress';
 
 export default function Legal() {
   const { t } = useTranslation();
@@ -37,23 +38,20 @@ export default function Legal() {
             <p>Vertreten durch: Iwan Ittermann</p>
             <p>
               E-Mail:{" "}
-              <a href="mailto:impressum@freemind.city" className="text-primary hover:underline">
-                impressum@freemind.city
-              </a>
+              <ContactAddress />
             </p>
           </div>
 
           <div className="pt-6 border-t border-border">
-            <h2 className="text-xl font-semibold mb-3">Kontaktformular und Datenschutz</h2>
+            <h2 className="text-xl font-semibold mb-3">Newsletter und Datenschutz</h2>
             <p>
-              Wenn du das Kontaktformular nutzt, speichern wir deine E-Mail-Adresse, Nachricht,
-              Sprache und freiwillige Newsletter-Auswahl zur Bearbeitung deiner Anfrage. Die
-              Anfrage ist nur für Administratoren sichtbar und wird dem Projektbesitzer per
+              Wenn du dein Newsletter-Interesse einträgst, speichern wir deine E-Mail-Adresse
+              und Sprache. Der Eintrag ist nur für Administratoren sichtbar und wird dem Projektbesitzer per
               E-Mail gemeldet. Zur Begrenzung wiederholter Einsendungen speichern wir einen
               geschützten Hash deiner IP-Adresse, nicht die IP-Adresse selbst.
             </p>
             <p className="mt-3">
-              Die Newsletter-Auswahl vermerkt derzeit nur dein Interesse. Sie ist keine
+              Das Newsletter-Feld vermerkt derzeit nur dein Interesse. Es ist keine
               bestätigte Newsletter-Anmeldung und löst keinen Newsletter-Versand aus.
               Bei Fragen oder Löschwünschen kannst du dich an die oben genannte E-Mail-Adresse wenden.
             </p>

@@ -237,3 +237,9 @@ Siehe [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) (Rest-Aufräumen nur dokumentie
 - [x] Minimalistisches Kontaktformular mit freiwilliger Newsletter-Auswahl, privater Speicherung und Admin-Ansicht
 - [x] Besitzer-Benachrichtigung erfolgreich versendet; echte Anfrage im Admin, Deutsch/Englisch und Handy/Desktop geprüft
 - [x] /passphrase-vergessen samt Verweisen entfernt; Hinweise in FAQ behalten
+
+## Newsletter-Fußbereich vereinfachen (16. Dezember 2026)
+- [x] Nur schmales Newsletter-E-Mail-Feld mit privater Speicherung
+- [x] Kontaktadresse im Fußbereich und Impressum als JPG
+- [x] Deutsch/Englisch, Handy/Desktop und echte Newsletter-Einsendung geprüft; Testeintrag entfernt
+- [ ] Besitzer-Benachrichtigung: jüngster Newsletter-Test vom Maildienst wegen früherem Bounce/Spam unterdrückt; Einträge bleiben im Admin gespeichert, keine Umgehung der Sperre
