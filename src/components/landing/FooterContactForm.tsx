@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { newsletterSubmissionSchema } from '@/lib/contact-submission';
 
@@ -25,7 +24,7 @@ export function FooterContactForm() {
     } catch { setState('idle'); setError(t('start.newsletter.error')); }
   }
   return (
-    <form onSubmit={submit} aria-label={t('start.newsletter.title')} className="w-60 max-w-full space-y-1">
+    <form onSubmit={submit} aria-label={t('start.newsletter.title')} className="w-40 min-w-0 shrink-0 sm:w-48">
       {state === 'sent' ? <p role="status" className="text-xs">{t('start.newsletter.sent')}</p> : <>
         <div className="flex items-center gap-2 border-b border-foreground/30">
           <label htmlFor={`${id}-email`} className="sr-only">{t('start.contact.email')}</label>
@@ -33,7 +32,6 @@ export function FooterContactForm() {
           <button type="submit" disabled={state === 'sending'} aria-label={t('start.newsletter.submit')} className="shrink-0 px-1 py-2 text-base hover:text-alert disabled:opacity-50">→</button>
         </div>
         <div className="hidden" aria-hidden="true"><label htmlFor={`${id}-trap`}>Website</label><input id={`${id}-trap`} tabIndex={-1} autoComplete="off" value={trap} onChange={ev => setTrap(ev.target.value)} /></div>
-        <p className="text-[10px] leading-relaxed text-muted-foreground">{t('start.newsletter.note')} <Link to="/legal" className="underline hover:text-alert">{t('start.contact.privacyLink')}</Link></p>
         {error && <p role="alert" className="text-xs text-alert">{error}</p>}
       </>}
     </form>
