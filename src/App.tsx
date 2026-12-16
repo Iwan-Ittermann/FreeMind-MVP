@@ -20,8 +20,9 @@ import Discussion from "./pages/Discussion";
 import EventGo from "./pages/EventGo";
 import Landing from "./pages/Landing";
 import LandingClassic from "./pages/LandingClassic";
-import Wedium from "./pages/Wedium";
-import Gutefrage from "./pages/Gutefrage";
+// Archived partner landing pages: keep imports for reference/re-enabling.
+// import Wedium from "./pages/Wedium";
+// import Gutefrage from "./pages/Gutefrage";
 import Confirm from "./pages/Confirm";
 import Unsubscribe from "./pages/Unsubscribe";
 import Fragen from "./pages/Fragen";
@@ -70,9 +71,13 @@ function AppRoutes() {
       <Route path="/" element={<Landing />} />
       {/* Unlinked backup of the previous start page; point "/" here to roll back. */}
       <Route path="/2" element={<LandingClassic />} />
+      {/* Archived landing page; source retained for reference.
       <Route path="/wedium" element={<Wedium />} />
+      */}
       <Route path="/wedium/confirm" element={<Confirm wedium />} />
+      {/* Archived landing page; source retained for reference.
       <Route path="/gutefrage" element={<Gutefrage />} />
+      */}
       <Route path="/gutefrage/confirm" element={<Confirm gutefrage />} />
       <Route path="/aug-test" element={<Discussion mode="archive" />} />
       <Route path="/confirm" element={<Confirm />} />

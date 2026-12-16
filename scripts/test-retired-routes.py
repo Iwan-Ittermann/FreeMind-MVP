@@ -10,7 +10,7 @@ async def main():
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: print('CONSOLE ERROR:',m.text) if m.type=='error' else None)
         try:
-            for path in ['/go?p=retired#old','/sim','/test','/gutefrage/admin','/wedium/admin','/aug-test/admin','/main/go','/missing-event-2026/go','/missing-path-2026']:
+            for path in ['/wedium','/gutefrage','/go?p=retired#old','/sim','/test','/gutefrage/admin','/wedium/admin','/aug-test/admin','/main/go','/missing-event-2026/go','/missing-path-2026']:
                 await page.goto('http://localhost:8080'+path,wait_until='domcontentloaded')
                 await expect(page).to_have_url('http://localhost:8080/')
                 await expect(page.get_by_role('heading',level=1)).to_be_visible()
