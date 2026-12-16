@@ -11,7 +11,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
       <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-5 gap-y-3 sm:flex-nowrap">
         <div className="flex min-w-0 items-center gap-3">
           <FooterContactForm />
-          <ContactAddress />
+          <ContactAddress compact />
         </div>
       <div className="flex shrink-0 items-center gap-x-2 whitespace-nowrap text-[10px] font-bold uppercase tracking-wide sm:ml-auto">
         <Link to="/" className="hover:text-alert">freemind</Link>
