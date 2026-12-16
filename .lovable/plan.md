@@ -40,10 +40,10 @@ Seite ohne Event (/, /legal, /admin)  ->  Standard-Theme
 - Schreibrechte bleiben die bestehenden Admin-Regeln von `app_settings`; vor dem Bau per Abfrage bestätigen, dass neue Schlüssel von Admins angelegt werden dürfen (Löschen ist gesperrt, „Standard übernehmen" speichert daher einen leeren Wert).
 - Test: `resolveTheme(eventValue, defaultValue)` mit den Fällen Event gesetzt, leer, ungültig, kein Standard.
 
-## Nicht Teil davon
+## Festlegungen
 
 - Der Tutorial-Tab bleibt vorerst global (eigene Warnung bleibt stehen).
-- Hintergrund Auge/Kosmos bleibt eine Geräte-Einstellung im Zahnrad-Menü.
+- Keine Theme- oder Hintergrundauswahl im Zahnrad-Menü: Der Auge/Kosmos-Schalter entfällt. Theme und Hintergrund legst du pro Event im Admin fest; Auflösung, Speicherung, Realtime-Abgleich und Vorschau-Prüfung aus den Schritten oben gelten entsprechend auch für Auge/Kosmos.
 
 ## Optionale Ideen
 
