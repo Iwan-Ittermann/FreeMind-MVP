@@ -17,6 +17,7 @@ export function CreateEventDialog({ existing, prefillTitle, triggerLabel }: { ex
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
+  const [question, setQuestion] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [startsAt, setStartsAt] = useState('');
@@ -25,20 +26,20 @@ export function CreateEventDialog({ existing, prefillTitle, triggerLabel }: { ex
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
   const slugError = slug ? validateSlug(slug, existing) : null;
-  const canSave = title.trim() && slug && !slugError && !saving;
+  const canSave = title.trim() && question.trim() && slug && !slugError && !saving && (!startsAt || !endsAt || endsAt >= startsAt);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSave) return;
     setSaving(true); setStatus(null);
-    const { error } = await supabase.from('events').insert({
-      slug, title: title.trim(), starts_at: startsAt || null, ends_at: endsAt || null,
+    const { error } = await supabase.rpc('create_event_with_question', {
+      p_slug: slug, p_title: title.trim(), p_question: question.trim(), p_starts_at: startsAt || null, p_ends_at: endsAt || null,
     });
     setSaving(false);
     if (error) { setStatus({ ok: false, text: error.code === '23505' ? t('admin.events.slugTaken') : t('admin.events.createError') }); return; }
     setStatus({ ok: true, text: t('admin.events.created', { title: title.trim() }) });
     await qc.invalidateQueries({ queryKey: ['all-events'] });
-    setTitle(''); setSlug(''); setSlugTouched(false); setStartsAt(''); setEndsAt('');
+    setTitle(''); setQuestion(''); setSlug(''); setSlugTouched(false); setStartsAt(''); setEndsAt('');
   };
 
   return (
@@ -46,7 +47,7 @@ export function CreateEventDialog({ existing, prefillTitle, triggerLabel }: { ex
       setOpen(o);
       if (!o) setStatus(null);
       // Opened from a finished vote: start with the winning question as title.
-      if (o && prefillTitle && !title) { const next = prefillTitle.slice(0, 120); setTitle(next); if (!slugTouched) setSlug(toSlug(next)); }
+      if (o && prefillTitle && !title) { const next = prefillTitle.slice(0, 120); setTitle(next); setQuestion(prefillTitle.slice(0, 500)); if (!slugTouched) setSlug(toSlug(next)); }
     }}>
       <DialogTrigger asChild>
         <Button size="sm"><Plus className="w-4 h-4 mr-1" />{triggerLabel ?? t('admin.events.create')}</Button>
@@ -57,6 +58,10 @@ export function CreateEventDialog({ existing, prefillTitle, triggerLabel }: { ex
           <div className="space-y-1">
             <Label htmlFor="ev-title">{t('admin.events.title')}</Label>
             <Input id="ev-title" value={title} maxLength={120} onChange={(e) => { setTitle(e.target.value); if (!slugTouched) setSlug(toSlug(e.target.value)); setStatus(null); }} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="ev-question">{t('admin.events.question')}</Label>
+            <Input id="ev-question" value={question} required maxLength={500} onChange={(e) => { setQuestion(e.target.value); setStatus(null); }} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="ev-slug">{t('admin.events.slug')}</Label>

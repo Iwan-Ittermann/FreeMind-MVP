@@ -148,6 +148,20 @@
       "when": 1797456446882,
       "tag": "0020_revoke_direct_contact_submission_access",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797457873475,
+      "tag": "0021_create_event_with_question",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797457954358,
+      "tag": "0022_native_event_membership_check",
+      "breakpoints": true
     }
   ]
 }

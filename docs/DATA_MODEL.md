@@ -8,7 +8,7 @@ Status legend: **active** · **compatibility mirror** (retained for old readers/
 | event_signups | active | All signup/confirmation/admin functions write directly via `supabase/functions/_shared/event-store.ts`, scoped by event and historic source. Historic tokens/passphrases and resend timestamps are backfilled; RLS still restricts reads to admins. `legacy_id` remains the historic API id. Dashboard-created events use `event-join` (`legacy_table = 'native'`, `email` null, `language` de/en), never mirrored to old tables. `attribution` holds Gutefrage post_id/UTM/analytics_id; `prefs` holds main opt-ins. |
 | event_participants | active | Verified participants per event. `is_verified_participant()` reads only this table. |
 | event_campaign_sends | active | Campaign delivery and opening history, unique per event/campaign/signup. Service-only `record_event_campaign_delivery()` atomically inserts or updates the recipient without replacing existing IDs, timestamps or opening history. |
-| events | active | Events created in the master dashboard; merged with the static registry (registry wins). Public reads allow only `preregistration`, `live` and `ended`; drafts and unknown phases are visible only to admins. Admin writes are unchanged. |
+| events | active | Events created in the master dashboard; merged with the static registry (registry wins). Public reads allow only `preregistration`, `live` and `ended`; drafts and unknown phases are visible only to admins. Admin writes remain role-gated. `create_event_with_question` atomically creates a topic and draft event; config stores `topic_short_code` and `question`. |
 | question_vote_rounds | active | Weekly vote on the next question; `ends_at` defaults to seven days after start and alone decides open/closed (no cron). The newest started round is the one shown on `/`. Public read, admin write. |
 | question_vote_options | active | 2–4 questions per round in German and English. Public read, admin write. |
 | question_votes | active | One row per vote with HMAC hashes of the IP and of its /24 (IPv6 /48) network, never the address itself; unique per round and IP hash. Service-only: read and written solely by the `question-vote` function. |
@@ -34,7 +34,7 @@ Migration path: edge functions now write unified tables. Temporary bidirectional
 ## Discussion core (active)
 | Table | Notes |
 |---|---|
-| topics | One per discussion; `short_code` selects event via app_settings. |
+| topics | One per discussion; historic events select `short_code` via app_settings, native events via `events.config.topic_short_code`. |
 | opinions | One per user per topic. |
 | opinion_ratings | Opinion-difference ratings (independent from respect). |
 | rating_events | Time-weighted understanding/difference events. |

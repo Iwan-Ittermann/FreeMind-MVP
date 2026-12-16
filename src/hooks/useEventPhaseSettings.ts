@@ -71,7 +71,7 @@ export function useEventPhaseSettings() {
  * Falls back to `discussion` (everything open) when no real topic is configured
  * yet, so the app never locks itself out.
  */
-export function useEventPhase(config?: EventPhaseSettings | null) {
+export function useEventPhase(config?: EventPhaseSettings | null, nativePhase?: string) {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -79,6 +79,7 @@ export function useEventPhase(config?: EventPhaseSettings | null) {
     return () => window.clearInterval(id);
   }, []);
 
+  if (nativePhase && nativePhase !== 'live' && nativePhase !== 'ended') return { phase: 'prelaunch' as EventPhase, gated: true, now };
   if (!config || !config.realShortCode) {
     return { phase: 'discussion' as EventPhase, gated: false, now };
   }

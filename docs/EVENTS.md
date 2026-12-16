@@ -66,3 +66,13 @@ Without a slug the standalone showcase simulation config (`src/config/simulation
 - Public subpages share `SiteShell` (header, footer, `.site-theme` tokens) with the start page. The old `/wedium` and `/gutefrage` landing routes/imports are commented out in `src/App.tsx`; their partner-look source pages remain unchanged for reference. Their explicit confirmation routes are removed and excluded from the shared confirmation route before processing tokens or passphrases. Discussion/admin routes, `/confirm` and confirmations for other events remain unchanged; historic mail senders and confirmation APIs are not removed by this UI change.
 - Public subpages are bilingual (locale sections `howto`, `recall`, `faq`, `dailyReport`, `unsubscribe`, `legalPage`; parity test `src/i18n/locales.test.ts`). `/sogehts` reuses `start.how.*` for the four steps and circle rules, so it cannot drift from `/`. Subpage links to the current question use `currentQuestionTarget` (start page when none is labelled).
 
+
+## Native event questions (2026-12-16)
+
+`src/components/admin/CreateEventDialog.tsx` separates the event name from its discussion question. The admin-only `create_event_with_question` RPC creates a topic and a draft event atomically, validates dates, and stores `topic_short_code` and `question` in `events.config`. Duplicate slugs roll back both inserts. Vote winners prefill the question. Existing drafts without a binding are not backfilled automatically.
+
+`src/config/events/db-events.ts` and `src/hooks/useAllEvents.ts` carry the native topic binding; they never inherit Wedium's topic key. `src/pages/EventGo.tsx` passes the native event into the shared discussion, including its dates and phase. Missing bindings show a notice, never a global question or simulation. Embedded historic demos keep their existing behavior. Landing pages remain manual.
+
+The native question also feeds the featured start-page label and the event's Fake tool. Native participation uses `is_event_participant` for the signed-in user and specific event, without the historic admin bypass. `guard_native_event_write` blocks real opinion/chat/message writes outside the live date window or without membership, including direct table and security-definer RPC paths. Admin-created fake-node opinions are the narrowly scoped exception. Historical events keep their previous runtime.
+
+Regression: `scripts/test-native-event.py` exercises the actual admin dialog, two topic bindings, duplicate rollback, anonymous denial, native draft/future/ended write denial and event-local membership rejection, then removes its created rows. Positive native participant posting is not covered by this check.

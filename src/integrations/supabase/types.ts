@@ -2032,6 +2032,16 @@ export type Database = {
         }
         Returns: string
       }
+      create_event_with_question: {
+        Args: {
+          p_ends_at?: string
+          p_question: string
+          p_slug: string
+          p_starts_at?: string
+          p_title: string
+        }
+        Returns: string
+      }
       delete_bot_opinion: { Args: { _topic_id: string }; Returns: undefined }
       delete_email: {
         Args: { message_id: number; queue_name: string }
@@ -2187,6 +2197,7 @@ export type Database = {
         Args: { chat_id: string; checking_user_id: string }
         Returns: boolean
       }
+      is_event_participant: { Args: { p_slug: string }; Returns: boolean }
       is_open_topic: { Args: { _topic_id: string }; Returns: boolean }
       is_post_reopen_chat: { Args: { _chat_id: string }; Returns: boolean }
       is_post_reopen_opinion: {

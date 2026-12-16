@@ -41,3 +41,5 @@
 - Event user administration uses `EventUserManagement` over unified IDs; native destructive actions go only through admin-only `event-user-admin`, while historic mail actions retain their scoped APIs, so every event shares UI without weakening compatibility.
 - Keep TT controllers mounted across views to keep UI state.
 - `/` takes its question only from `featured_event_slug` and votes only via `question-vote`, so no unrelated topic or early result shows.
+
+- Native events bind their own topic through `events.config.topic_short_code`; creation is atomic in `create_event_with_question`, so native routes never inherit a historic global topic.

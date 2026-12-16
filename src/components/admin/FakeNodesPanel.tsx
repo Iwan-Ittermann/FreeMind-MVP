@@ -11,23 +11,26 @@ import { useAppSetting, useUpdateAppSetting } from '@/hooks/useAppSettings';
 import { useCreateFakeNode, useDeleteFakeNode, useFakeNodes } from '@/hooks/useFakeNodes';
 
 /** Resolves the event's single topic from its app_settings short-code key. */
-function useEventTopic(settingKey?: string) {
+function useEventTopic(settingKey?: string, shortCode?: string) {
   return useQuery({
-    queryKey: ['event-topic', settingKey],
-    enabled: !!settingKey,
+    queryKey: ['event-topic', settingKey, shortCode],
+    enabled: !!settingKey || !!shortCode,
     queryFn: async () => {
-      const { data: setting } = await supabase.from('app_settings').select('value').eq('key', settingKey!).maybeSingle();
-      if (!setting?.value) return null;
-      const { data: topic } = await supabase.from('topics').select('id, title').eq('short_code', setting.value).maybeSingle();
+      const { data: setting, error: settingError } = settingKey ? await supabase.from('app_settings').select('value').eq('key', settingKey).maybeSingle() : { data: null, error: null };
+      if (settingError) throw settingError;
+      const code = shortCode || setting?.value;
+      if (!code) return null;
+      const { data: topic, error } = await supabase.from('topics').select('id, title').eq('short_code', code).maybeSingle();
+      if (error) throw error;
       return topic ?? null;
     },
   });
 }
 
 /** Fake nodes of exactly one event topic: AI batch generation, manual add, single delete. */
-export function FakeNodesPanel({ topicSettingKey }: { topicSettingKey?: string }) {
+export function FakeNodesPanel({ topicSettingKey, topicShortCode }: { topicSettingKey?: string; topicShortCode?: string }) {
   const { t, i18n } = useTranslation();
-  const { data: topic, isLoading } = useEventTopic(topicSettingKey);
+  const { data: topic, isLoading } = useEventTopic(topicSettingKey, topicShortCode);
   if (isLoading) return <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />;
   if (!topic) return <p className="text-sm text-muted-foreground">{t('admin.fake.noTopic')}</p>;
   return <TopicFakeNodes topicId={topic.id} title={topic.title} language={i18n.language.startsWith('en') ? 'en' : 'de'} />;

@@ -86,3 +86,6 @@ Status line (signed in · event / guest read-only); signed in: device passphrase
 - Archive question labels now prefer the actual topic bound by each event’s topic setting, not mutable event text (`src/hooks/useFeaturedEvent.ts`, regression tests alongside it). Featured-question behavior is unchanged.
 
 Newsletter check 2026-12-16: email-only submission saved and displayed successfully. Latest owner notification was not sent (`recipient_suppressed`: earlier bounce/spam); stored submissions remain available in admin. No suppression bypass was added.
+
+## Native question binding (2026-12-16)
+Dashboard creation now atomically creates its own topic with `create_event_with_question`. Event name and discussion question are separate; `events.config.topic_short_code` binds native discussions and Fake tools. Native `/:slug/go` uses the event dates/phase and never the global real-topic fallback. The featured label uses the native question. `is_event_participant` and `guard_native_event_write` enforce event-local participation. Existing unbound drafts remain unbound and show a notice; historic discussion resolution remains unchanged.

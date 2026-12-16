@@ -7,12 +7,12 @@ import { isDemoSession } from '@/lib/demo-session';
  * Returns true iff the current auth user is in public.event_participants
  * or has the admin role. Unauthenticated users are never verified.
  */
-export function useIsVerified() {
+export function useIsVerified(eventSlug?: string) {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.id ?? null;
 
   const query = useQuery({
-    queryKey: ['is-verified', uid],
+    queryKey: ['is-verified', uid, eventSlug],
     enabled: !!uid && !isDemoSession(),
     staleTime: 60_000,
     refetchOnWindowFocus: false,
@@ -20,6 +20,11 @@ export function useIsVerified() {
     placeholderData: (prev) => prev,
     queryFn: async (): Promise<boolean> => {
       if (!uid) return false;
+      if (eventSlug) {
+        const { data, error } = await supabase.rpc('is_event_participant', { p_slug: eventSlug });
+        if (error) throw error;
+        return !!data;
+      }
       const { data: participant } = await supabase
         .from('event_participants')
         .select('user_id')

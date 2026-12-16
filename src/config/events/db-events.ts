@@ -7,6 +7,7 @@ export interface EventRow {
   phase: string;
   starts_at: string | null;
   ends_at: string | null;
+  config?: unknown;
 }
 
 export const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,39}$/;
@@ -22,8 +23,12 @@ export function validateSlug(slug: string, existing: string[]): string | null {
 /** Builds a full config for a dashboard-created event with its own text scope and routes. */
 export function rowToEvent(row: EventRow): EventConfig {
   const base = EVENTS.find((e) => e.slug === 'wedium')!;
+  const config = row.config && typeof row.config === 'object' && !Array.isArray(row.config) ? row.config as Record<string, unknown> : {};
   return {
     ...base,
+    topicSettingKey: undefined,
+    topicShortCode: typeof config.topic_short_code === 'string' ? config.topic_short_code : undefined,
+    question: typeof config.question === 'string' ? config.question : undefined,
     slug: row.slug,
     title: row.title,
     textScope: row.slug,

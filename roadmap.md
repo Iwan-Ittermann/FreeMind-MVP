@@ -243,3 +243,8 @@ Siehe [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) (Rest-Aufräumen nur dokumentie
 - [x] Kontaktadresse im Fußbereich und Impressum als JPG
 - [x] Deutsch/Englisch, Handy/Desktop und echte Newsletter-Einsendung geprüft; Testeintrag entfernt
 - [ ] Besitzer-Benachrichtigung: jüngster Newsletter-Test vom Maildienst wegen früherem Bounce/Spam unterdrückt; Einträge bleiben im Admin gespeichert, keine Umgehung der Sperre
+
+## Eigene Frage beim Event-Anlegen (16. Dezember 2026)
+- [x] Event-Titel und Diskussionsfrage getrennt erfassen, gemeinsam speichern und Wochengewinner übernehmen
+- [x] Neue Events mit eigener Frage an Diskussion, Fake-Werkzeug und Startseite anbinden; historische Abläufe erhalten
+- [x] Dialog, zwei getrennte Diskussionen, atomare Speicherung, Fake-Werkzeug und Zugangssperren im Browser geprüft; Testdaten entfernt

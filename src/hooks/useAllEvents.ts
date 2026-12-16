@@ -7,7 +7,7 @@ export function useAllEvents() {
   return useQuery({
     queryKey: ['all-events'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('events').select('slug, title, phase, starts_at, ends_at').order('created_at');
+      const { data, error } = await supabase.from('events').select('slug, title, phase, starts_at, ends_at, config').order('created_at');
       if (error) throw error;
       return mergeEvents((data ?? []) as EventRow[]);
     },

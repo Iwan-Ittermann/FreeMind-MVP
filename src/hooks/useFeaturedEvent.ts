@@ -26,6 +26,7 @@ function useEventQuestions() {
 }
 
 export function eventQuestion(event: EventConfig, texts: Record<string, string>, lang: 'de' | 'en', archiveTopicTitles?: Record<string, string>): string {
+  if (event.phase) return event.question || event.title;
   // Archived discussions must describe their actual bound topic, not a later event text.
   if (archiveTopicTitles && event.topicSettingKey && archiveTopicTitles[event.topicSettingKey]) return archiveTopicTitles[event.topicSettingKey];
   const scope = event.textScope ?? event.slug;

@@ -1,3 +1,4 @@
+import type { EventConfig } from '@/config/events/types';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useEventPhaseSettings } from '@/hooks/useEventPhaseSettings';
@@ -19,10 +20,10 @@ export type EventTopicRole = 'test' | 'real' | 'sandbox' | 'archive' | 'sim' | '
  *  - `real`    → the configured event question; falls back to the test topic
  *    while no real question is configured yet.
  */
-export function useEventTopic(role: EventTopicRole) {
+export function useEventTopic(role: EventTopicRole, event?: EventConfig) {
   const { data: config, isLoading: configLoading } = useEventPhaseSettings();
   const shortCode =
-    role === 'test'
+    event?.phase ? event.topicShortCode ?? null : role === 'test'
       ? config?.testShortCode ?? null
       : role === 'sandbox'
         ? config?.sandboxShortCode ?? null
@@ -52,6 +53,7 @@ export function useEventTopic(role: EventTopicRole) {
   return {
     topic: query.data ?? null,
     isLoading: configLoading || (!!shortCode && query.isPending),
-    config: config ?? null,
+    error: query.error,
+    config: config && event?.phase ? { ...config, realShortCode: event.topicShortCode ?? null, discussionOpenAt: event.timeline.startsAt ? new Date(event.timeline.startsAt) : null, discussionEndAt: event.timeline.endsAt ? new Date(`${event.timeline.endsAt}T23:59:59.999Z`) : null } : config ?? null,
   };
 }

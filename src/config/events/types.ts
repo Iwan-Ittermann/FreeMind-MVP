@@ -32,6 +32,9 @@ export interface EventConfig {
   textScope: EventTextScope;
   /** app_settings key holding the short code of the event's single topic. */
   topicSettingKey?: string;
+  /** Native event topic, stored in events.config; no legacy fallback. */
+  topicShortCode?: string;
+  question?: string;
   routes: { landing: string; discussion: string; confirm?: string; admin: string };
   /** Shown/edited via app_settings; these are fallbacks only. */
   timeline: { startsAt?: string; endsAt?: string };

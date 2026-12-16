@@ -1,3 +1,4 @@
+import { useAllEvents } from '@/hooks/useAllEvents';
 import { useEventPhaseSettings } from '@/hooks/useEventPhaseSettings';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
@@ -19,7 +20,9 @@ export default function EventGo() {
   const wediumPresentation = presentationSlug === 'wedium';
   // Dataset choice only applies to the embedded freemind player; /go and every Wedium view show the AI simulation.
   const dataset = embedded && !wediumPresentation && params.get('dataset') === 'august' ? 'august' : 'social';
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const events = useAllEvents();
+  const nativeEvent = events.data?.find(e => e.slug === slug && !!e.phase);
   const lang = params.get('lang');
   const [embedInteractive, setEmbedInteractive] = useState(false);
   // /go defaults to the eye artwork, but the gear-menu toggle must keep working.
@@ -59,8 +62,9 @@ export default function EventGo() {
     });
   }, [magicPhrase, queryClient, i18n]);
   const { data: config, isLoading } = useEventPhaseSettings();
-  if (isLoading || !config || magicBusy) return <div className="fixed inset-0 bg-background" aria-busy="true" />;
+  if (isLoading || events.isLoading || !config || magicBusy) return <div className="fixed inset-0 bg-background" aria-busy="true" />;
   // Only embeds (and setups without a real topic) show the showcase sim; before start the real topic shows its lock screen.
-  const preview = embedded || !config.realShortCode;
-  return <Discussion key={preview ? `event-preview-${dataset}` : 'event-live'} simDataset={dataset} mode={preview ? 'sim' : 'real'} eventPreview={preview} embedded={embedded} embedInteractive={embedInteractive} presentationSlug={presentationSlug} />;
+  if (events.error || (nativeEvent && !nativeEvent.topicShortCode)) return <div role="alert" className="min-h-screen bg-background text-foreground p-8">{t('admin.fake.noTopic')}</div>;
+  const preview = !nativeEvent && (embedded || !config.realShortCode);
+  return <Discussion key={nativeEvent?.slug ?? (preview ? `event-preview-${dataset}` : 'event-live')} nativeEvent={nativeEvent} simDataset={dataset} mode={preview ? 'sim' : 'real'} eventPreview={preview} embedded={embedded} embedInteractive={embedInteractive} presentationSlug={presentationSlug} />;
 }

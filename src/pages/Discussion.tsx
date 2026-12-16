@@ -1,3 +1,4 @@
+import type { EventConfig } from '@/config/events/types';
 import { useParams } from 'react-router-dom';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -59,7 +60,7 @@ import { isDemoSession, resetDemoSession, setDemoSession } from '@/lib/demo-sess
  * Single-topic mobile UI. This build is locked to the Helsinki event topic (7mm9);
  * multi-topic swipe/loop logic has been removed.
  */
-export default function TT({ mode = 'real', eventPreview = false, embedded = false, embedInteractive = false, presentationSlug, simDataset = 'social', graphBackground }: { simDataset?: SimDataset; mode?: 'real' | 'sandbox' | 'archive' | 'sim'; eventPreview?: boolean; embedded?: boolean; embedInteractive?: boolean; presentationSlug?: string; graphBackground?: TTBackgroundStyle }) {
+export default function TT({ mode = 'real', eventPreview = false, embedded = false, embedInteractive = false, presentationSlug, simDataset = 'social', graphBackground, nativeEvent }: { nativeEvent?: EventConfig; simDataset?: SimDataset; mode?: 'real' | 'sandbox' | 'archive' | 'sim'; eventPreview?: boolean; embedded?: boolean; embedInteractive?: boolean; presentationSlug?: string; graphBackground?: TTBackgroundStyle }) {
   // Simulations run on an in-memory visitor: no account, nothing saved. Set before any hook reads it.
   setDemoSession(mode === 'sim');
   useEffect(() => {
@@ -70,26 +71,26 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user, loading: authLoading } = useAuth();
-  const { isVerified } = useIsVerified();
+  const { isVerified } = useIsVerified(nativeEvent?.slug);
   const isMobile = useIsMobile();
-  const { topic, isLoading: topicLoading, config: eventConfig } = useEventTopic(mode === 'sim' && simDataset === 'august' ? 'sim-august' : mode);
-  const { phase, gated: phaseGated, now } = useEventPhase(eventConfig);
+  const { topic, isLoading: topicLoading, error: topicError, config: eventConfig } = useEventTopic(mode === 'sim' && simDataset === 'august' ? 'sim-august' : mode, nativeEvent);
+  const { phase, gated: phaseGated, now } = useEventPhase(eventConfig, nativeEvent?.phase);
   const { arrowMode } = useArrowModePref();
   // Time phases apply to the real question only.
   // Partner demo accounts (password-gated) may use the event topic before it opens.
   const demoAccess = useDemoAccess();
-  const gated = mode === 'real' && phaseGated && !demoAccess;
+  const gated = mode === 'real' && phaseGated && (!demoAccess || !!nativeEvent);
   const isSandbox = mode === 'sandbox';
   const [sandboxGateClosed, setSandboxGateClosed] = useState(false);
   const isArchive = mode === 'archive';
   const isSim = mode === 'sim';
-  const presentation = resolveDiscussionPresentation(presentationSlug);
+  const presentation = nativeEvent ?? resolveDiscussionPresentation(presentationSlug);
   const wediumPresentation = presentation.presentation === 'wedium';
   const partnerLink = presentation.links?.partner;
   // The August archive can be reopened as a second playground: writable for
   // everyone, while everything created during the event stays frozen server-side.
   const archiveOpen = isArchive && !!eventConfig?.archiveOpen;
-  const readOnly = isArchive && !archiveOpen;
+  const readOnly = (isArchive && !archiveOpen) || nativeEvent?.phase === 'ended';
   const isPlayground = isSandbox || archiveOpen || isSim;
   const activeTopicId = topic?.id ?? '';
   const activeTopicTitle = topic?.title ?? '...';
@@ -278,6 +279,8 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
     ownOpinionKnown, hasTopic: !!activeTopicId, readOnly, isSim, isPlayground, sandboxGateClosed,
     gated, phase, isVerified, hasOwnOpinion, mode, passphraseLoginEnabled: PASSPHRASE_LOGIN_ENABLED,
   });
+
+  if (nativeEvent && (topicError || (!topicLoading && !topic))) return <div role="alert" className="min-h-screen bg-background text-foreground p-8">{t('admin.fake.noTopic')}</div>;
 
   return (
     <ReadOnlyProvider value={readOnly}>

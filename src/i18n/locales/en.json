@@ -627,6 +627,7 @@
       "create": "New event",
       "createTitle": "Create new event",
       "title": "Title",
+      "question": "Discussion question",
       "slug": "Short name (for address)",
       "startsAt": "Start",
       "endsAt": "End",

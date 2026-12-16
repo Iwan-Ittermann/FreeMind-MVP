@@ -121,7 +121,7 @@ export default function EventAdmin() {
               <EventUserManagement slug={slug} signups={data.signups} participants={data.participants} sends={data.sends} channels={data.channels} onRefresh={() => refetch()} />
             </TabsContent>
             <TabsContent value="mails"><EventMailOverview campaigns={view.campaigns} /></TabsContent>
-            <TabsContent value="fake"><div className="max-w-2xl"><FakeNodesPanel topicSettingKey={ev.topicSettingKey} /></div></TabsContent>
+            <TabsContent value="fake"><div className="max-w-2xl"><FakeNodesPanel topicSettingKey={ev.topicSettingKey} topicShortCode={ev.topicShortCode} /></div></TabsContent>
             <TabsContent value="theme"><div role="alert" className="mb-4 flex gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"><AlertTriangle className="h-4 w-4 shrink-0" />{t('admin.eventAdmin.globalWarning')}</div><ThemePanel /></TabsContent>
             <TabsContent value="tutorial"><div className="max-w-2xl"><div role="alert" className="mb-4 flex gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"><AlertTriangle className="h-4 w-4 shrink-0" />{t('admin.eventAdmin.globalWarning')}</div><TutorialSettingsPanel /></div></TabsContent>
           </Tabs>
