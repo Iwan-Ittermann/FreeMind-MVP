@@ -27,6 +27,7 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 | 2026-12-08 | pass | Legacy admin pages replaced by declarative `EventToolsPanel`; old admin routes redirect to `/admin/:slug`. Focused Vitest, docs audit and browser check of the tools tab. |
 | 2026-12-08 | pass | Admin-only PDS status and content-free test client documented. Four Deno tests, 21 focused Vitest tests, typecheck, docs audit and signed-in browser status pass; forged caller gets 403. Live identity creation remains blocked by PDS 401 at invite creation; no account/content/outbox row created. |
 | 2026-12-08 | pass | PDS admin secret corrected and generated test-handle length fixed. Five Deno tests pass; live invite creation, account creation, password sign-in and `getSession` succeed. One `atproto-test` identity exists, zero outbox rows, global publication switch remains `false`. |
+| 2026-12-16 | pass | Router-aware per-event theme/background settings and shared admin panel documented. 23 focused Vitest tests and docs audit pass; browser verifies two events, fallback, realtime updates, no gear appearance control, mobile layout and unchanged start-page default. QA rows removed. |
 
 ### Documentation grading, 2026-12-06
 | Document | Grade | Evidence / correction |

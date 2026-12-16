@@ -601,6 +601,20 @@
       "courtCaseActivated": "Gerichtsfall aktiviert",
       "failedToApprove": "Gerichtsfall konnte nicht genehmigt werden"
     },
+    "theme": {
+      "defaultTab": "Darstellung",
+      "eventTitle": "Event-Darstellung",
+      "eventDescription": "Theme und Hintergrund gelten nur für dieses Event.",
+      "defaultTitle": "Standard-Darstellung",
+      "defaultDescription": "Gilt für Seiten und Events ohne eigene Auswahl.",
+      "theme": "Theme",
+      "background": "Graph-Hintergrund",
+      "inherit": "Standard übernehmen",
+      "eye": "Auge",
+      "cosmos": "Kosmos",
+      "updated": "Darstellung gespeichert",
+      "updateFailed": "Darstellung konnte nicht gespeichert werden"
+    },
     "tutorialSteps": {
       "title": "Anleitung (Tutorial)",
       "add": "Schritt hinzufügen",
@@ -1041,7 +1055,6 @@
     "respectUnlockHint": "Nach je einer Nachricht von beiden freigeschaltet",
     "restartTour": "Anleitung starten",
     "backgroundToggle": "Hintergrund: Kosmos",
-    "backgroundToggleEye": "Hintergrund: Auge",
     "arrowModeToggle": "Chats als Pfeile zeigen",
     "onboarding": {
       "chatStep": "Jetzt kannst du mit ihnen chatten. Klick auf \"Diskutieren\"",

@@ -9,7 +9,7 @@ All visual themes stay in the codebase for future event selection via `graph.vis
 | Arcane | `src/themes/arcane` | `src/assets/arcane` | Transparent PNG towers/runes; fantasy metaphor. |
 | Wedium | presentation context + `src/assets/wedium-people` | `src/assets/wedium-graph-disc.webp.asset.json` | 20 rings, hashed person icons per node, own node painted last. |
 
-Current selection: `active_theme` app setting via `src/components/admin/ThemePanel.tsx` (main topic); registry-wide `graph.visuals` selection remains a refactoring step.
+Current selection: `FreeMindThemeProvider` resolves the explicit event from the current path. `active_theme` and `active_background` are the defaults; `<slug>_theme` and `<slug>_background` override them per event. Empty or invalid event values inherit the default. Admins edit defaults in `/admin` → Appearance and event values in `/admin/<slug>` → Theme through the shared `src/components/admin/ThemePanel.tsx`. Changes reload through the existing `app_settings` realtime channel. The gear menu has no theme/background control and the old per-device `tt-bg-style` preference is no longer read. Wedium's dedicated `wedium-rings` presentation remains controlled by `graph.visuals`.
 
 Learnings worth keeping:
 - Shared features (YOU/online badges, speech bubbles) live in the shared layer, not per theme, so a new theme only draws nodes, edges and zones.

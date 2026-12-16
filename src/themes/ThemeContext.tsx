@@ -1,21 +1,41 @@
 import { createContext, useContext, useMemo, useEffect, useState, useCallback, type ReactNode } from 'react';
-import { useAppSetting } from '@/hooks/useAppSettings';
-import { supabase } from '@/integrations/supabase/client';
+import { useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
+import { useAppSetting } from '@/hooks/useAppSettings';
+import { useAllEvents } from '@/hooks/useAllEvents';
+import { supabase } from '@/integrations/supabase/client';
+import { EVENTS } from '@/config/events/registry';
+import { resolveBackground, type TTBackgroundStyle } from '@/lib/graph-background';
+import { resolveTheme } from './resolve';
+import { eventSlugForThemePath } from './theme-path';
 import type { ThemeName } from './types';
 
 interface ThemeContextValue {
   theme: ThemeName;
+  background: TTBackgroundStyle;
   hidePendingEdges: boolean;
   setHidePendingEdges: (v: boolean) => void;
 }
 
-const ThemeContext = createContext<ThemeContextValue>({ theme: 'classic', hidePendingEdges: false, setHidePendingEdges: () => {} });
+const ThemeContext = createContext<ThemeContextValue>({
+  theme: 'nebula',
+  background: 'cosmos',
+  hidePendingEdges: false,
+  setHidePendingEdges: () => {},
+});
 
 const THEME_CLASSES = ['theme-classic', 'theme-city', 'theme-arcane', 'theme-signal', 'theme-nebula'];
 
 export function FreeMindThemeProvider({ children }: { children: ReactNode }) {
-  const { data: setting } = useAppSetting('active_theme');
+  const { pathname } = useLocation();
+  const { data: allEvents } = useAllEvents();
+  const slug = eventSlugForThemePath(pathname, allEvents ?? EVENTS);
+  const eventThemeKey = slug ? `${slug}_theme` : '';
+  const eventBackgroundKey = slug ? `${slug}_background` : '';
+  const { data: defaultThemeSetting } = useAppSetting('active_theme');
+  const { data: defaultBackgroundSetting } = useAppSetting('active_background');
+  const { data: eventThemeSetting } = useAppSetting(eventThemeKey);
+  const { data: eventBackgroundSetting } = useAppSetting(eventBackgroundKey);
   const queryClient = useQueryClient();
 
   const [hidePendingEdges, setHidePendingEdgesState] = useState(() => {
@@ -28,27 +48,20 @@ export function FreeMindThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const keys = ['active_theme', 'active_background', eventThemeKey, eventBackgroundKey].filter(Boolean);
     const channel = supabase
       .channel(`theme-sync-${Date.now()}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, () => {
-        queryClient.refetchQueries({ queryKey: ['appSetting', 'active_theme'] });
+        keys.forEach((key) => queryClient.refetchQueries({ queryKey: ['appSetting', key] }));
       })
       .subscribe();
     return () => { supabase.removeChannel(channel); };
-  }, [queryClient]);
+  }, [queryClient, eventThemeKey, eventBackgroundKey]);
 
-  const resolvedFromSetting: ThemeName = !setting
-    ? 'signal'
-    : setting.value === 'city' ? 'city'
-    : setting.value === 'arcane' ? 'arcane'
-    : setting.value === 'signal' ? 'signal'
-    : setting.value === 'nebula' ? 'nebula'
-    : 'classic';
+  const theme = resolveTheme(eventThemeSetting?.value, defaultThemeSetting?.value);
+  const background = resolveBackground(eventBackgroundSetting?.value, defaultBackgroundSetting?.value);
 
-  // Helsinki event build defaults to nebula unless admin explicitly picked something else.
-  const theme: ThemeName = !setting ? 'nebula' : resolvedFromSetting;
-
-  // Apply theme class to <body> so CSS variable overrides (e.g. .theme-nebula) cascade.
+  // Apply theme class to <body> so CSS variable overrides cascade through the whole page.
   useEffect(() => {
     const body = document.body;
     THEME_CLASSES.forEach((c) => body.classList.remove(c));
@@ -56,12 +69,19 @@ export function FreeMindThemeProvider({ children }: { children: ReactNode }) {
     return () => { body.classList.remove(`theme-${theme}`); };
   }, [theme]);
 
-  const value = useMemo<ThemeContextValue>(() => ({ theme, hidePendingEdges, setHidePendingEdges }), [theme, hidePendingEdges, setHidePendingEdges]);
+  const value = useMemo<ThemeContextValue>(
+    () => ({ theme, background, hidePendingEdges, setHidePendingEdges }),
+    [theme, background, hidePendingEdges, setHidePendingEdges],
+  );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useFreeMindTheme(): ThemeName {
   return useContext(ThemeContext).theme;
+}
+
+export function useGraphBackground(): TTBackgroundStyle {
+  return useContext(ThemeContext).background;
 }
 
 export function useHidePendingEdges() {

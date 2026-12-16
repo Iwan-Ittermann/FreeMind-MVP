@@ -6,7 +6,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { forgetDevicePassphrase } from '@/lib/device-passphrase';
 import { useArrowModePref } from '@/hooks/useArrowModePref';
-import { useBackgroundPref } from '@/hooks/useBackgroundPref';
 import { useStreamSpiralPref } from '@/hooks/useStreamSpiralPref';
 import { type NotificationFilters, getGlobalFilters, setGlobalFilters, getPrefs, setPrefs } from '@/lib/tt-notification-prefs';
 import { clearDemoAccess } from '@/components/tt/TTDemoAccessPanel';
@@ -21,7 +20,6 @@ export function useTTHeaderController({ notifications = [], activeTopicId }: TTH
   const { t } = useTranslation();
   const { user } = useAuth();
   const { arrowMode, setArrowMode } = useArrowModePref();
-  const { bgStyle, setBgStyle } = useBackgroundPref();
   const { showStreamSpiral, toggleStreamSpiral } = useStreamSpiralPref();
   const [accountOpen, setAccountOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
@@ -191,7 +189,7 @@ export function useTTHeaderController({ notifications = [], activeTopicId }: TTH
     }
   };
 
-  return { wedium, deleteBusy, setDeleteBusy, t, user, arrowMode, setArrowMode, bgStyle, setBgStyle, showStreamSpiral, toggleStreamSpiral, accountOpen, setAccountOpen, bellOpen, setBellOpen, filtersOpen, setFiltersOpen, showLogin, setShowLogin, filters, subscribedHere, digestOptIn, digestBusy, accountRef, bellRef, bellDropdownRef, accountDropdownRef, hasUnread, toggleSubscribeHere, toggleDigestOptIn, handleSignOut, toggleFilter, pushStatus, pushBusy, togglePush };
+  return { wedium, deleteBusy, setDeleteBusy, t, user, arrowMode, setArrowMode, showStreamSpiral, toggleStreamSpiral, accountOpen, setAccountOpen, bellOpen, setBellOpen, filtersOpen, setFiltersOpen, showLogin, setShowLogin, filters, subscribedHere, digestOptIn, digestBusy, accountRef, bellRef, bellDropdownRef, accountDropdownRef, hasUnread, toggleSubscribeHere, toggleDigestOptIn, handleSignOut, toggleFilter, pushStatus, pushBusy, togglePush };
 }
 
 export type TTHeaderController = ReturnType<typeof useTTHeaderController>;

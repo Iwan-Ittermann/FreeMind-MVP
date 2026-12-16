@@ -1,5 +1,5 @@
 import cosmosBg from '@/assets/tt-cosmos-bg.jpg';
-import type { TTBackgroundStyle } from '@/hooks/useBackgroundPref';
+import type { TTBackgroundStyle } from '@/lib/graph-background';
 
 interface TTBackgroundProps {
   /** Hue rotation 0-360 to differentiate topics. Default 0. */

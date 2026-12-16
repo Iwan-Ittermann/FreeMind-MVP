@@ -12,6 +12,7 @@ import { AuditLogTable } from '@/components/moderation/AuditLogTable';
 import { EventsOverviewPanel } from '@/components/admin/EventsOverviewPanel';
 import { WeeklyQuestionPanel } from '@/components/admin/WeeklyQuestionPanel';
 import { ContactSubmissionsPanel } from '@/components/admin/ContactSubmissionsPanel';
+import { ThemePanel } from '@/components/admin/ThemePanel';
 import { AuthDialog } from '@/components/AuthDialog';
 import { useReports } from '@/hooks/useReports';
 import { useGrantAdminRole, useIsAdmin } from '@/hooks/useAdminRole';
@@ -172,6 +173,10 @@ export default function Admin() {
                     <CircleDot className="w-4 h-4 mr-1" />
                     {t('admin.weekly.tab')}
                   </TabsTrigger>
+                  <TabsTrigger value="appearance" className="flex-shrink-0">
+                    <Palette className="w-4 h-4 mr-1" />
+                    {t('admin.theme.defaultTab')}
+                  </TabsTrigger>
                   <TabsTrigger value="reporting" className="relative flex-shrink-0">
                     <AlertTriangle className="w-4 h-4 mr-1" />
                     Reporting
@@ -194,6 +199,7 @@ export default function Admin() {
                 <TabsContent value="weekly">
                   <WeeklyQuestionPanel />
                 </TabsContent>
+                <TabsContent value="appearance"><ThemePanel /></TabsContent>
                 <TabsContent value="contact"><ContactSubmissionsPanel /></TabsContent>
 
 

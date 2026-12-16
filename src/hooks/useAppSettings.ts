@@ -9,9 +9,10 @@ export interface AppSetting {
   updated_at: string;
 }
 
-export function useAppSetting(key: string) {
+export function useAppSetting(key: string, enabled = true) {
   return useQuery({
     queryKey: ['appSetting', key],
+    enabled: enabled && !!key,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('app_settings')

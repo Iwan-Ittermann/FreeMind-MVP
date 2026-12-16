@@ -8,7 +8,6 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: null }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: vi.fn(), auth: { signOut: vi.fn() } } }));
 vi.mock('@/hooks/useArrowModePref', () => ({ useArrowModePref: () => ({ arrowMode: false, setArrowMode: vi.fn() }) }));
-vi.mock('@/hooks/useBackgroundPref', () => ({ useBackgroundPref: () => ({ bgStyle: 'cosmos', setBgStyle: vi.fn() }) }));
 vi.mock('@/hooks/useStreamSpiralPref', () => ({ useStreamSpiralPref: () => ({ showStreamSpiral: false, toggleStreamSpiral: vi.fn() }) }));
 vi.mock('@/components/tt/TTDemoAccessPanel', () => ({ clearDemoAccess: vi.fn() }));
 vi.mock('@/contexts/DiscussionPresentationContext', () => ({ useWediumPresentation: () => false }));

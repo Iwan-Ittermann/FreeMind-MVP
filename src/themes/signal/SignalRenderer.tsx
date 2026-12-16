@@ -11,7 +11,7 @@ import { useHidePendingEdges } from '../ThemeContext';
 import { TTLandmarks, getTTLevelRadii } from '@/lib/tt-layout';
 import { SignalChatArrows } from './SignalChatArrows';
 import type { ChatArrow } from '@/hooks/useChatArrows';
-import { useBackgroundPref } from '@/hooks/useBackgroundPref';
+import { useGraphBackground } from '../ThemeContext';
 import type { SpiralPoint } from '@/lib/stream-spiral';
 import { SPIRAL_MAX_R, STREAM_ARM_COUNT, STREAM_ARM_TURNS, spiralArmPosition } from '@/lib/stream-spiral';
 import { useGraphVisuals } from '@/contexts/DiscussionPresentationContext';
@@ -74,7 +74,7 @@ export function SignalRenderer({
 }: SignalRendererProps) {
   const wedium = useGraphVisuals().background === 'wedium-rings';
   const nodeMap = useMemo(() => new Map(nodes.map(n => [n.id, n])), [nodes]);
-  const { bgStyle } = useBackgroundPref();
+  const bgStyle = useGraphBackground();
   const [hidePendingEdges] = useHidePendingEdges();
 
 

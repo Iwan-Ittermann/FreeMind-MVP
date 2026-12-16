@@ -55,6 +55,8 @@ Without a slug the standalone showcase simulation config (`src/config/simulation
 `src/lib/graph-algorithms` (only `disagreement-polar` is implemented; others fall back).
 `playback` on `EventConfig` is reserved for a planned read-only replay of ended events.
 
+Theme and standard graph background are resolved by the router-aware `FreeMindThemeProvider`: `active_theme` / `active_background` supply the default, while `<slug>_theme` / `<slug>_background` override them for explicit event and event-admin paths. Empty or invalid event values inherit the default. `/admin` edits the defaults and `/admin/<slug>` edits one event; visitors have no theme/background control in the gear menu. Wedium keeps its dedicated ring presentation from `graph.visuals`.
+
 ## Start page: current question and weekly vote
 
 - `/` (`src/pages/Landing.tsx`, sections in `src/components/landing/`) is not an event landing page. It shows the event named in `app_settings.featured_event_slug` as the current question (set in `/admin` → Wochenfrage); without that label it shows only the vote and never falls back to another event.

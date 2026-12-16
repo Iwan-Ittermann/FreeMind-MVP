@@ -52,7 +52,7 @@ import { TTRegisterPrompt } from '@/components/tt/discussion/TTRegisterPrompt';
 import { DiscussionPresentationContext, resolveDiscussionPresentation } from '@/contexts/DiscussionPresentationContext';
 import wediumScreenBg from '@/assets/wedium-screen-bg.webp.asset.json';
 import wediumGraphDisc from '@/assets/wedium-graph-disc.webp.asset.json';
-import type { TTBackgroundStyle } from '@/hooks/useBackgroundPref';
+import type { TTBackgroundStyle } from '@/lib/graph-background';
 import { isDemoSession, resetDemoSession, setDemoSession } from '@/lib/demo-session';
 
 

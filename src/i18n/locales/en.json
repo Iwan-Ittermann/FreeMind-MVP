@@ -601,6 +601,20 @@
       "courtCaseActivated": "Court case activated",
       "failedToApprove": "Failed to approve court case"
     },
+    "theme": {
+      "defaultTab": "Appearance",
+      "eventTitle": "Event appearance",
+      "eventDescription": "Theme and background apply only to this event.",
+      "defaultTitle": "Default appearance",
+      "defaultDescription": "Applies to pages and events without their own selection.",
+      "theme": "Theme",
+      "background": "Graph background",
+      "inherit": "Use default",
+      "eye": "Eye",
+      "cosmos": "Cosmos",
+      "updated": "Appearance saved",
+      "updateFailed": "Could not save appearance"
+    },
     "tutorialSteps": {
       "title": "Guide (tutorial)",
       "add": "Add step",
@@ -1041,7 +1055,6 @@
     "respectUnlockHint": "Unlocks after one message from each side",
     "restartTour": "Start guide",
     "backgroundToggle": "Background: Cosmos",
-    "backgroundToggleEye": "Background: Eye view",
     "arrowModeToggle": "Show chats as arrows",
     "onboarding": {
       "chatStep": "Now you can chat with them. Tap \"Discuss\"",

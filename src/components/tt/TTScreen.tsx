@@ -7,7 +7,8 @@ import { TTBackground } from './TTBackground';
 import { useTranslation } from 'react-i18next';
 import { GraphEdge, GraphNode } from '@/types/graph';
 import { useChatArrows } from '@/hooks/useChatArrows';
-import { useBackgroundPref, type TTBackgroundStyle } from '@/hooks/useBackgroundPref';
+import type { TTBackgroundStyle } from '@/lib/graph-background';
+import { useGraphBackground } from '@/themes/ThemeContext';
 import { useStreamFocus } from '@/hooks/useStreamFocus';
 import { useStreamSpiralPref } from '@/hooks/useStreamSpiralPref';
 import { useGraphVisuals } from '@/contexts/DiscussionPresentationContext';
@@ -60,7 +61,7 @@ function TTScreenInnerImpl({
     ...event,
     disagreement: event.disagreement ?? chatArrows?.find(arrow => arrow.fromOpinionId === event.sourceOpinionId && arrow.toOpinionId === event.targetOpinionId)?.givenDifference,
   })), [messageAnimations, chatArrows]);
-  const { bgStyle } = useBackgroundPref();
+  const bgStyle = useGraphBackground();
   const stream = useStreamFocus(topicId);
   const { showStreamSpiral } = useStreamSpiralPref();
 

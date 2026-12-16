@@ -15,7 +15,6 @@ export default function EventGo() {
   const [params] = useSearchParams();
   const eventSlug = slug && slug !== 'berlin' ? slug : undefined;
   const embedded = params.get('embed') === '1';
-  const standalone = !!eventSlug;
   const presentationSlug = eventSlug ?? (embedded && params.get('presentation') === 'wedium' ? 'wedium' : undefined);
   const wediumPresentation = presentationSlug === 'wedium';
   // Dataset choice only applies to the embedded freemind player; /go and every Wedium view show the AI simulation.
@@ -25,11 +24,6 @@ export default function EventGo() {
   const nativeEvent = events.data?.find(e => e.slug === slug && !!e.phase);
   const lang = params.get('lang');
   const [embedInteractive, setEmbedInteractive] = useState(false);
-  // /go defaults to the eye artwork, but the gear-menu toggle must keep working.
-  useState(() => {
-    if (embedded || standalone) return;
-    try { if (!localStorage.getItem('tt-bg-style')) localStorage.setItem('tt-bg-style', 'eye'); } catch { /* ignore */ }
-  });
   useEffect(() => {
     if (!embedded) return;
     const receive = (event: MessageEvent) => {

@@ -41,16 +41,16 @@ function AppContent() {
   useDynamicSiteTitle();
 
   return (
-    <>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
+    <BrowserRouter>
+      <FreeMindThemeProvider>
+        <Toaster />
+        <Sonner />
         <ErrorBoundary>
           <AppRoutes />
         </ErrorBoundary>
-      </BrowserRouter>
-      <VerificationDialog />
-    </>
+        <VerificationDialog />
+      </FreeMindThemeProvider>
+    </BrowserRouter>
   );
 }
 
@@ -111,13 +111,11 @@ function AppRoutes() {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <FreeMindThemeProvider>
-        <TutorialProvider>
-          <ChatTutorialProvider>
-            <AppContent />
-          </ChatTutorialProvider>
-        </TutorialProvider>
-      </FreeMindThemeProvider>
+      <TutorialProvider>
+        <ChatTutorialProvider>
+          <AppContent />
+        </ChatTutorialProvider>
+      </TutorialProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

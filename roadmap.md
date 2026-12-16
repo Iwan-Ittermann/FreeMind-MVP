@@ -204,7 +204,8 @@
 
 ## Admin-Aufräumen (8. Dezember 2026)
 - [x] /admin nur Events + Reporting; Fake/Theme/Tutorial nach /admin/:slug; Topics, Nodes, Danger entfernt
-- [ ] Theme/Tutorial pro Event speichern statt global
+- [x] Theme und Graph-Hintergrund pro Event mit Standardvererbung; keine Aussehensauswahl im Zahnrad; Live-Update, Mobil und zwei Events geprüft
+- [ ] Tutorial pro Event speichern statt global
 
 ## AT Protocol: eigener PDS und sicherer Testlauf (8. Dezember 2026)
 - [x] Eigenen PDS erreichen und Version/Handle-Domain auslesen

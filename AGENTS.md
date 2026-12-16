@@ -13,11 +13,12 @@
 - Reuse the message hook's simulation-topic detection for Enter-to-send overrides in both chat layouts, so real-topic mobile keyboard behavior stays unchanged.
 - Generate reading pauses in presentation seconds mapped to replay time, and serialize queued message flights per chat so catch-up batches cannot animate both sides simultaneously.
 - Discussions use `/:slug/go`; only wildcard/unknown-event redirects remain; before `discussion_open_at` the real topic shows a lock screen, no sim and no submission phase, so nobody sees an unrelated topic.
-- Render /wedium/go through the shared EventGo discussion in simulation-only presentation mode and pass route-specific background overrides without changing device preferences, so standalone and embedded views reuse one renderer.
+- Render /wedium/go through the shared EventGo discussion in simulation-only presentation mode and pass route-specific background overrides through the shared renderer, so standalone and embedded views reuse one renderer.
 - Measure graph text bubbles from rendered text before sizing their SVG container, so three lines fit.
 - Clamp flying text bubbles by full bubble size; serialize opinion reactions per giver in bounded lanes and share the five-step icons with the rating control, so batches stay visible without overlapping giver badges.
 - Embed the existing /go simulation in same-origin portrait iframes with explicit language/presentation params; preload after the first landing scroll and reveal controls via origin/source-validated parent messages, keeping one renderer and the sim topic isolated.
 - Discussion reads presentation/graph/links from event config via `DiscussionPresentationContext`; no slug means the standalone showcase-sim config, so design changes reach sim and events alike.
+- Resolve theme and standard graph background in the router-aware provider from `active_*` defaults and `<slug>_*` event overrides; the gear menu has no visitor override, so every open view follows the same admin setting.
 - Replay datasets (AI simulation, real August discussion) share one renderer and one sim-replay function, separated only by topic setting, persona slot range, cursor and lease, so a new dataset never needs a second player.
 - Simulation visitors act only through the in-memory demo session (`src/lib/demo-session.ts`): no account, no backend write, no browser storage of content, so the notice "posts are not saved" stays literally true.
 - Sim replay catch-up writes pending events in batched per-table inserts and only animates the last real minute, so page views reach the current frame in one fast call; dataset timing is retimed for visitor UX (scripts/sim-timeline/retime_ux.py), not simulated daytimes.

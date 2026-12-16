@@ -80,7 +80,7 @@ Migration path: edge functions now write unified tables. Temporary bidirectional
 ## Config and content
 | Table | Notes |
 |---|---|
-| app_settings | Event tokens and phase settings. |
+| app_settings | Event tokens and phase settings. Appearance defaults use `active_theme` / `active_background`; `<slug>_theme` / `<slug>_background` override them per event, with empty values meaning inherit. Public read, admin-only insert/update. |
 | faq_items | FAQ (legacy, no longer read by `/faq`). |
 | question_submissions | Submitted questions. |
 | tutorial_steps | Tutorial steps. |
