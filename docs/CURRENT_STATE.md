@@ -9,16 +9,14 @@ This describes what the code does **today**. Target designs live in EVENTS.md / 
 | `/2` | LandingClassic | Unlinked noindex backup of the previous start page |
 | `/:slug/go` | EventGo (slug from params, unknown slug → `/`) | Event discussion: lock screen (countdown, join link) before `discussion_open_at`, then real topic; only `embed=1` shows the showcase sim |
 | `/berlin/go` | EventGo | Berlin event (slug `berlin`, account space `freemind`) |
-| `/wedium/confirm` | Confirm | Wedium confirmation (own account scope); landing route disabled |
-| `/gutefrage/confirm` | Confirm | Gutefrage confirmation with attribution; landing route disabled |
 | `/aug-test` | Discussion(archive) | August pilot archive / silent playground |
 | `/admin`, `/admin/:slug` | Admin, EventAdmin | Role-gated master and event dashboards |
-| `/:slug/join`, `/:slug/confirm` | EventJoin, EventConfirm | Contact-free join and optional channel confirmation for database-created events |
+| `/:slug/join`, `/:slug/confirm` | EventJoin, EventConfirm | Contact-free join and optional channel confirmation for database-created events; retired Wedium/Gutefrage confirmation slugs excluded |
 | `/confirm`, `/unsubscribe`, `/passphrase-vergessen`, `/legal`, `/faq`, `/sogehts`, `/bericht`, `/benachrichtigungen`, `/slide-assets` | misc | DOI, mail opt-out, recall, legal, help, report, notification prefs, slide export (noindex) |
 
 Legacy forwarding aliases (`/go`, `/sim`, `/test`, `/main/go`, `/admin/main` and old event-admin URLs) were removed. Only the wildcard unknown-path → `/` and unknown event discussion slug → `/` fallbacks remain. `/admin/main` now matches the ordinary role-gated `/admin/:slug` page, not an alias. The backup page's full-demo link uses `/berlin/go?embed=1` directly. Routing regression check: `scripts/test-retired-routes.py`.
 
-The old `/wedium` and `/gutefrage` landing routes and imports are commented out in `src/App.tsx` for reference. Their source pages (`src/pages/Wedium.tsx`, `src/pages/Gutefrage.tsx`) are retained unchanged; visits now use the existing wildcard fallback to `/`. Confirmation, discussion and admin routes remain active; `/2` is unchanged.
+The old `/wedium` and `/gutefrage` landing routes and imports are commented out in `src/App.tsx` for reference. Their source pages (`src/pages/Wedium.tsx`, `src/pages/Gutefrage.tsx`) are retained unchanged; visits now use the existing wildcard fallback to `/`. The explicit `/wedium/confirm` and `/gutefrage/confirm` routes are removed; `ActiveEventConfirm` excludes these slugs (case-insensitively) before mounting the shared confirmation page, so even token/passphrase links return to `/` without confirmation or login. Historic mail functions still generate these retired URLs; this UI retirement does not disable those server APIs. Discussion, admin, `/confirm`, other events' confirmations and `/2` are unchanged.
 
 ## Events today
 The `events` table stores dashboard-created events; `useAllEvents()` merges them with the static registry (historic entries win). Landing pages remain hand-built. Historic event runtime is still the combination of:

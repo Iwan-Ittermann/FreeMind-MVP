@@ -63,6 +63,13 @@ function KnownEventGo() {
   return <EventGo key={slug} />;
 }
 
+function ActiveEventConfirm() {
+  const { slug = '' } = useParams<{ slug: string }>();
+  // Retired partner confirmations must not reappear through the shared route.
+  if (slug.toLowerCase() === 'wedium' || slug.toLowerCase() === 'gutefrage') return <Navigate to="/" replace />;
+  return <EventConfirm />;
+}
+
 function AppRoutes() {
   useGlobalPresence();
 
@@ -74,11 +81,9 @@ function AppRoutes() {
       {/* Archived landing page; source retained for reference.
       <Route path="/wedium" element={<Wedium />} />
       */}
-      <Route path="/wedium/confirm" element={<Confirm wedium />} />
       {/* Archived landing page; source retained for reference.
       <Route path="/gutefrage" element={<Gutefrage />} />
       */}
-      <Route path="/gutefrage/confirm" element={<Confirm gutefrage />} />
       <Route path="/aug-test" element={<Discussion mode="archive" />} />
       <Route path="/confirm" element={<Confirm />} />
 
@@ -97,7 +102,7 @@ function AppRoutes() {
 
       {/* Shared pages for dashboard-created events (landing pages stay hand-built). */}
       <Route path="/:slug/join" element={<EventJoin />} />
-      <Route path="/:slug/confirm" element={<EventConfirm />} />
+      <Route path="/:slug/confirm" element={<ActiveEventConfirm />} />
       <Route path="/:slug/go" element={<KnownEventGo />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
