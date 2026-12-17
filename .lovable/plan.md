@@ -10,7 +10,7 @@
 
 ## Zielverhalten
 
-Ein Hinweiskasten, drei klare Zustände:
+Drei klare Zustände, der Hinweiskasten erscheint nur noch im ersten:
 
 ```text
 Nicht angemeldet, Gerät kennt keine Passphrase
@@ -18,7 +18,8 @@ Nicht angemeldet, Gerät kennt keine Passphrase
   -> „Du hast bereits eine Passphrase?" (öffnet die Anmeldung)
 
 Gerät kennt die Passphrase, aber noch kein Teilnehmer dieses Events
-  -> nur ein Knopf: „Jetzt teilnehmen" (ein Klick, keine erneute Eingabe)
+  -> kein Kasten: ganz normale Ansicht mit dem üblichen Knopf zum Meinung-Schreiben;
+     der Beitritt passiert dabei automatisch im Hintergrund
 
 Teilnehmer
   -> kein Kasten, direkt Meinung schreiben
@@ -36,19 +37,21 @@ Kontowechsel läuft damit wie üblich: abmelden, dann mit der anderen Passphrase
 
 ## Schritte
 
-1. Anmelde-Link pro Event: Der Kasten verweist immer auf die Beitrittsseite des eigenen Events (eigene Landingpage, sonst `/<slug>/join`). Der Wedium-Link bleibt nur bei Wedium selbst und in der Schau-Simulation.
-2. Neue Events erben keine Wedium-Verweise mehr: Sie bekommen eine neutrale Standard-Darstellung statt der Simulation. Dabei prüfe ich, was sie sonst noch von dort übernehmen, und behebe das gleich mit (der offene Punkt „Wedium-Vererbung bei neuen Events").
-3. „Öffnen" entfernen: Der Testzugang wird ein Merkmal in der Event-Beschreibung, nur bei Wedium eingeschaltet. In allen anderen Events verschwindet der Link aus Hinweiskasten und Countdown-Bildschirm.
-4. Hinweiskasten auf die drei Zustände umbauen; der Ein-Klick-Beitritt nutzt die gemerkte Passphrase und den bestehenden Beitrittsweg (inklusive Meldung, wenn das Event geschlossen ist).
+1. Anmelde-Link pro Event: Der Kasten verweist immer auf die Beitrittsseite des eigenen Events (eigene Landingpage, sonst `/<slug>/join`). Der Wedium-Link entfällt überall, auch bei Wedium selbst und in der Schau-Simulation – das Event ist vorbei.
+2. Neue Events erben keine Wedium-Verweise mehr: Sie bekommen eine neutrale Darstellung und bekommen ihr Theme über das Erstellungsformular zugewiesen (Auswahl der fünf Themes oder „Standard übernehmen", später im Theme-Tab änderbar). Dabei prüfe ich, was sie sonst noch aus der Simulation übernehmen, und behebe das gleich mit (der offene Punkt „Wedium-Vererbung bei neuen Events").
+3. „Öffnen" entfernen: Der Testzugang wird komplett ausgebaut, ohne Ausnahme für Wedium. Der Link verschwindet aus Hinweiskasten und Countdown-Bildschirm, das Passwortfenster dahinter ebenfalls.
+4. Hinweiskasten auf die drei Zustände umbauen: Kennt das Gerät die Passphrase, sieht man die normale Ansicht; beim ersten Schreiben wird mit der gemerkten Passphrase über den bestehenden Beitrittsweg beigetreten (inklusive Meldung, wenn das Event geschlossen ist).
 5. Zahnrad-Menü bereinigen: Passphrase-Eingabe nur für nicht Angemeldete, Text „Melde dich mit einer anderen Passphrase an …" entfällt in beiden Sprachen.
-6. Prüfung im Browser auf `/play/go` (Tablet- und Handybreite): unangemeldet, angemeldet ohne Teilnahme → ein Klick → Meinungsfeld erscheint, Zahnrad in beiden Zuständen, Abmelden und Wiederanmelden mit anderer Passphrase. Gegenprobe auf `/wedium/go` und `/berlin/go`, dass dort nichts verloren geht.
+6. Prüfung im Browser auf `/play/go` (Tablet- und Handybreite): unangemeldet, angemeldet ohne Teilnahme → normaler Knopf → Meinung wird gepostet und man ist Teilnehmer, Zahnrad in beiden Zuständen, Abmelden und Wiederanmelden mit anderer Passphrase. Kurze Gegenprobe auf `/berlin/go`, dass die Ansicht weiter lädt und dort ebenfalls weder Wedium-Link noch „Öffnen" erscheinen.
 
 ## Technische Details
 
 - Zustände als reine Funktion `registerPromptState({ signedIn, hasDevicePassphrase, isParticipant })` mit Test; `TTRegisterPrompt` und `TTAccountMenu` lesen beide daraus, damit sie sich nicht mehr widersprechen.
-- `resolveDiscussionPresentation(slug)`: Registry-Event → dessen Konfiguration; natives Event → neutrale Darstellung ohne `links.partner`; kein Slug → `SHOWCASE_SIM` wie bisher.
-- Neues Feature-Flag `demoAccess` in `src/config/events/types.ts`/`registry.ts` (nur Wedium); `TTRegisterPrompt`, `TTGateOverlay` und das Einhängen von `TTDemoAccessPanel` in `Discussion` hängen daran.
-- Ein-Klick-Beitritt: `signupToEvent(slug)` mit gemerkter Passphrase, bei bereits bestehendem Konto `loginToEvent(slug)`; danach `is-verified` neu laden. Keine Änderung an Datenbank oder Beitrittsfunktion; die Sperren (Phase, Datumsfenster) bleiben serverseitig wie sie sind – Loophole-Checkliste gehe ich dabei durch.
+- `resolveDiscussionPresentation(slug)`: Registry-Event → dessen Konfiguration; natives Event → neutrale Darstellung; kein Slug → `SHOWCASE_SIM` wie bisher.
+- Testzugang ausbauen: `TTDemoAccessPanel` samt `useDemoAccess`/`openDemoAccess`/`clearDemoAccess`, die Links in `TTRegisterPrompt` und `TTGateOverlay`, die `demoAccess`-Bedingung in `Discussion` und die Texte `tt.demo.*`. Vorher prüfe ich, welche Backend-Funktion nur dafür da ist, und entferne sie mit.
+- Wedium-Link ausbauen: `WEDIUM_PARTNER_LINK`, `links.partner` in Typen, Registry und `SHOWCASE_SIM`, `partnerLink`-Prop.
+- Theme im Erstellungsformular: `CreateEventDialog` bekommt die Theme-Auswahl aus `ThemePanel` und schreibt nach dem Anlegen `<slug>_theme` (leer bei „Standard übernehmen"); kein Schema-Änderung.
+- Automatischer Beitritt beim ersten Schreiben: `loginToEvent(slug)` mit gemerkter Passphrase, falls dort noch kein Konto besteht `signupToEvent(slug)`; danach `is-verified` neu laden und die Meinung absenden. Keine Änderung an Datenbank oder Beitrittsfunktion; die Sperren (Phase, Datumsfenster) bleiben serverseitig wie sie sind – Loophole-Checkliste gehe ich dabei durch.
 - `tt.switchAccountHint` aus `de.json`/`en.json` entfernen; `passphraseSwitch`-Prop entfällt, wenn danach unbenutzt.
 - `docs/EVENTS.md` und `AGENTS.md` (Regel zur Darstellung nativer Events) im selben Commit, `bun scripts/docs-audit.ts`.
 
