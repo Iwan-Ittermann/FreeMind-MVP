@@ -17,7 +17,6 @@ export function useIsVerified(eventSlug?: string) {
     staleTime: 60_000,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-    placeholderData: (prev) => prev,
     queryFn: async (): Promise<boolean> => {
       if (!uid) return false;
       if (eventSlug) {
@@ -50,7 +49,7 @@ export function useIsVerified(eventSlug?: string) {
     : !!uid && query.isPending && query.data === undefined;
 
   return {
-    isVerified: !!query.data,
+    isVerified: !!uid && !!query.data,
     isLoading,
     isAuthenticated: !!uid,
   };

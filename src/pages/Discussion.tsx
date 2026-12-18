@@ -41,7 +41,6 @@ import { setVerificationBypass } from '@/lib/verification';
 import { useSandboxBots } from '@/hooks/useSandboxBots';
 import { useTranslation } from 'react-i18next';
 import { useArrowModePref } from '@/hooks/useArrowModePref';
-import { TTDemoAccessPanel, useDemoAccess } from '@/components/tt/TTDemoAccessPanel';
 import { PASSPHRASE_LOGIN_ENABLED } from '@/lib/constants';
 import { TTSimControl } from '@/components/tt/TTSimControl';
 import type { SimDataset } from '@/hooks/useSimDataset';
@@ -53,6 +52,9 @@ import { DiscussionPresentationContext, resolveDiscussionPresentation } from '@/
 import wediumScreenBg from '@/assets/wedium-screen-bg.webp.asset.json';
 import wediumGraphDisc from '@/assets/wedium-graph-disc.webp.asset.json';
 import type { TTBackgroundStyle } from '@/lib/graph-background';
+import { hasDevicePassphrase } from '@/lib/device-passphrase';
+import { registerPromptState } from '@/lib/register-prompt';
+import { useFreeMindTheme } from '@/themes/ThemeContext';
 import { isDemoSession, resetDemoSession, setDemoSession } from '@/lib/demo-session';
 
 
@@ -78,15 +80,14 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
   const { arrowMode } = useArrowModePref();
   // Time phases apply to the real question only.
   // Partner demo accounts (password-gated) may use the event topic before it opens.
-  const demoAccess = useDemoAccess();
-  const gated = mode === 'real' && phaseGated && (!demoAccess || !!nativeEvent);
+  const gated = mode === 'real' && phaseGated;
   const isSandbox = mode === 'sandbox';
   const [sandboxGateClosed, setSandboxGateClosed] = useState(false);
   const isArchive = mode === 'archive';
   const isSim = mode === 'sim';
   const presentation = nativeEvent ?? resolveDiscussionPresentation(presentationSlug);
-  const wediumPresentation = presentation.presentation === 'wedium';
-  const partnerLink = presentation.links?.partner;
+  const wediumPresentation = useFreeMindTheme() === 'gradient';
+  const promptState = registerPromptState({ signedIn: !!user, hasDevicePassphrase: hasDevicePassphrase(), isParticipant: isVerified });
   // The August archive can be reopened as a second playground: writable for
   // everyone, while everything created during the event stays frozen server-side.
   const archiveOpen = isArchive && !!eventConfig?.archiveOpen;
@@ -371,10 +372,11 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
           />
         )}
         {controlsVisible && graphActive && ownOpinionKnown && !hasOwnOpinion && activeTopicId && !gateVariant && !readOnly && !streamActive && (
-          isVerified || isPlayground || eventPreview ? (
+          promptState !== 'guest' || isPlayground || eventPreview ? (
             <TTCenterCTA
               topicId={activeTopicId}
               topicTitle={activeTopicTitle}
+              joinSlug={nativeEvent?.slug}
               highlight={false}
               disableNotificationPrompt={eventPreview}
               lowered={embedded}
@@ -384,7 +386,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
               }}
             />
           ) : (
-            <TTRegisterPrompt partnerLink={partnerLink} />
+            <TTRegisterPrompt />
           )
         )}
         {mode === 'real' && !gateVariant && !discussionEnded && (
@@ -409,7 +411,6 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
         )}
         {controlsVisible && graphActive && hasOwnOpinion && !gateVariant && !selectedNode && !nudgeVisible && !discussionEnded && !isArchive && !streamActive && <TTInstallHint />}
 
-        {!eventPreview && <TTDemoAccessPanel />}
 
 
         {controlsVisible && graphActive && <TTBottomPanel

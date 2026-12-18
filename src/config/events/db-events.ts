@@ -22,7 +22,7 @@ export function validateSlug(slug: string, existing: string[]): string | null {
 
 /** Builds a full config for a dashboard-created event with its own text scope and routes. */
 export function rowToEvent(row: EventRow): EventConfig {
-  const base = EVENTS.find((e) => e.slug === 'wedium')!;
+  const base = EVENTS[0];
   const config = row.config && typeof row.config === 'object' && !Array.isArray(row.config) ? row.config as Record<string, unknown> : {};
   return {
     ...base,

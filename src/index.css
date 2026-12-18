@@ -297,7 +297,7 @@
 /* wedium discussion (`/wedium/go`, landing embeds, later live event):
    brand navy #27255C, coral #F05B3D, periwinkle #878EF2, Albert Sans.
    Background images are passed in as --wedium-screen-bg / --wedium-disc. */
-.wedium-discussion {
+.theme-gradient, .wedium-discussion {
   --background: 243 42% 13%;
   --foreground: 0 0% 98%;
   --card: 243 44% 10%;

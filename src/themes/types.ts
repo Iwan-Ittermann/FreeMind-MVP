@@ -102,4 +102,4 @@ export interface ThemeRenderer {
 }
 
 // --- Theme Name ---
-export type ThemeName = 'classic' | 'city' | 'arcane' | 'signal' | 'nebula';
+export type ThemeName = 'signal' | 'nebula' | 'gradient';

@@ -14,9 +14,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 
 const THEMES = [
-  { value: 'classic', label: '🔵 Classic' },
-  { value: 'city', label: '🏙️ City' },
-  { value: 'arcane', label: '🏰 Arcane' },
+  { value: 'gradient', label: 'Gradient' },
   { value: 'signal', label: '📡 Signal & Noise' },
   { value: 'nebula', label: '🌌 Nebula' },
 ] as const;

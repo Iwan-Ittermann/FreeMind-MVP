@@ -5,7 +5,7 @@ import { eventSlugForThemePath } from './theme-path';
 
 describe('event appearance resolution', () => {
   it('prefers a valid event theme over the standard', () => {
-    expect(resolveTheme('city', 'nebula')).toBe('city');
+    expect(resolveTheme('gradient', 'nebula')).toBe('gradient');
   });
 
   it('inherits the standard for an empty event theme', () => {
@@ -13,11 +13,16 @@ describe('event appearance resolution', () => {
   });
 
   it('inherits the standard for an invalid event theme', () => {
-    expect(resolveTheme('unknown', 'arcane')).toBe('arcane');
+    expect(resolveTheme('city', 'signal')).toBe('signal');
   });
 
   it('uses Nebula when neither value is a valid theme', () => {
     expect(resolveTheme(undefined, 'unknown')).toBe('nebula');
+  });
+
+  it('prefers the visitor choice to event and default', () => {
+    expect(resolveTheme('gradient', 'nebula', 'signal')).toBe('signal');
+    expect(resolveTheme('gradient', 'nebula', 'city')).toBe('gradient');
   });
 
   it('resolves background with the same event-first fallback rules', () => {

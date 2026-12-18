@@ -8,8 +8,6 @@ import { calculateTTLayout, TTLandmarks } from '@/lib/tt-layout';
 import { GraphNode, GraphEdge, LayoutConfig, Opinion, ChatRating, ChatRequest } from '@/types/graph';
 import { ActiveChat, MessageAnimationData, OpinionAnimationData } from '@/hooks/useTopicData';
 import { useFreeMindTheme } from '@/themes/ThemeContext';
-import { CityRenderer } from '@/themes/city/CityRenderer';
-import { ArcaneRenderer } from '@/themes/arcane/ArcaneRenderer';
 import { SignalRenderer, type StreamSpiralOverlay } from '@/themes/signal/SignalRenderer';
 import type { ChatArrow } from '@/hooks/useChatArrows';
 
@@ -170,10 +168,9 @@ export function OpinionGraph({
 
   const theme = useFreeMindTheme();
 
-  if (theme === 'city' || theme === 'arcane' || theme === 'signal' || theme === 'nebula') {
+  if (theme === 'gradient' || theme === 'signal' || theme === 'nebula') {
     // Nebula reuses the Signal renderer; palette overrides come from body class `.theme-nebula`.
-    const useSignalLike = theme === 'signal' || theme === 'nebula';
-    const Renderer = useSignalLike ? SignalRenderer : theme === 'arcane' ? ArcaneRenderer : CityRenderer;
+    const Renderer = SignalRenderer;
     return (
       <div className={`relative ${theme === 'nebula' ? 'nebula-stage' : ''}`}>
         {theme === 'nebula' && (
@@ -193,7 +190,7 @@ export function OpinionGraph({
           onNodeClick={handleNodeClick}
           onNodeHover={handleNodeHover}
           onEdgeClick={onEdgeClick}
-          {...(useSignalLike ? { showLabels, highlightAllNodes, showZones: chrome !== 'naked', ttMode, ttLandmarks, showNodePoints, chatArrows, streamSpiral, opinionAnimations } : {})}
+          {...{ showLabels, highlightAllNodes, showZones: chrome !== 'naked', ttMode, ttLandmarks, showNodePoints, chatArrows, streamSpiral, opinionAnimations }}
         />
       </div>
     );

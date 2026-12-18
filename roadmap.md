@@ -249,3 +249,9 @@ Siehe [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) (Rest-Aufräumen nur dokumentie
 - [x] Event-Titel und Diskussionsfrage getrennt erfassen, gemeinsam speichern und Wochengewinner übernehmen
 - [x] Neue Events mit eigener Frage an Diskussion, Fake-Werkzeug und Startseite anbinden; historische Abläufe erhalten
 - [x] Dialog, zwei getrennte Diskussionen, atomare Speicherung, Fake-Werkzeug und Zugangssperren im Browser geprüft; Testdaten entfernt
+
+## Event-Anmeldung und persönliche Themes
+- [ ] Event-Anmeldung, automatische Teilnahme beim ersten Schreiben und Zahnrad aufräumen
+- [ ] Testzugang und Wedium-Anmeldeverweise entfernen
+- [ ] Nebula, Signal, Gradient: Theme pro Event im Zahnrad und Erstellungsformular; alte Themes löschen
+- [ ] Tests, Browserprüfung, Dokumentation und Review

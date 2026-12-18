@@ -1,3 +1,5 @@
+import { joinEvent } from '@/lib/event-join';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Send, Minus } from 'lucide-react';
@@ -17,6 +19,7 @@ type CTAState = 'collapsed' | 'half' | 'full';
 
 interface TTCenterCTAProps {
   topicId: string;
+  joinSlug?: string;
   topicTitle: string;
   highlight?: boolean;
   onOpinionSubmitted?: () => void;
@@ -35,6 +38,7 @@ interface TTCenterCTAProps {
 export function TTCenterCTA({
   topicId,
   topicTitle,
+  joinSlug,
   highlight = false,
   onOpinionSubmitted,
   onOpinionCommitted,
@@ -43,6 +47,7 @@ export function TTCenterCTA({
 }: TTCenterCTAProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const [state, setState] = useState<CTAState>('half');
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -90,18 +95,27 @@ export function TTCenterCTA({
       try { sessionStorage.setItem('tt:fresh-opinion', JSON.stringify({ id, ts: Date.now() })); } catch { /* ignore */ }
       setText('');
       setState('collapsed');
+      void queryClient.invalidateQueries();
       toast.success(t('tt.opinionPosted'));
       onOpinionCommitted?.();
       onOpinionSubmitted?.();
       return;
     }
-    if (!(await requireVerified())) {
-      if (mountedRef.current) setState('collapsed');
-      return;
-    }
+    if (submitting) return;
     setSubmitting(true);
     try {
-      if (!user) await ensureSilentAuth();
+      if (joinSlug) {
+        // Rejoining is idempotent; the server checks phase and dates and never bypasses a closed event.
+        const result = await joinEvent(joinSlug, document.documentElement.lang?.startsWith('en') ? 'en' : 'de');
+        if (result.status !== 'ok') {
+          toast.error(t(result.status === 'closed' ? 'eventJoin.closed' : result.status === 'rate_limited' ? 'eventJoin.rateLimited' : 'tt.status.loginFailed'));
+          return;
+        }
+        // Refetch after submit, not before: a new identity must not unmount the composer with an unsent opinion.
+      } else {
+        if (!(await requireVerified())) return;
+        if (!user) await ensureSilentAuth();
+      }
       const ip = await getClientIP();
       const { data: opId, error } = await supabase.rpc('submit_opinion', {
         _topic_id: topicId,
@@ -154,6 +168,7 @@ export function TTCenterCTA({
         setText('');
         setState('collapsed');
       }
+      void queryClient.invalidateQueries();
       toast.success(t('tt.opinionPosted'));
       onOpinionCommitted?.();
       onOpinionSubmitted?.();

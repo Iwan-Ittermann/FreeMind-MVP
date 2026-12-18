@@ -5,7 +5,7 @@
 - Gutefrage signup attribution (post_id/UTM/is_test) is stored on the signup row and gf_signup_submitted/confirmed are captured server-side, so attribution survives browser changes and retries never double-count.
 - The /sim replay runs deterministically at 180× speed from a fixed loop epoch, writes backdated events server-side, and catches up on page views (no cron), so every visitor sees the identical state.
 - Keep opinion-difference ratings independent from chat respect ratings; simulated opinion-list ratings create clusters while chat ratings only represent respect.
-- Scope Wedium discussion visuals through presentation context and semantic CSS tokens; reuse the existing graph and interactions instead of maintaining a separate renderer.
+- Gradient visuals derive from the resolved theme through shared presentation hooks and semantic tokens; only event branding follows the slug, so every event can use Gradient without Wedium identity.
 - Display simulation progress from the last successful replay response, not a running client clock, so the indicator cannot advance beyond confirmed replay state.
 - Feed replay and user activity through one deduplicated graph-animation event path, so visual behavior cannot diverge between simulation and live use.
 - Standalone opinion-rating events carry their own difference value through the shared animation path and never mark a chat active; badges must work for pairs with no chat.
@@ -18,7 +18,7 @@
 - Clamp flying text bubbles by full bubble size; serialize opinion reactions per giver in bounded lanes and share the five-step icons with the rating control, so batches stay visible without overlapping giver badges.
 - Embed the existing /go simulation in same-origin portrait iframes with explicit language/presentation params; preload after the first landing scroll and reveal controls via origin/source-validated parent messages, keeping one renderer and the sim topic isolated.
 - Discussion reads presentation/graph/links from event config via `DiscussionPresentationContext`; no slug means the standalone showcase-sim config, so design changes reach sim and events alike.
-- Resolve theme and standard graph background in the router-aware provider from `active_*` defaults and `<slug>_*` event overrides; the gear menu has no visitor override, so every open view follows the same admin setting.
+- Resolve appearance in the router-aware provider: per-event device theme choice > event setting > standard; admin views ignore device choices, and backgrounds remain admin-owned, so visitors distinguish events without changing shared defaults.
 - Replay datasets (AI simulation, real August discussion) share one renderer and one sim-replay function, separated only by topic setting, persona slot range, cursor and lease, so a new dataset never needs a second player.
 - Simulation visitors act only through the in-memory demo session (`src/lib/demo-session.ts`): no account, no backend write, no browser storage of content, so the notice "posts are not saved" stays literally true.
 - Sim replay catch-up writes pending events in batched per-table inserts and only animates the last real minute, so page views reach the current frame in one fast call; dataset timing is retimed for visitor UX (scripts/sim-timeline/retime_ux.py), not simulated daytimes.
@@ -35,6 +35,7 @@
 - Wedium mail links may carry ?chat=<partner opinion id>; Discussion opens that chat after login and strips the parameter, so mails can land in the waiting conversation.
 - Describe each live event declaratively in `src/config/events/registry.ts` (routes, text scope, presentation, graph algorithm, mails, features) and document changes in `docs/`, so new events need config, not copied pages.
 - Keep login identity separate from event-local public identities; review public identifiers, DID metadata, content and timing before AT publication, because separate sub-IDs alone do not guarantee cross-event unlinkability.
+- Native event configuration uses neutral registry defaults, never Wedium or simulation settings; the composer joins through the server event-join path before writing, so remembered visitors keep one passphrase without bypassing participation gates.
 - Event functions use `_shared/event-store.ts` over unified `event_*` tables; historic APIs expose `legacy_id`, native APIs expose `id`, and old tables are frozen in locked `legacy_archive`, so links survive without mirrors.
 - Record historic campaign deliveries through the service-only `record_event_campaign_delivery` RPC, so retries preserve row IDs and opening history atomically.
 - Any change to routes, tables, RPCs, functions, mails or event config updates `docs/` in the same commit and passes `bun scripts/docs-audit.ts` (rules: `docs/DOCS_RULES.md`), so docs never drift from code.

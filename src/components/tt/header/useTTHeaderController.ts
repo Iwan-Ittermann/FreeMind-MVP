@@ -8,7 +8,6 @@ import { forgetDevicePassphrase } from '@/lib/device-passphrase';
 import { useArrowModePref } from '@/hooks/useArrowModePref';
 import { useStreamSpiralPref } from '@/hooks/useStreamSpiralPref';
 import { type NotificationFilters, getGlobalFilters, setGlobalFilters, getPrefs, setPrefs } from '@/lib/tt-notification-prefs';
-import { clearDemoAccess } from '@/components/tt/TTDemoAccessPanel';
 import { useWediumPresentation } from '@/contexts/DiscussionPresentationContext';
 import { getPushStatus, subscribeToPush, unsubscribeFromPush, syncPushFilters } from '@/lib/web-push';
 import type { TTHeaderProps } from './types';
@@ -91,7 +90,6 @@ export function useTTHeaderController({ notifications = [], activeTopicId }: TTH
   };
 
   const handleSignOut = async () => {
-    clearDemoAccess();
     forgetDevicePassphrase();
     await supabase.auth.signOut({ scope: 'local' });
     setAccountOpen(false);

@@ -1,3 +1,4 @@
+import { THEME_NAMES } from '@/themes/resolve';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +23,7 @@ export function CreateEventDialog({ existing, prefillTitle, triggerLabel }: { ex
   const [slugTouched, setSlugTouched] = useState(false);
   const [startsAt, setStartsAt] = useState('');
   const [endsAt, setEndsAt] = useState('');
+  const [theme, setTheme] = useState('');
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -35,11 +37,15 @@ export function CreateEventDialog({ existing, prefillTitle, triggerLabel }: { ex
     const { error } = await supabase.rpc('create_event_with_question', {
       p_slug: slug, p_title: title.trim(), p_question: question.trim(), p_starts_at: startsAt || null, p_ends_at: endsAt || null,
     });
+    if (!error) {
+      const { error: themeError } = await supabase.from('app_settings').upsert({ key: `${slug}_theme`, value: theme }, { onConflict: 'key' });
+      if (themeError) { setSaving(false); setStatus({ ok: false, text: t('admin.events.createdThemeFailed') }); await qc.invalidateQueries({ queryKey: ['all-events'] }); return; }
+    }
     setSaving(false);
     if (error) { setStatus({ ok: false, text: error.code === '23505' ? t('admin.events.slugTaken') : t('admin.events.createError') }); return; }
     setStatus({ ok: true, text: t('admin.events.created', { title: title.trim() }) });
     await qc.invalidateQueries({ queryKey: ['all-events'] });
-    setTitle(''); setQuestion(''); setSlug(''); setSlugTouched(false); setStartsAt(''); setEndsAt('');
+    setTitle(''); setQuestion(''); setSlug(''); setSlugTouched(false); setStartsAt(''); setEndsAt(''); setTheme('');
   };
 
   return (
@@ -68,6 +74,13 @@ export function CreateEventDialog({ existing, prefillTitle, triggerLabel }: { ex
             <Input id="ev-slug" value={slug} maxLength={40} onChange={(e) => { setSlug(e.target.value); setSlugTouched(true); setStatus(null); }} />
             {slugError && <p className="text-xs text-destructive">{t(`admin.events.${slugError}`)}</p>}
             {slug && !slugError && <p className="text-xs text-muted-foreground">/{slug}</p>}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="ev-theme">{t('admin.theme.theme')}</Label>
+            <select id="ev-theme" value={theme} onChange={(e) => setTheme(e.target.value)} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+              <option value="">{t('admin.theme.inherit')}</option>
+              {THEME_NAMES.map((name) => <option key={name} value={name}>{name === 'nebula' ? 'Nebula' : name === 'signal' ? 'Signal' : 'Gradient'}</option>)}
+            </select>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1"><Label htmlFor="ev-start">{t('admin.events.startsAt')}</Label><Input id="ev-start" type="date" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} /></div>

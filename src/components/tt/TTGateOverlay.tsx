@@ -14,7 +14,6 @@ import { getClientIP } from '@/hooks/useClientIP';
 import { loginWithPassphrase } from '@/lib/passphrase-login';
 import { forgetDevicePassphrase } from '@/lib/device-passphrase';
 import { ensureSilentAuth } from '@/lib/silent-auth';
-import { openDemoAccess, clearDemoAccess } from '@/components/tt/TTDemoAccessPanel';
 
 export type GateVariant = 'countdown' | 'submit' | 'login';
 
@@ -96,7 +95,6 @@ export function TTGateOverlay({
 
 
   const handleSignOut = async () => {
-    clearDemoAccess();
     forgetDevicePassphrase();
     await supabase.auth.signOut({ scope: 'local' });
     window.location.reload();
@@ -213,13 +211,7 @@ export function TTGateOverlay({
                   </Link>{' '}
                   {t('tt.registerToParticipateSuffix')}
                 </p>
-                <button
-                  type="button"
-                  onClick={openDemoAccess}
-                  className="mt-2 text-xs text-primary hover:underline font-medium"
-                >
-                  {t('tt.demo.openLink')}
-                </button>
+
               </>
             )}
 

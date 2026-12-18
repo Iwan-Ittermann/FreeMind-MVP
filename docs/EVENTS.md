@@ -78,3 +78,15 @@ Theme and standard graph background are resolved by the router-aware `FreeMindTh
 The native question also feeds the featured start-page label and the event's Fake tool. Native participation uses `is_event_participant` for the signed-in user and specific event, without the historic admin bypass. `guard_native_event_write` blocks real opinion/chat/message writes outside the live date window or without membership, including direct table and security-definer RPC paths. Admin-created fake-node opinions are the narrowly scoped exception. Historical events keep their previous runtime.
 
 Regression: `scripts/test-native-event.py` exercises the actual admin dialog, two topic bindings, duplicate rollback, anonymous denial, native draft/future/ended write denial and event-local membership rejection, then removes its created rows. Positive native participant posting is not covered by this check.
+
+## Event discussion authentication and appearance
+
+Native events use neutral configuration defaults. Registration prompts link to the current
+event's landing/join page, never to Wedium. Signed-in or remembered visitors see the normal
+opinion composer; its submit uses the existing server `event-join` flow before writing, so
+phase/date restrictions remain enforced. No generic Auth signup is used for this path.
+The gear menu only offers passphrase login when signed out; account switching is logout
+then login. Retired password test access and all Wedium registration links are removed.
+
+Event creation offers Nebula, Signal, Gradient or the shared standard. Visitors can override
+the selected theme per event on their device; see [Themes](THEMES.md).

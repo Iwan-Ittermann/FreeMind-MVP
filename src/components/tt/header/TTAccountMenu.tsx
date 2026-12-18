@@ -1,3 +1,7 @@
+import { useVisitorTheme } from '@/themes/ThemeContext';
+import { THEME_NAMES } from '@/themes/resolve';
+import type { ThemeName } from '@/themes/types';
+import { registerPromptState } from '@/lib/register-prompt';
 import { useState } from 'react';
 import { isDemoSession } from '@/lib/demo-session';
 import { Link, useLocation } from 'react-router-dom';
@@ -32,6 +36,8 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
     toast.success(t('tt.event.loginSuccess'));
     void queryClient.invalidateQueries();
   };
+  const [theme, setTheme] = useVisitorTheme();
+  const promptState = registerPromptState({ signedIn: !!user, hasDevicePassphrase: hasDevicePassphrase(), isParticipant: false });
   const demo = isDemoSession();
   const devicePhrase = user && !demo ? getDevicePassphrase() : null;
   return (
@@ -44,12 +50,18 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
             exit={{ opacity: 0, y: -8, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 360, damping: 28 }}
             style={{ transformOrigin: '95% 0%' }}
-            className="absolute top-12 right-3 z-40 w-72 space-y-2 pointer-events-auto"
+            className="absolute top-12 right-3 z-40 w-72 max-w-[calc(100vw-24px)] max-h-[calc(100dvh-80px)] overflow-y-auto space-y-2 pointer-events-auto"
           >
             <div className="rounded-2xl bg-background/95 backdrop-blur-xl border border-border/40 shadow-2xl p-3">
               <p className="px-2 pb-2 mb-1 border-b border-border/30 text-[11px] text-muted-foreground">
                 {demo ? t('replay.demoStatus') : user ? `${t('tt.status.signedIn')} · ${event?.title ?? slug}` : t('tt.status.guest')}
               </p>
+              <label className="block px-2 py-2 text-xs">
+                {t('admin.theme.theme')}
+                <select aria-label={t('admin.theme.theme')} value={theme} onChange={(e) => setTheme(e.target.value as ThemeName)} className="mt-1 block w-full rounded-md border border-border bg-background px-2 py-2 text-foreground">
+                  {THEME_NAMES.map((name) => <option key={name} value={name}>{name === 'nebula' ? 'Nebula' : name === 'signal' ? 'Signal' : 'Gradient'}</option>)}
+                </select>
+              </label>
               {onOpenStream && (
                 <button
                   onClick={() => { setAccountOpen(false); onOpenStream(); }}
@@ -182,7 +194,7 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
                   {t('common.signOut', 'Logout')}
                 </button>
               )}
-              {(passphraseSwitch || PASSPHRASE_LOGIN_ENABLED) && (
+              {promptState !== 'signed-in' && !user && (passphraseSwitch || PASSPHRASE_LOGIN_ENABLED) && (
                 <>
                   <button
                     onClick={() => setShowLogin((s) => !s)}
@@ -200,9 +212,6 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
                         transition={{ duration: 0.2 }}
                         className="overflow-hidden mt-3 pt-3 border-t border-border/30"
                       >
-                        <p className="text-[11px] text-muted-foreground mb-2">
-                          {t('tt.switchAccountHint')}
-                        </p>
                         <form onSubmit={(ev) => { ev.preventDefault(); void finishLogin(() => loginWithPassphrase(phraseInput, slug)); }} className="space-y-2">
                           <Input value={phraseInput} onChange={(ev) => setPhraseInput(ev.target.value)} aria-label={t('tt.yourPassphrase', 'Deine Passphrase')} className="font-mono text-xs" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
                           <button type="submit" disabled={loginBusy} className="w-full rounded-full border border-border px-3 py-1.5 text-xs hover:bg-muted disabled:opacity-50">{t('tt.event.loginButton')}</button>

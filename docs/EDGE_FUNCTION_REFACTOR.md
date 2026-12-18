@@ -11,7 +11,7 @@
 |---|---|
 | Historic signup and confirmation | signup-request, signup-confirm, wedium-signup-request, wedium-signup-confirm, gutefrage-signup-request, gutefrage-signup-confirm |
 | Administration and recall | admin2-overview, admin3-overview, gutefrage-admin, passphrase-recall |
-| Test access | wedium-demo-access |
+| Test access | Removed: the retired Wedium password/test-account endpoint no longer serves. |
 | Campaigns and tracking | send-campaign-emails, wedium-campaign-emails, email-open |
 | Reporting/notifications | send-daily-brief, send-notification-digest |
 

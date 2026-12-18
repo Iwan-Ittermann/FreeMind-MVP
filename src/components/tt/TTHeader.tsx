@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Bell, Settings, X, HelpCircle } from 'lucide-react';
 import { TopicTitleWithLinks } from '@/components/TopicTitleWithLinks';
 import wediumLogo from '@/assets/wedium-logo-rgb-neg.png.asset.json';
@@ -11,6 +11,7 @@ export type { TTNotification } from './header/types';
 export function TTHeader(props: TTHeaderProps) {
   const { topicTitle, onOpenHelp, onMarkAllRead } = props;
   const controller = useTTHeaderController(props);
+  const wediumBrand = useLocation().pathname.split('/')[1] === 'wedium';
   const { wedium, t, bellRef, bellOpen, setBellOpen, setAccountOpen, setFiltersOpen, hasUnread, accountRef, accountOpen, setShowLogin } = controller;
 
   return (
@@ -26,7 +27,7 @@ export function TTHeader(props: TTHeaderProps) {
           >
             freemind
           </Link>
-          {wedium && <><span className="text-muted-foreground" aria-hidden>×</span><a href="https://wedium.social" target="_blank" rel="noreferrer" className="wedium-wordmark"><img src={wediumLogo.url} alt="Wedium" className="h-[15px] w-auto object-contain" /></a></>}
+          {wediumBrand && <><span className="text-muted-foreground" aria-hidden>×</span><a href="https://wedium.social" target="_blank" rel="noreferrer" className="wedium-wordmark"><img src={wediumLogo.url} alt="Wedium" className="h-[15px] w-auto object-contain" /></a></>}
           </div>
 
           <div className="flex items-center gap-0.5">

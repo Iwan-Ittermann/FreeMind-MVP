@@ -6,12 +6,13 @@ import { useAllEvents } from '@/hooks/useAllEvents';
 import { supabase } from '@/integrations/supabase/client';
 import { EVENTS } from '@/config/events/registry';
 import { resolveBackground, type TTBackgroundStyle } from '@/lib/graph-background';
-import { resolveTheme } from './resolve';
+import { resolveTheme, isThemeName } from './resolve';
 import { eventSlugForThemePath } from './theme-path';
 import type { ThemeName } from './types';
 
 interface ThemeContextValue {
   theme: ThemeName;
+  setVisitorTheme: (theme: ThemeName) => void;
   background: TTBackgroundStyle;
   hidePendingEdges: boolean;
   setHidePendingEdges: (v: boolean) => void;
@@ -19,12 +20,13 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: 'nebula',
+  setVisitorTheme: () => {},
   background: 'cosmos',
   hidePendingEdges: false,
   setHidePendingEdges: () => {},
 });
 
-const THEME_CLASSES = ['theme-classic', 'theme-city', 'theme-arcane', 'theme-signal', 'theme-nebula'];
+const THEME_CLASSES = ['theme-classic', 'theme-city', 'theme-arcane', 'theme-signal', 'theme-nebula', 'theme-gradient'];
 
 export function FreeMindThemeProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
@@ -58,7 +60,21 @@ export function FreeMindThemeProvider({ children }: { children: ReactNode }) {
     return () => { supabase.removeChannel(channel); };
   }, [queryClient, eventThemeKey, eventBackgroundKey]);
 
-  const theme = resolveTheme(eventThemeSetting?.value, defaultThemeSetting?.value);
+  const [visitorThemes, setVisitorThemes] = useState<Record<string, string>>(() => {
+    try { const value = JSON.parse(localStorage.getItem('event-themes') ?? '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch { return {}; }
+  });
+  const visitorKey = slug ?? 'showcase';
+  const setVisitorTheme = useCallback((value: ThemeName) => {
+    if (!isThemeName(value)) return;
+    setVisitorThemes((previous) => {
+      const next = { ...previous, [visitorKey]: value };
+      try { localStorage.setItem('event-themes', JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, [visitorKey]);
+  // Admin edits always show the configured value, not a visitor's personal choice.
+  const visitorTheme = pathname.startsWith('/admin') ? undefined : visitorThemes[visitorKey];
+  const theme = resolveTheme(eventThemeSetting?.value ?? (slug === 'wedium' ? 'gradient' : undefined), defaultThemeSetting?.value, visitorTheme);
   const background = resolveBackground(eventBackgroundSetting?.value, defaultBackgroundSetting?.value);
 
   // Apply theme class to <body> so CSS variable overrides cascade through the whole page.
@@ -70,8 +86,8 @@ export function FreeMindThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   const value = useMemo<ThemeContextValue>(
-    () => ({ theme, background, hidePendingEdges, setHidePendingEdges }),
-    [theme, background, hidePendingEdges, setHidePendingEdges],
+    () => ({ theme, setVisitorTheme, background, hidePendingEdges, setHidePendingEdges }),
+    [theme, setVisitorTheme, background, hidePendingEdges, setHidePendingEdges],
   );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
@@ -87,4 +103,9 @@ export function useGraphBackground(): TTBackgroundStyle {
 export function useHidePendingEdges() {
   const ctx = useContext(ThemeContext);
   return [ctx.hidePendingEdges, ctx.setHidePendingEdges] as const;
+}
+
+export function useVisitorTheme() {
+  const ctx = useContext(ThemeContext);
+  return [ctx.theme, ctx.setVisitorTheme] as const;
 }
