@@ -77,6 +77,8 @@ Theme and standard graph background are resolved by the router-aware `FreeMindTh
 
 The native question also feeds the featured start-page label and the event's Fake tool. Native participation uses `is_event_participant` for the signed-in user and specific event, without the historic admin bypass. `guard_native_event_write` blocks real opinion/chat/message writes outside the live date window or without membership, including direct table and security-definer RPC paths. Admin-created fake-node opinions are the narrowly scoped exception. Historical events keep their previous runtime.
 
+The fake-opinion exception accepts either an authenticated admin or the internal `service_role` used by the admin-only `generate-fake-nodes` function. In both cases it requires a matching topic and derived fake user in `fake_nodes`; it does not bypass membership or dates for real opinions or chats. The migration contains six rollback-only database regression checks (two-opinion service batch, real membership denial, non-admin fake denial, admin fake update, closed-event fake allowance and closed-event real denial). The browser check `scripts/test-fake-node-guard.py` verifies existing two-node results on `/admin/play` and `/play/go`; `--generate` explicitly creates a new two-node batch.
+
 Regression: `scripts/test-native-event.py` exercises the actual admin dialog, two topic bindings, duplicate rollback, anonymous denial, native draft/future/ended write denial and event-local membership rejection, then removes its created rows. Positive native participant posting is not covered by this check.
 
 ## Event discussion authentication and appearance

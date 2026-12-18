@@ -162,6 +162,13 @@
       "when": 1797457954358,
       "tag": "0022_native_event_membership_check",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797587198373,
+      "tag": "0023_allow_service_generated_fake_opinions",
+      "breakpoints": true
     }
   ]
 }

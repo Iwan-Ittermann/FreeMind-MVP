@@ -1,5 +1,10 @@
 # Roadmap
 
+## Fake Nodes für native Events (18. Dezember 2026)
+- [x] Interne KI-Speicherung für zugehörige Fake-Meinungen erlauben; echte Teilnahme- und Zeitfenstersperren erhalten
+- [x] Sechs Datenbank-Regressionsprüfungen mit zurückgerollten Testdaten bestanden
+- [x] Zwei Fake Nodes für play im Admin erzeugt und auf /play/go im Browser bestätigt
+
 ## Kopfzeile und Tab-Ansichten modularisieren (8. Dezember 2026)
 - [x] TTHeader in Steuerung, Benachrichtigungen und Einstellungen aufteilen
 - [x] TTSideTabs in Steuerung, Meinungs-, Chat- und Streamansicht aufteilen
