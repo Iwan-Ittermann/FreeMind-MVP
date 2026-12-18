@@ -27,8 +27,6 @@ interface TTScreenInnerProps {
   highlightAllNodes?: boolean;
   /** Experimental: render all chats as short directional arrows. */
   arrowMode?: boolean;
-  /** Hide the node-state legend (e.g. on /sim). */
-  hideLegend?: boolean;
   hideEmptyBridgingHint?: boolean;
   /** Shrinks rings and graph together (e.g. small embeds) so outer faces and counters stay on screen. */
   fitScale?: number;
@@ -47,7 +45,6 @@ function TTScreenInnerImpl({
   onEdgeClick,
   highlightAllNodes = false,
   arrowMode = false,
-  hideLegend = false,
   hideEmptyBridgingHint = false,
   backgroundVariant,
   fitScale = 1,
@@ -196,28 +193,6 @@ function TTScreenInnerImpl({
           )}
         </div>
       </div>
-      {/* Legend: how to read node states — must sit above the bottom bar
-          (bar: bottom 33px + 48px height) and never be covered. */}
-      {!selectedNodeId && !hideLegend && (
-      <div className="absolute inset-x-0 bottom-[86px] z-20 flex justify-center px-4 pointer-events-none">
-        <div className="flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl bg-background/50 px-3 py-1 text-[9px] text-foreground/60 backdrop-blur-sm">
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-green-500" />
-            {t('tt.legendOnline')}
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full border border-dashed border-foreground/50" />
-            {t('tt.legendInactive')}
-          </span>
-          {arrowMode && (
-            <>
-              <span>{t('tt.legendArrowLength')}</span>
-              <span>{t('tt.legendArrowColor')}</span>
-            </>
-          )}
-        </div>
-      </div>
-      )}
 
 
 

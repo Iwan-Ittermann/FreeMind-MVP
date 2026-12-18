@@ -311,7 +311,6 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
               onNodeSelect={setSelectedNode}
               onEdgeClick={handleEdgeClick}
               arrowMode={isSim || arrowMode}
-              hideLegend={isSim}
               hideEmptyBridgingHint={isSim}
               backgroundVariant={graphBackground}
             />
