@@ -251,7 +251,7 @@ Siehe [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) (Rest-Aufräumen nur dokumentie
 - [x] Dialog, zwei getrennte Diskussionen, atomare Speicherung, Fake-Werkzeug und Zugangssperren im Browser geprüft; Testdaten entfernt
 
 ## Event-Anmeldung und persönliche Themes
-- [ ] Event-Anmeldung, automatische Teilnahme beim ersten Schreiben und Zahnrad aufräumen
-- [ ] Testzugang und Wedium-Anmeldeverweise entfernen
-- [ ] Nebula, Signal, Gradient: Theme pro Event im Zahnrad und Erstellungsformular; alte Themes löschen
-- [ ] Tests, Browserprüfung, Dokumentation und Review
+- [x] Event-Anmeldung, automatische Teilnahme beim ersten Schreiben und Zahnrad aufräumen
+- [x] Testzugang und Wedium-Anmeldeverweise entfernen
+- [x] Nebula, Signal, Gradient: Theme pro Event im Zahnrad und Erstellungsformular; alte Themes löschen
+- [x] Tests, Browserprüfung, Dokumentation und Review

@@ -85,6 +85,7 @@ Native events use neutral configuration defaults. Registration prompts link to t
 event's landing/join page, never to Wedium. Signed-in or remembered visitors see the normal
 opinion composer; its submit uses the existing server `event-join` flow before writing, so
 phase/date restrictions remain enforced. No generic Auth signup is used for this path.
+Native events also honor their polarization-poll feature flag rather than inheriting a historic survey.
 The gear menu only offers passphrase login when signed out; account switching is logout
 then login. Retired password test access and all Wedium registration links are removed.
 

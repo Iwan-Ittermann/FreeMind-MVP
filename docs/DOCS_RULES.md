@@ -61,3 +61,9 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 - EVENTS.md / DATA_MODEL.md / EDGE_FUNCTION_REFACTOR.md / AUTH.md / LOGIN_CONCEPT.md / THEMES.md: unchanged by this UI-only split.
 - ATPROTO.md: unchanged target. README.md / DOCS_RULES.md: current for this change.
 - Evidence: 86 frontend Vitest tests passed, one existing live test skipped. Signed-in test-user browser checks on desktop and 390×844: 29 opinions, persisted search, 53 public chats, opening/back, notification filters persisted and restored, menu switching; no page errors or horizontal overflow. Existing graph/stream tests pass. No mail sent or event records modified.
+
+### Event login and personal themes, 2026-12-18
+- 27 focused tests and docs audit pass; build log is green. Browser uses a temporary test admin, not the owner's account.
+- Verified event creation with Gradient, remembered-passphrase participation and opinion write, signed-in menu, logout/relogin and switching between two test accounts, three themes on mobile and event-specific restoration. Berlin has no retired test link.
+- Isolated events/topics/signups/accounts and temporary admin grant removed. Retired Wedium test endpoint deleted.
+- Independent review found theme-driven Wedium branding; corrected and browser verified that Gradient on another event has no Wedium logo.

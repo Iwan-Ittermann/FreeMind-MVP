@@ -465,7 +465,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
         )}
 
 
-        {mode === 'real' && !gateVariant && (
+        {mode === 'real' && !gateVariant && (nativeEvent?.features.polarizationPoll ?? true) && (
           <TTPolarizationPoll
             userId={user?.id}
             hasOwnOpinion={hasOwnOpinion}
