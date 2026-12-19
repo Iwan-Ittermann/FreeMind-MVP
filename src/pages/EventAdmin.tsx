@@ -17,8 +17,7 @@ import { EventToolsPanel } from '@/components/admin/EventToolsPanel';
 import { EventControlPanel } from '@/components/admin/EventControlPanel';
 import { FakeNodesPanel } from '@/components/admin/FakeNodesPanel';
 import { ThemePanel } from '@/components/admin/ThemePanel';
-import { TutorialSettingsPanel } from '@/components/admin/TutorialSettingsPanel';
-import { AlertTriangle } from 'lucide-react';
+import { EventTutorialStepsPanel } from '@/components/admin/EventTutorialStepsPanel';
 import { EVENT_TOOLS } from '@/lib/admin/event-tools';
 import { supabase } from '@/integrations/supabase/client';
 import type { ContactChannelInfo, EventParticipantRow, EventSendRow, EventSignupRow } from '@/lib/admin/user-management';
@@ -125,7 +124,7 @@ export default function EventAdmin() {
             <TabsContent value="mails"><EventMailOverview campaigns={view.campaigns} /></TabsContent>
             <TabsContent value="fake"><div className="max-w-2xl"><FakeNodesPanel topicSettingKey={ev.topicSettingKey} topicShortCode={ev.topicShortCode} /></div></TabsContent>
             <TabsContent value="theme"><ThemePanel slug={slug} /></TabsContent>
-            <TabsContent value="tutorial"><div className="max-w-2xl"><div role="alert" className="mb-4 flex gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"><AlertTriangle className="h-4 w-4 shrink-0" />{t('admin.eventAdmin.globalWarning')}</div><TutorialSettingsPanel /></div></TabsContent>
+            <TabsContent value="tutorial"><div className="max-w-2xl space-y-6"><EventTutorialStepsPanel slug={slug} /></div></TabsContent>
           </Tabs>
           </>
         )}

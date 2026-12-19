@@ -1,5 +1,10 @@
 # Roadmap
 
+## Tutorial pro Event (19. Dezember 2026)
+- [ ] Beide Tutorial-Wege nach Event speichern und lesen
+- [ ] Event-Verwaltung mit DE/EN, Texten und Sichtbarkeit erweitern
+- [ ] Tests, Browser-Gegenprobe und Dokumentation abschließen
+
 ## Fake Nodes für native Events (18. Dezember 2026)
 - [x] Interne KI-Speicherung für zugehörige Fake-Meinungen erlauben; echte Teilnahme- und Zeitfenstersperren erhalten
 - [x] Sechs Datenbank-Regressionsprüfungen mit zurückgerollten Testdaten bestanden

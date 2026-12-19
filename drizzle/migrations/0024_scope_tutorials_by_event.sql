@@ -1,0 +1,10 @@
+ALTER TABLE public.tutorial_settings ADD COLUMN event_slug text NOT NULL DEFAULT '';
+ALTER TABLE public.tutorial_settings DROP CONSTRAINT tutorial_settings_tutorial_type_step_id_language_key;
+ALTER TABLE public.tutorial_settings ADD CONSTRAINT tutorial_settings_scope_key UNIQUE(event_slug,tutorial_type,step_id,language);
+ALTER TABLE public.tutorial_steps ADD COLUMN event_slug text NOT NULL DEFAULT '';
+ALTER TABLE public.tutorial_steps ADD COLUMN text_en text;
+CREATE UNIQUE INDEX tutorial_steps_scope_order_key ON public.tutorial_steps(event_slug,sort_order);
+GRANT INSERT, UPDATE, DELETE ON public.tutorial_steps TO authenticated;
+CREATE POLICY "Admins manage tutorial steps" ON public.tutorial_steps FOR ALL TO authenticated USING (public.has_role(auth.uid(),'admin')) WITH CHECK (public.has_role(auth.uid(),'admin'));
+COMMENT ON COLUMN public.tutorial_settings.event_slug IS 'Empty scope is the shared default; named scopes override only that event.';
+COMMENT ON COLUMN public.tutorial_steps.event_slug IS 'Empty scope is the shared default; event steps override defaults by sort_order.';

@@ -93,3 +93,9 @@ then login. Retired password test access and all Wedium registration links are r
 
 Event creation offers Nebula, Signal, Gradient or the shared standard. Visitors can override
 the selected theme per event on their device; see [Themes](THEMES.md).
+
+## Per-event tutorials
+
+`src/hooks/useTutorialScope.ts` uses the same explicit event-path resolver as themes. Both `tutorial_settings` and `tutorial_steps` keep empty-scope shared defaults; event overrides win by logical step key, including disabled steps. Queries and writes include the scope, and saving invalidates all affected tutorial readers.
+
+The Tutorial tab in `/admin/:slug` uses `EventTutorialStepsPanel` for the actual short graph guide (ordered DE/EN text, highlights, active switches, adding steps and restoring defaults). Only changed steps are written, so untouched defaults remain inherited. The older detailed components are not mounted in the current discussion and are not offered by this event editor; their settings reader is scoped for compatibility. Only admins may write. No account or theme changes are involved. `TutorialProvider` and `ChatTutorialProvider` sit inside the existing router so every tutorial reader resolves the event consistently.

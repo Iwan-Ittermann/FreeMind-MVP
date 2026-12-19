@@ -1836,6 +1836,7 @@ export type Database = {
           created_at: string
           custom_text: string | null
           custom_title: string | null
+          event_slug: string
           id: string
           is_muted: boolean
           language: string
@@ -1848,6 +1849,7 @@ export type Database = {
           created_at?: string
           custom_text?: string | null
           custom_title?: string | null
+          event_slug?: string
           id?: string
           is_muted?: boolean
           language?: string
@@ -1859,6 +1861,7 @@ export type Database = {
           created_at?: string
           custom_text?: string | null
           custom_title?: string | null
+          event_slug?: string
           id?: string
           is_muted?: boolean
           language?: string
@@ -1871,30 +1874,36 @@ export type Database = {
       tutorial_steps: {
         Row: {
           created_at: string
+          event_slug: string
           highlight: string
           id: string
           is_active: boolean
           sort_order: number
           text: string
+          text_en: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          event_slug?: string
           highlight?: string
           id?: string
           is_active?: boolean
           sort_order?: number
           text: string
+          text_en?: string | null
           updated_at?: string
         }
         Update: {
           created_at?: string
+          event_slug?: string
           highlight?: string
           id?: string
           is_active?: boolean
           sort_order?: number
           text?: string
+          text_en?: string | null
           updated_at?: string
         }
         Relationships: []

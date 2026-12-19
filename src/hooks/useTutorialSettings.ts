@@ -1,8 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTutorialScope } from './useTutorialScope';
+import { resolveTutorialRows } from '@/lib/tutorial-scope';
 import { supabase } from '@/integrations/supabase/client';
 
 export interface TutorialSetting {
   id: string;
+  event_slug: string;
   tutorial_type: 'onboarding' | 'chat';
   step_id: string;
   language: string;
@@ -22,18 +25,21 @@ interface UpsertTutorialSettingParams {
   is_muted?: boolean;
 }
 
-export function useTutorialSettings() {
+export function useTutorialSettings(scope?: string) {
+  const routeScope = useTutorialScope();
+  const slug = scope ?? routeScope;
   const queryClient = useQueryClient();
 
   const { data: settings, isLoading } = useQuery({
-    queryKey: ['tutorialSettings'],
+    queryKey: ['tutorialSettings', slug],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('tutorial_settings')
-        .select('*');
+        .select('*')
+        .in('event_slug', slug ? ['', slug] : ['']);
       
       if (error) throw error;
-      return data as TutorialSetting[];
+      return resolveTutorialRows(data as TutorialSetting[], slug, (row) => `${row.tutorial_type}:${row.step_id}:${row.language}`);
     },
   });
 
@@ -42,6 +48,7 @@ export function useTutorialSettings() {
       const { data, error } = await supabase
         .from('tutorial_settings')
         .upsert({
+          event_slug: slug,
           tutorial_type: params.tutorial_type,
           step_id: params.step_id,
           language: params.language,
@@ -49,7 +56,7 @@ export function useTutorialSettings() {
           custom_text: params.custom_text,
           is_muted: params.is_muted ?? false,
         }, {
-          onConflict: 'tutorial_type,step_id,language',
+          onConflict: 'event_slug,tutorial_type,step_id,language',
         })
         .select()
         .single();

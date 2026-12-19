@@ -83,8 +83,8 @@ Migration path: edge functions now write unified tables. Temporary bidirectional
 | app_settings | Event tokens and phase settings. Appearance defaults use `active_theme` / `active_background`; `<slug>_theme` / `<slug>_background` override them per event, with empty values meaning inherit. Public read, admin-only insert/update. |
 | faq_items | FAQ (legacy, no longer read by `/faq`). |
 | question_submissions | Submitted questions. |
-| tutorial_steps | Tutorial steps. |
-| tutorial_settings | Tutorial overrides. |
+| tutorial_steps | Active. Shared defaults (`event_slug` empty) and per-event graph-guide overrides keyed by scope/order; DE/EN text and active/highlight fields; admin writes only. |
+| tutorial_settings | Active. Detailed onboarding/chat overrides keyed by event scope, type, step and language; empty scope retains shared defaults; admin writes only. |
 | user_roles | Roles (admin/moderator/user). |
 | wedium_campaign_sends | see legacy |
 | gutefrage_signups | see legacy |

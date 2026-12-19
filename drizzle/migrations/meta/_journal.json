@@ -169,6 +169,20 @@
       "when": 1797587198373,
       "tag": "0023_allow_service_generated_fake_opinions",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797708626834,
+      "tag": "0024_scope_tutorials_by_event",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797708893154,
+      "tag": "0025_tutorial_default_translations",
+      "breakpoints": true
     }
   ]
 }

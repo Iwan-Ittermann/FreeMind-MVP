@@ -42,6 +42,8 @@ function AppContent() {
 
   return (
     <BrowserRouter>
+      <TutorialProvider>
+      <ChatTutorialProvider>
       <FreeMindThemeProvider>
         <Toaster />
         <Sonner />
@@ -50,6 +52,8 @@ function AppContent() {
         </ErrorBoundary>
         <VerificationDialog />
       </FreeMindThemeProvider>
+      </ChatTutorialProvider>
+      </TutorialProvider>
     </BrowserRouter>
   );
 }
@@ -111,11 +115,7 @@ function AppRoutes() {
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <TutorialProvider>
-        <ChatTutorialProvider>
-          <AppContent />
-        </ChatTutorialProvider>
-      </TutorialProvider>
+      <AppContent />
     </TooltipProvider>
   </QueryClientProvider>
 );
