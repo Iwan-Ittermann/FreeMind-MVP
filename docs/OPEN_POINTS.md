@@ -5,7 +5,7 @@ Status: 2026-12-08. Documented only; part A is not scheduled for execution.
 ## A. Remaining cleanup (does not block AT Protocol)
 1. Passphrase reset for native DB events: they store only a passphrase HMAC in `contact_channels`, so `passphrase-recall` cannot re-send it. Proposal: send a new passphrase to the confirmed address and invalidate the old one. Awaiting approval.
 2. Test-account button in `/admin/:slug`.
-3. Completed (2026-12-19): themes and both tutorial paths are event-scoped; see [EVENTS.md](EVENTS.md).
+3. Completed (2026-12-20): themes and the gear-menu text-box tutorial are event-scoped; the question-mark overlay stays global. See [EVENTS.md](EVENTS.md).
 4. Playback of finished events (follow-up 2026-12-10).
 5. `supabase/functions/_shared/event-join.test.ts` does not load under Vitest (https imports); app unaffected.
 6. `faq_items` is no longer read: `/faq` renders the fixed bilingual list `faq.items` from the locale files (2026-12-12). Table kept untouched; drop or re-add an editor later.

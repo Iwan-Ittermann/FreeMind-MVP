@@ -617,7 +617,7 @@
     },
     "tutorial": {
           "reset": "Standard wiederherstellen",
-          "graphTitle": "Graph-Anleitung",
+          "graphTitle": "Event-Tutorial",
           "eventOnly": "Änderungen gelten nur für /{{slug}}. Nicht angepasste Schritte übernehmen den Standard.",
           "title": "Ausführliches Tutorial",
           "onboarding": "Einführung",
@@ -1069,6 +1069,7 @@
     "scrollHint": "Wische für mehr Themen",
     "respectUnlockHint": "Nach je einer Nachricht von beiden freigeschaltet",
     "restartTour": "Anleitung starten",
+    "settingsAndGuide": "Einstellungen & Anleitung",
     "backgroundToggle": "Hintergrund: Kosmos",
     "arrowModeToggle": "Chats als Pfeile zeigen",
     "onboarding": {
@@ -1126,6 +1127,7 @@
       "saveError": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     },
     "help": {
+      "open": "Hilfe",
       "opinionsList": "Liste aller Meinungen",
       "chatsList": "Liste deiner Chats",
       "settings": "Einstellungen & Anleitung",

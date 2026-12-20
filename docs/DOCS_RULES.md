@@ -67,3 +67,9 @@ Goal: `docs/` always describes the **real, current** system so humans and LLMs c
 - Verified event creation with Gradient, remembered-passphrase participation and opinion write, signed-in menu, logout/relogin and switching between two test accounts, three themes on mobile and event-specific restoration. Berlin has no retired test link.
 - Isolated events/topics/signups/accounts and temporary admin grant removed. Retired Wedium test endpoint deleted.
 - Independent review found theme-driven Wedium branding; corrected and browser verified that Gradient on another event has no Wedium logo.
+
+### Event tutorial completion, 2026-12-20
+- Ten focused Vitest tests, docs audit and build log pass. Browser checks use a temporary test admin, not the owner's account.
+- Verified two isolated events, German/English tutorial text, Next/final buttons, mobile 432×900 and desktop 1280×1800, disabled overrides, restore-default behavior and unchanged question-mark help in both events and play.
+- Removed the two QA events, their topics/tutorial overrides and temporary admin role; queries confirm no remaining rows for those test identifiers. Shared tutorial defaults and play were not changed.
+- Tutorial box moved above the opinion button to avoid overlap; missing help/settings translations added. Browser checks also logged unrelated 406 responses; their cause was not investigated in this tutorial completion.

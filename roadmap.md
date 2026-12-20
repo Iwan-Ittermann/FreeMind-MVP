@@ -1,9 +1,10 @@
 # Roadmap
 
 ## Tutorial pro Event (19. Dezember 2026)
-- [ ] Beide Tutorial-Wege nach Event speichern und lesen
-- [ ] Event-Verwaltung mit DE/EN, Texten und Sichtbarkeit erweitern
-- [ ] Tests, Browser-Gegenprobe und Dokumentation abschließen
+- [x] Tutorial mit Weiter-Button pro Event; Fragezeichen-Overlay bleibt global
+- [x] Event-Verwaltung mit DE/EN, Texten und Sichtbarkeit erweitern
+- [x] Tests und Browser-Gegenprobe: zwei Events, Deutsch/Englisch, Handy/Desktop, Ausblenden und Standard wiederherstellen
+- [x] Temporäre Testevents, Themen und Admin-Rolle entfernt; Abschluss dokumentiert
 
 ## Fake Nodes für native Events (18. Dezember 2026)
 - [x] Interne KI-Speicherung für zugehörige Fake-Meinungen erlauben; echte Teilnahme- und Zeitfenstersperren erhalten
@@ -215,7 +216,7 @@
 ## Admin-Aufräumen (8. Dezember 2026)
 - [x] /admin nur Events + Reporting; Fake/Theme/Tutorial nach /admin/:slug; Topics, Nodes, Danger entfernt
 - [x] Theme und Graph-Hintergrund pro Event mit Standardvererbung; keine Aussehensauswahl im Zahnrad; Live-Update, Mobil und zwei Events geprüft
-- [ ] Tutorial pro Event speichern statt global
+- [x] Tutorial pro Event speichern statt global; Fragezeichen-Hilfe bleibt global
 
 ## AT Protocol: eigener PDS und sicherer Testlauf (8. Dezember 2026)
 - [x] Eigenen PDS erreichen und Version/Handle-Domain auslesen

@@ -23,7 +23,7 @@ export function TTOnboardingTour({ open, step, totalSteps, text, onNext, onDone 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="absolute inset-x-0 bottom-[150px] z-[70] flex items-end justify-center px-6 pointer-events-none"
+          className="absolute inset-x-0 bottom-[190px] z-[70] flex items-end justify-center px-6 pointer-events-none"
         >
           <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.96 }}

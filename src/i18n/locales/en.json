@@ -617,7 +617,7 @@
     },
     "tutorial": {
           "reset": "Restore default",
-          "graphTitle": "Graph guide",
+          "graphTitle": "Event tutorial",
           "eventOnly": "Changes apply only to /{{slug}}. Unchanged steps inherit the shared default.",
           "title": "Detailed tutorial",
           "onboarding": "Introduction",
@@ -1069,6 +1069,7 @@
     "scrollHint": "Swipe for more topics",
     "respectUnlockHint": "Unlocks after one message from each side",
     "restartTour": "Start guide",
+    "settingsAndGuide": "Settings & guide",
     "backgroundToggle": "Background: Cosmos",
     "arrowModeToggle": "Show chats as arrows",
     "onboarding": {
@@ -1126,6 +1127,7 @@
       "saveError": "Could not save. Please try again."
     },
     "help": {
+      "open": "Help",
       "opinionsList": "List of all opinions",
       "chatsList": "Your chats",
       "settings": "Settings & guide",
