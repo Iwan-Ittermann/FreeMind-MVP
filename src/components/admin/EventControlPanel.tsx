@@ -15,19 +15,24 @@ export function EventControlPanel({ event }: { event: EventConfig }) {
   const [phase, setPhase] = useState<EventPhase>(event.phase ?? 'draft');
   const [startsAt, setStartsAt] = useState(event.timeline.startsAt ?? '');
   const [endsAt, setEndsAt] = useState(event.timeline.endsAt ?? '');
+  const [swipe, setSwipe] = useState(event.features.swipeInterface ?? false);
+  const [threshold, setThreshold] = useState(event.features.swipeThreshold ?? 1);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
   const notice = eventControlNotice(phase, startsAt, endsAt, new Date().toISOString().slice(0, 10));
-  const dirty = phase !== (event.phase ?? 'draft') || startsAt !== (event.timeline.startsAt ?? '') || endsAt !== (event.timeline.endsAt ?? '');
+  const dirty = swipe !== (event.features.swipeInterface ?? false) || threshold !== (event.features.swipeThreshold ?? 1) || phase !== (event.phase ?? 'draft') || startsAt !== (event.timeline.startsAt ?? '') || endsAt !== (event.timeline.endsAt ?? '');
   const canSave = dirty && !saving && notice !== 'datesInvalid';
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canSave) return;
     setSaving(true); setStatus(null);
+    const { data: current, error: readError } = await supabase.from('events').select('config').eq('slug', event.slug).single();
+    if (readError) { setSaving(false); setStatus({ok:false,text:t('admin.eventControl.saveError')}); return; }
+    const config = current.config && typeof current.config === 'object' && !Array.isArray(current.config) ? current.config : {};
     const { data, error } = await supabase.from('events')
-      .update({ phase, starts_at: startsAt || null, ends_at: endsAt || null })
+      .update({ phase, starts_at: startsAt || null, ends_at: endsAt || null, config: { ...config, swipe_interface: swipe, swipe_threshold: threshold } })
       .eq('slug', event.slug).select('slug');
     setSaving(false);
     if (error || !data?.length) { setStatus({ ok: false, text: t('admin.eventControl.saveError') }); return; }
@@ -55,6 +60,8 @@ export function EventControlPanel({ event }: { event: EventConfig }) {
         <div className="space-y-1"><Label htmlFor="ev-ctl-end">{t('admin.events.endsAt')}</Label><Input id="ev-ctl-end" type="date" value={endsAt} onChange={(e) => { setEndsAt(e.target.value); change(); }} /></div>
         <Button type="submit" disabled={!canSave}>{saving ? t('admin.events.saving') : t('admin.eventControl.save')}</Button>
       </div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={swipe} onChange={e => { setSwipe(e.target.checked); change(); }} />{t('swipe.adminEnabled')}</label>
+      <Label htmlFor="swipe-threshold">{t('swipe.adminThreshold')}</Label><Input id="swipe-threshold" type="number" min={1} max={5} value={threshold} onChange={e => { setThreshold(Math.max(1,Math.min(5,Number(e.target.value)||1))); change(); }} />
       <p className="text-xs text-muted-foreground">{t(`admin.eventControl.hints.${phase}`)}</p>
       {notice && <p role="alert" className="text-xs text-destructive">{t(`admin.eventControl.notices.${notice}`)}</p>}
       {status && <p role={status.ok ? 'status' : 'alert'} className={`text-sm ${status.ok ? 'text-primary' : 'text-destructive'}`}>{status.ok ? '✓ ' : ''}{status.text}</p>}

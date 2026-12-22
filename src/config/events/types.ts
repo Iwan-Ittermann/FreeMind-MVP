@@ -43,7 +43,7 @@ export interface EventConfig {
   graph: EventGraphConfig;
   simulation?: { dataset: 'ai' | 'august'; speed: number };
   mail: { templatePrefix: string; campaignFunction?: string };
-  features: { polarizationPoll: boolean; lateSignup: boolean; atprotoMirror: boolean };
+  features: { polarizationPoll: boolean; lateSignup: boolean; atprotoMirror: boolean; swipeInterface?: boolean; swipeThreshold?: number };
   /** Read-only time-lapse of the recorded discussion once the event has ended (planned). */
   playback?: { enabled: boolean; speed: number };
   /** Set for dashboard-created events; registry events use app_settings phase. */

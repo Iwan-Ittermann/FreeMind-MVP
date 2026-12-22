@@ -183,6 +183,13 @@
       "when": 1797708893154,
       "tag": "0025_tutorial_default_translations",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797922308270,
+      "tag": "0026_swipe_event_requests",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,12 @@
 # Roadmap
 
+## Play swipe upgrade
+- [ ] Event switch and admin threshold
+- [ ] Graph-integrated card, selector, gestures and two chat lists
+- [ ] Automatic labelled AI requests with server safeguards
+- [ ] Guidance, background and gear-menu fixes
+- [ ] Tests, browser checks, documentation and final commit
+
 ## Tutorial pro Event (19. Dezember 2026)
 - [x] Tutorial mit Weiter-Button pro Event; Fragezeichen-Overlay bleibt global
 - [x] Event-Verwaltung mit DE/EN, Texten und Sichtbarkeit erweitern

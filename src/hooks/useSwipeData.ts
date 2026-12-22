@@ -1,0 +1,23 @@
+import { useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from './useAuth';
+import { useMyOpinionRatings } from './useTTChats';
+export function useSwipeData(topicId: string, own: string | null) {
+ const {user}=useAuth(); const qc=useQueryClient();
+ const ratings=useMyOpinionRatings(topicId,own);
+ const requests=useQuery({queryKey:['swipeRequests',topicId,user?.id],enabled:!!topicId && !!user,queryFn:async()=>{
+  const rows=[]; for(let offset=0;;){const {data,error}=await supabase.from('chat_requests').select('id,requester_opinion_id,target_opinion_id,status,swipe_difference,ai_intro,intro_kind,created_at').eq('topic_id',topicId).order('id').range(offset,offset+499);if(error)throw error;if(!data.length)break;rows.push(...data);offset+=data.length;}return rows;
+ }});
+ const publicChats=useQuery({queryKey:['swipePublic',topicId],enabled:!!topicId,queryFn:async()=>{const rows=[];for(let offset=0;;){const {data,error}=await supabase.rpc('swipe_public_chats',{p_topic:topicId}).order('id').range(offset,offset+499);if(error)throw error;if(!data.length)break;rows.push(...data);offset+=data.length;}return rows;}});
+ const eligibility=useQuery({queryKey:['swipeEligibility',topicId,user?.id],enabled:!!topicId,queryFn:async()=>{
+  const counts=new Map<string,number>();for(let offset=0;;){const {data,error}=await supabase.rpc('get_topic_disagreement_pairs',{_topic_id:topicId}).order('rater_opinion_id').order('target_opinion_id').range(offset,offset+499);if(error)throw error;if(!data.length)break;for(const r of data)counts.set(r.target_opinion_id,(counts.get(r.target_opinion_id)||0)+1);offset+=data.length;}
+  const excluded=new Set<string>(); const blocked=new Set<string>();
+  if(user){for(let offset=0;;){const {data,error}=await supabase.from('reports').select('content_id').eq('reporting_user_id',user.id).eq('content_type','Opinion').order('id').range(offset,offset+499);if(error)throw error;if(!data.length)break;data.forEach(r=>excluded.add(r.content_id));offset+=data.length;}
+  const {data,error}=await supabase.from('user_blocks').select('blocked_user_id').eq('blocker_id',user.id);if(error)throw error;data?.forEach(r=>blocked.add(r.blocked_user_id));}
+  return {counts,excluded,blocked};
+ }});
+ useEffect(()=>{if(!topicId)return;const channel=supabase.channel(`swipe-${topicId}-${Date.now()}`).on('postgres_changes',{event:'*',schema:'public',table:'chat_requests',filter:`topic_id=eq.${topicId}`},()=>{void qc.invalidateQueries({queryKey:['swipeRequests',topicId]});void qc.invalidateQueries({queryKey:['swipePublic',topicId]});}).on('postgres_changes',{event:'INSERT',schema:'public',table:'chats',filter:`topic_id=eq.${topicId}`},()=>void qc.invalidateQueries({queryKey:['swipePublic',topicId]})).subscribe();return()=>{void supabase.removeChannel(channel);};},[topicId,qc]);
+ return {ratings:ratings.data??new Map<string,number>(),requests:requests.data??[],publicChats:publicChats.data??[],eligibility:eligibility.data,loading:ratings.isLoading||eligibility.isLoading,error:requests.error||publicChats.error||eligibility.error};
+}
+export type SwipeRequest = ReturnType<typeof useSwipeData>['requests'][number];

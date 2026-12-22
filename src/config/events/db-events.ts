@@ -38,7 +38,7 @@ export function rowToEvent(row: EventRow): EventConfig {
     graph: EVENTS[0].graph,
     simulation: undefined,
     mail: { templatePrefix: `campaign-${row.slug}-` },
-    features: { polarizationPoll: false, lateSignup: false, atprotoMirror: false },
+    features: { polarizationPoll: false, lateSignup: false, atprotoMirror: false, swipeInterface: config.swipe_interface === true, swipeThreshold: typeof config.swipe_threshold === 'number' ? config.swipe_threshold : 1 },
     phase: row.phase as EventPhase,
   } ;
 }

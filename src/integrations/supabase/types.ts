@@ -407,29 +407,41 @@ export type Database = {
       }
       chat_requests: {
         Row: {
+          ai_intro: string | null
           created_at: string
           id: string
+          intro_kind: string | null
+          intro_language: string | null
           requester_opinion_id: string
           status: string
+          swipe_difference: number | null
           target_opinion_id: string
           topic_id: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          ai_intro?: string | null
           created_at?: string
           id?: string
+          intro_kind?: string | null
+          intro_language?: string | null
           requester_opinion_id: string
           status?: string
+          swipe_difference?: number | null
           target_opinion_id: string
           topic_id: string
           updated_at?: string
         }
         Update: {
+          ai_intro?: string | null
           created_at?: string
           id?: string
+          intro_kind?: string | null
+          intro_language?: string | null
           requester_opinion_id?: string
           status?: string
+          swipe_difference?: number | null
           target_opinion_id?: string
           topic_id?: string
           updated_at?: string
@@ -2314,6 +2326,30 @@ export type Database = {
       }
       submit_opinion: {
         Args: { _ip_address?: string; _text: string; _topic_id: string }
+        Returns: string
+      }
+      swipe_opinion: {
+        Args: {
+          p_difference: number
+          p_language?: string
+          p_slug: string
+          p_target: string
+        }
+        Returns: Json
+      }
+      swipe_public_chats: {
+        Args: { p_topic: string }
+        Returns: {
+          difference: number
+          id: string
+          intro_kind: string
+          introduction: string
+          opinion_a_id: string
+          opinion_b_id: string
+        }[]
+      }
+      swipe_request_action: {
+        Args: { p_action: string; p_request: string }
         Returns: string
       }
       toggle_soft_delete: {
