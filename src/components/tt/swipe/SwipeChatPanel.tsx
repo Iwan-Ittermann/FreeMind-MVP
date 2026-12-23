@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { EmbeddedChatView } from '@/components/chat/EmbeddedChatView';
 import type { Opinion } from '@/types/graph';
 import type { SwipeRequest } from '@/hooks/useSwipeData';
-import type { TTChatItem } from '@/hooks/useTTChats';
+import type { TTChatListItem } from '@/components/tt/panels/types';
 import { swipeSide, type SwipeSide } from '@/lib/swipe-opinions';
 export interface PublicSwipeChat {id:string;opinion_a_id:string;opinion_b_id:string;difference:number;introduction:string;intro_kind:string;}
-interface Props {side:SwipeSide;own:string|null;opinions:Opinion[];ratings:Map<string,number>;requests:SwipeRequest[];publicChats:PublicSwipeChat[];chats:TTChatItem[];selected:string|null;onSelected:(id:string|null)=>void;onAction:(id:string,action:'accept'|'decline'|'cancel')=>Promise<void>;readOnly:boolean;}
+interface Props {side:SwipeSide;own:string|null;opinions:Opinion[];ratings:Map<string,number>;requests:SwipeRequest[];publicChats:PublicSwipeChat[];chats:TTChatListItem[];selected:string|null;onSelected:(id:string|null)=>void;onAction:(id:string,action:'accept'|'decline'|'cancel')=>Promise<void>;readOnly:boolean;}
 export function SwipeChatPanel({side,own,opinions,ratings,requests,publicChats,chats,selected,onSelected,onAction,readOnly}:Props){
  const {t}=useTranslation();const [scope,setScope]=useState<'mine'|'all'>(own&&!readOnly?'mine':'all');const [search,setSearch]=useState('');const [publicSelected,setPublicSelected]=useState<PublicSwipeChat|null>(null);const [working,setWorking]=useState(false);
  const texts=new Map(opinions.map(o=>[o.id,o.text]));
