@@ -1540,4 +1540,54 @@
     "back": "Back",
     "germanOnly": "The imprint is a German legal notice and is provided in German."
   }
+,
+  "swipe": {
+    "card": "Rate an opinion",
+    "postFirst": "Your perspective first",
+    "own": "Your opinion",
+    "opinionText": "Your opinion text",
+    "saveOpinion": "Save opinion",
+    "postExplanation": "Post your own opinion to rate others. Then return to this perspective.",
+    "editHint": "Your face in the graph opens your opinion here.",
+    "collapse": "Take a break",
+    "restore": "Rate opinions",
+    "slider": "Agreement with this opinion",
+    "disagree": "Disagree",
+    "agree": "Agree",
+    "neutral": "Neutral",
+    "saving": "Saving rating and preparing introduction…",
+    "autoRequestHint": "A directional rating can automatically invite a conversation.",
+    "caughtUp": "You’re all caught up. Tap a face to read or change a rating.",
+    "skip": "Skip",
+    "restart": "Look around the graph",
+    "differentViews": "Different views",
+    "community": "Kindred spirits",
+    "navigation": "Graph and conversations",
+    "mine": "Mine",
+    "all": "All",
+    "requested": "Conversation requested",
+    "accepted": "Conversation active",
+    "declined": "Request closed",
+    "notRequested": "No conversation requested",
+    "accept": "Accept",
+    "decline": "Decline",
+    "aiIntro": "AI-generated introduction",
+    "automaticIntro": "Automatic introduction",
+    "emptyChats": "No conversations here yet. Explore and rate opinions in the graph.",
+    "draft": "Draft",
+    "saveFailed": "Could not confirm the rating. Your card stays here; try again.",
+    "loadFailed": "Could not load conversations. Please refresh and try again.",
+    "actionFailed": "Could not update this request. Please try again.",
+    "filter": {
+      "any": "Everything",
+      "pending": "Requests",
+      "active": "Active",
+      "unread": "Unread"
+    },
+    "help": {
+      "card": "Swipe or slide: left disagrees, right agrees.",
+      "left": "Different views: build bridges and earn points.",
+      "right": "Kindred spirits: find your community."
+    }
+  }
 }

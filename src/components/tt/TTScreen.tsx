@@ -15,6 +15,8 @@ import { useGraphVisuals } from '@/contexts/DiscussionPresentationContext';
 
 interface TTScreenInnerProps {
   topicId: string;
+  swipeLayout?: boolean;
+  bottomInset?: number;
   backgroundVariant?: TTBackgroundStyle;
   hue?: number;
   /** Provided by parent scroll container. Used for parallax. */
@@ -39,6 +41,8 @@ interface TTScreenInnerProps {
  */
 function TTScreenInnerImpl({
   topicId,
+  swipeLayout = false,
+  bottomInset = 0,
   hue = 0,
   selectedNodeId,
   onNodeSelect,
@@ -63,7 +67,7 @@ function TTScreenInnerImpl({
   const { showStreamSpiral } = useStreamSpiralPref();
 
   const streamSpiral = useMemo(() => {
-    if (!showStreamSpiral || stream.n === 0) return undefined;
+    if (swipeLayout || !showStreamSpiral || stream.n === 0) return undefined;
     const focusPos = stream.current
       ? stream.candidatePositions.get(stream.current.nodeId) ?? null
       : null;
@@ -72,8 +76,16 @@ function TTScreenInnerImpl({
       currentIndex: stream.currentIndex,
       focus: focusPos,
     };
-  }, [showStreamSpiral, stream.n, stream.points, stream.current, stream.currentIndex, stream.candidatePositions]);
+  }, [swipeLayout, showStreamSpiral, stream.n, stream.points, stream.current, stream.currentIndex, stream.candidatePositions]);
 
+  const regionRef = useRef<HTMLDivElement | null>(null);
+  const [regionSize, setRegionSize] = useState(0);
+  useEffect(() => {
+    if (!swipeLayout || !regionRef.current) return;
+    const el = regionRef.current;
+    const update = () => { const r = el.getBoundingClientRect(); setRegionSize(Math.max(0, Math.min(r.width * 0.85, r.height * 0.85))); };
+    update(); const ro = new ResizeObserver(update); ro.observe(el); return () => ro.disconnect();
+  }, [swipeLayout]);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState<number>(0);
   const [phoneViewportW, setPhoneViewportW] = useState<number>(0);
@@ -114,13 +126,13 @@ function TTScreenInnerImpl({
   // Rwhite = 360 → 60vw → (360/600) × viewportW
   const ttLandmarks = useMemo(() => {
     if (!phoneViewportW) return undefined;
-    const w = phoneViewportW * fitScale;
+    const w = swipeLayout ? regionSize / 0.85 : phoneViewportW * fitScale;
     return {
       coreR: (140 / 600) * w,
       blueR: (300 / 600) * w,
       whiteR: (360 / 600) * w,
     };
-  }, [phoneViewportW, fitScale]);
+  }, [phoneViewportW, fitScale, swipeLayout, regionSize]);
 
   const ownOpinionId = user
     ? data?.opinions.find((o) => o.authorId === user.id)?.id ?? null
@@ -146,18 +158,20 @@ function TTScreenInnerImpl({
     >
       {/* Full-bleed background, sized so the blue ring spans the viewport width.
           Lives outside the graph wrapper so it isn't clipped. */}
-      {wedium ? <div className="wedium-graph-background absolute inset-0" style={{ '--wedium-disc-scale': fitScale } as CSSProperties} aria-hidden /> : <TTBackground hue={hue} viewportWidth={phoneViewportW * fitScale} variant={backgroundVariant ?? bgStyle} />}
+      <div className="absolute inset-x-0" style={{ top: swipeLayout ? 112 : 0, bottom: bottomInset }}>
+      {wedium ? <div className="wedium-graph-background absolute inset-0" style={{ '--wedium-disc-scale': fitScale } as CSSProperties} aria-hidden /> : <TTBackground hue={hue} viewportWidth={swipeLayout ? regionSize / 0.85 : phoneViewportW * fitScale} variant={backgroundVariant ?? bgStyle} />}
 
       {/* Zone labels are intentionally hidden in the Helsinki event build (introduced via help overlay). */}
 
       {/* Graph stays centered in its own square wrapper. Both the background's
           dark core and this wrapper are centered on the section, so they align. */}
-      <div className="absolute inset-0 z-10 flex items-center justify-center overflow-visible">
+      </div>
+      <div ref={regionRef} style={{ top: swipeLayout ? 112 : 0, bottom: bottomInset }} className="absolute inset-x-0 z-10 flex items-center justify-center overflow-visible">
         <div
           ref={wrapperRef}
           className="relative overflow-visible"
           style={{
-            width: 'min(85%, 480px)',
+            width: swipeLayout ? `${regionSize}px` : 'min(85%, 480px)',
             aspectRatio: '1 / 1',
             transform: 'translateZ(0)',
             backfaceVisibility: 'hidden',

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { isDemoSession } from '@/lib/demo-session';
 import { Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Waves, Scale, MoveUpRight, Sparkles, CircleHelp, Trash2, LogOut } from 'lucide-react';
+import { Waves, MoveUpRight, Sparkles, CircleHelp, Trash2, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
@@ -18,7 +18,7 @@ import { PASSPHRASE_LOGIN_ENABLED } from '@/lib/constants';
 import type { TTHeaderProps } from './types';
 import type { TTHeaderController } from './useTTHeaderController';
 
-export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDeleteOpinion, passphraseSwitch = false, hideEventChannels = false }: Pick<TTHeaderProps, 'onOpenStream' | 'onRestartTour' | 'onDeleteOpinion' | 'passphraseSwitch' | 'hideEventChannels'> & { controller: TTHeaderController }) {
+export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDeleteOpinion, passphraseSwitch = false, hideEventChannels = false, swipeMode = false }: Pick<TTHeaderProps, 'onOpenStream' | 'onRestartTour' | 'onDeleteOpinion' | 'passphraseSwitch' | 'hideEventChannels' | 'swipeMode'> & { controller: TTHeaderController }) {
   const { accountOpen, accountDropdownRef, setAccountOpen, t, setArrowMode, arrowMode, wedium, toggleStreamSpiral, showStreamSpiral, setShowLogin, deleteBusy, setDeleteBusy, user, handleSignOut, showLogin } = controller;
   const { pathname } = useLocation();
   const queryClient = useQueryClient();
@@ -72,14 +72,6 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
                 </button>
               )}
 
-              <Link
-                to="/legal"
-                onClick={() => setAccountOpen(false)}
-                className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors"
-              >
-                <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"><Scale className="w-3.5 h-3.5" /></div>
-                <span className="flex-1">{t('tt.imprint')}</span>
-              </Link>
               <button
                 onClick={() => setArrowMode(!arrowMode)}
                 className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs transition-colors ${
@@ -101,7 +93,7 @@ export function TTAccountMenu({ controller, onOpenStream, onRestartTour, onDelet
                 </div>
               </button>
 
-              {!wedium && (
+              {!wedium && !swipeMode && (
                <button
                 onClick={toggleStreamSpiral}
                 className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs transition-colors ${

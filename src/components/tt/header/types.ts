@@ -9,6 +9,7 @@ export interface TTNotification {
 
 export interface TTHeaderProps {
   topicTitle: string;
+  swipeMode?: boolean;
   notifications?: TTNotification[];
   onMarkAllRead?: () => void;
   onRestartTour?: () => void;

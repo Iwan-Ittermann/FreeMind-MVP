@@ -63,6 +63,7 @@ export function TTBackground({ hue = 0, className, viewportWidth, variant = 'cos
         height: backgroundSize,
         transform: 'translate(-50%, -50%)',
         pointerEvents: 'none',
+        maskImage: variant === 'cosmos' ? 'radial-gradient(ellipse at center, black 42%, transparent 70%)' : undefined,
         filter: hue ? `hue-rotate(${hue}deg)` : undefined,
       }}
       aria-hidden="true"

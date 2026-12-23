@@ -95,6 +95,9 @@ export function TTHelpOverlay({ onClose, opinions, ownOpinionId }: TTHelpOverlay
         raw.push({ rect, label, preferredSide: side, isCircle });
       };
 
+      push('[data-tt-help="swipe-card"]', t('swipe.help.card'), 'top');
+      push('[data-tt-help="swipe-left"]', t('swipe.help.left'), 'top');
+      push('[data-tt-help="swipe-right"]', t('swipe.help.right'), 'top');
       push('[data-tt-help="opinions-tab"]', t('tt.help.opinionsList', 'Liste aller Meinungen'), 'top');
       push('[data-tt-help="chats-tab"]', t('tt.help.chatsList', 'Liste deiner Chats'), 'top');
       push('[data-tt-help="settings"]', t('tt.help.settings', 'Einstellungen & Anleitung'), 'top');

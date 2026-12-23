@@ -6,6 +6,7 @@ import { TTScreenInner } from '@/components/tt/TTScreen';
 import { TTHeader } from '@/components/tt/TTHeader';
 import { TTSideTabs, TTSideTabsHandle } from '@/components/tt/TTSideTabs';
 import { TTBottomPanel } from '@/components/tt/TTBottomPanel';
+import { SwipeInterface } from '@/components/tt/swipe/SwipeInterface';
 import { TTCenterCTA } from '@/components/tt/TTCenterCTA';
 
 import { useEventTopic } from '@/hooks/useEventTopic';
@@ -85,6 +86,8 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
   const [sandboxGateClosed, setSandboxGateClosed] = useState(false);
   const isArchive = mode === 'archive';
   const isSim = mode === 'sim';
+  const swipeMode = !!nativeEvent?.features.swipeInterface && mode === 'real';
+  const [swipeCardHeight, setSwipeCardHeight] = useState(270);
   const presentation = nativeEvent ?? resolveDiscussionPresentation(presentationSlug);
   const wediumPresentation = useFreeMindTheme() === 'gradient';
   const promptState = registerPromptState({ signedIn: !!user, hasDevicePassphrase: hasDevicePassphrase(), isParticipant: isVerified });
@@ -243,9 +246,9 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
   }, [eventPreview, ownOpinionKnown, activeTopicId, hasOwnOpinion, handleDeleteOwnOpinion]);
 
   const handleEdgeClick = useCallback((edge: GraphEdge) => {
-    if (isMobile) return;
+    if (isMobile && !swipeMode) return;
     sideTabsRef.current?.openReadOnlyChat(edge.source, edge.target);
-  }, [isMobile]);
+  }, [isMobile, swipeMode]);
   const totalUnread = useMemo(() => {
     if (!unreadMap) return 0;
     let sum = 0;
@@ -311,7 +314,9 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
               onNodeSelect={setSelectedNode}
               onEdgeClick={handleEdgeClick}
               arrowMode={isSim || arrowMode}
-              hideEmptyBridgingHint={isSim}
+              hideEmptyBridgingHint={isSim || swipeMode}
+              swipeLayout={swipeMode}
+              bottomInset={swipeMode ? swipeCardHeight + 88 : 0}
               backgroundVariant={graphBackground}
             />
           )}
@@ -337,10 +342,19 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
           onDeleteOpinion={isPlayground && hasOwnOpinion ? handleDeleteOwnOpinion : undefined}
           passphraseSwitch={isSim && !eventPreview}
           hideEventChannels={eventPreview}
+          swipeMode={swipeMode}
         />}
         {/* Stream auskommentiert — Konzept noch nicht ausgereift (Stand 2026-11-11, auf Wunsch von Iwan).
             Wieder aktivieren: TTHeader das onOpenStream-Prop uebergeben, das sideTabsRef.current.openPanel mit 'stream' aufruft. */}
-        {controlsVisible && <TTSideTabs
+        {controlsVisible && swipeMode && !gateVariant && <SwipeInterface
+          ref={sideTabsRef}
+          slug={nativeEvent.slug} topicId={activeTopicId} own={ownOpinionId}
+          opinions={activeData?.opinions ?? []} chats={ttChats}
+          selected={selectedNode} onSelect={setSelectedNode} readOnly={readOnly}
+          onGraphActive={setGraphActive} onChatActive={setChatNodeId}
+          onCardHeight={setSwipeCardHeight} onPanelOpen={() => { tour.close(); setSelectedNode(null); }}
+        />}
+        {controlsVisible && !swipeMode && <TTSideTabs
           ref={sideTabsRef}
           opinions={activeData?.opinions ?? []}
           chats={ttChats}
@@ -370,7 +384,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
             ownOpinionId={ownOpinionId}
           />
         )}
-        {controlsVisible && graphActive && ownOpinionKnown && !hasOwnOpinion && activeTopicId && !gateVariant && !readOnly && !streamActive && (
+        {!swipeMode && controlsVisible && graphActive && ownOpinionKnown && !hasOwnOpinion && activeTopicId && !gateVariant && !readOnly && !streamActive && (
           promptState !== 'guest' || isPlayground || eventPreview ? (
             <TTCenterCTA
               topicId={activeTopicId}
@@ -401,18 +415,18 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
             ownOpinionId={ownOpinionId}
           />
         )}
-        {controlsVisible && graphActive && hasOwnOpinion && !gateVariant && !selectedNode && !discussionEnded && !isArchive && !streamActive && (
+        {!swipeMode && controlsVisible && graphActive && hasOwnOpinion && !gateVariant && !selectedNode && !discussionEnded && !isArchive && !streamActive && (
           <TTNudgeHint
             stage={nudgeStage}
             onAction={() => sideTabsRef.current?.openPanel(nudgeStage === 'rate' ? 'opinions' : 'chats')}
             onVisibilityChange={setNudgeVisible}
           />
         )}
-        {controlsVisible && graphActive && hasOwnOpinion && !gateVariant && !selectedNode && !nudgeVisible && !discussionEnded && !isArchive && !streamActive && <TTInstallHint />}
+        {!swipeMode && controlsVisible && graphActive && hasOwnOpinion && !gateVariant && !selectedNode && !nudgeVisible && !discussionEnded && !isArchive && !streamActive && <TTInstallHint />}
 
 
 
-        {controlsVisible && graphActive && <TTBottomPanel
+        {!swipeMode && controlsVisible && graphActive && <TTBottomPanel
           topicId={activeTopicId}
           hasOwnOpinion={hasOwnOpinion && !readOnly}
           ownOpinionKnown={ownOpinionKnown}
@@ -474,6 +488,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
 
 
         <TTOnboardingTour
+          centered={swipeMode}
           open={tour.open}
           step={tour.step}
           totalSteps={tour.totalSteps}

@@ -1540,4 +1540,54 @@
     "back": "Zurück",
     "germanOnly": ""
   }
+,
+  "swipe": {
+    "card": "Eine Meinung bewerten",
+    "postFirst": "Zuerst deine Perspektive",
+    "own": "Deine Meinung",
+    "opinionText": "Dein Meinungstext",
+    "saveOpinion": "Meinung speichern",
+    "postExplanation": "Veröffentliche deine Meinung, um andere zu bewerten. Danach geht es mit dieser Perspektive weiter.",
+    "editHint": "Dein Gesicht im Graphen öffnet hier deine Meinung.",
+    "collapse": "Pause machen",
+    "restore": "Meinungen bewerten",
+    "slider": "Zustimmung zu dieser Meinung",
+    "disagree": "Widerspruch",
+    "agree": "Zustimmung",
+    "neutral": "Neutral",
+    "saving": "Bewertung speichern und Einführung vorbereiten…",
+    "autoRequestHint": "Eine gerichtete Bewertung kann automatisch zum Gespräch einladen.",
+    "caughtUp": "Du bist auf dem neuesten Stand. Tippe auf ein Gesicht, um zu lesen oder eine Bewertung zu ändern.",
+    "skip": "Überspringen",
+    "restart": "Im Graphen umsehen",
+    "differentViews": "Andere Ansichten",
+    "community": "Gleichgesinnte",
+    "navigation": "Graph und Gespräche",
+    "mine": "Meine",
+    "all": "Alle",
+    "requested": "Gespräch angefragt",
+    "accepted": "Gespräch aktiv",
+    "declined": "Anfrage geschlossen",
+    "notRequested": "Kein Gespräch angefragt",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "aiIntro": "KI-generierte Einführung",
+    "automaticIntro": "Automatische Einführung",
+    "emptyChats": "Hier gibt es noch keine Gespräche. Entdecke und bewerte Meinungen im Graphen.",
+    "draft": "Entwurf",
+    "saveFailed": "Die Bewertung konnte nicht bestätigt werden. Deine Karte bleibt hier; versuche es erneut.",
+    "loadFailed": "Gespräche konnten nicht geladen werden. Bitte aktualisiere die Seite.",
+    "actionFailed": "Diese Anfrage konnte nicht geändert werden. Bitte erneut versuchen.",
+    "filter": {
+      "any": "Alle",
+      "pending": "Anfragen",
+      "active": "Aktiv",
+      "unread": "Ungelesen"
+    },
+    "help": {
+      "card": "Wischen oder schieben: links Widerspruch, rechts Zustimmung.",
+      "left": "Andere Ansichten: Brücken bauen und Punkte sammeln.",
+      "right": "Gleichgesinnte: Finde deine Community."
+    }
+  }
 }

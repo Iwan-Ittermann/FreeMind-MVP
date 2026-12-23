@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 interface TTOnboardingTourProps {
   open: boolean;
+  centered?: boolean;
   /** 1-based step index */
   step: number;
   totalSteps: number;
@@ -12,7 +13,7 @@ interface TTOnboardingTourProps {
   onDone: () => void;
 }
 
-export function TTOnboardingTour({ open, step, totalSteps, text, onNext, onDone }: TTOnboardingTourProps) {
+export function TTOnboardingTour({ open, centered = false, step, totalSteps, text, onNext, onDone }: TTOnboardingTourProps) {
   const { t } = useTranslation();
   const isLastStep = step >= totalSteps;
 
@@ -23,7 +24,7 @@ export function TTOnboardingTour({ open, step, totalSteps, text, onNext, onDone 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="absolute inset-x-0 bottom-[190px] z-[70] flex items-end justify-center px-6 pointer-events-none"
+          className={`absolute inset-x-0 ${centered ? 'top-[120px] bottom-[88px] items-center bg-background/70' : 'bottom-[190px] items-end'} z-[70] flex justify-center px-6 pointer-events-none`}
         >
           <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.96 }}
