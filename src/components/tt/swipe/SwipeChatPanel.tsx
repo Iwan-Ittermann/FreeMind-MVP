@@ -10,10 +10,12 @@ import { swipeSide, type SwipeSide } from '@/lib/swipe-opinions';
 export interface PublicSwipeChat {id:string;opinion_a_id:string;opinion_b_id:string;difference:number;introduction:string;intro_kind:string;}
 interface Props {
  side:SwipeSide;own:string|null;opinions:Opinion[];ratings:Map<string,number>;requests:SwipeRequest[];publicChats:PublicSwipeChat[];chats:TTChatListItem[];
+ /** Shared with the arrows, so a person is always counted where they are listed. */
+ sideOf:(id:string)=>SwipeSide|null;
  selected:string|null;onSelected:(id:string|null)=>void;publicSelected:PublicSwipeChat|null;onPublicSelected:(chat:PublicSwipeChat|null)=>void;
  onAction:(id:string,action:'accept'|'decline'|'cancel')=>Promise<void>;readOnly:boolean;
 }
-export function SwipeChatPanel({side,own,opinions,ratings,requests,publicChats,chats,selected,onSelected,publicSelected,onPublicSelected,onAction,readOnly}:Props){
+export function SwipeChatPanel({side,own,opinions,ratings,requests,publicChats,chats,sideOf,selected,onSelected,publicSelected,onPublicSelected,onAction,readOnly}:Props){
  const {t}=useTranslation();const [params,setParams]=useSearchParams();const [working,setWorking]=useState(false);
  const scope=params.get(`${side}-scope`)??(own?'mine':'all');const search=params.get(`${side}-search`)??'';const filter=params.get(`${side}-filter`)??'any';
  const change=(key:string,value:string)=>setParams(prev=>{const next=new URLSearchParams(prev);next.set(`${side}-${key}`,value);return next;},{replace:true});
@@ -24,12 +26,12 @@ export function SwipeChatPanel({side,own,opinions,ratings,requests,publicChats,c
  const mineIds=new Set([...ratings.keys(),...requests.flatMap(r=>[r.requester_opinion_id,r.target_opinion_id]).filter(id=>id!==own),...chats.map(c=>c.theirOpinionId)]);
  const mine=[...mineIds].filter(id=>{
   const r=requestFor(id);const c=chats.find(c=>c.theirOpinionId===id);
-  return texts.has(id)&&swipeSide(ratings.get(id)??r?.swipe_difference??5)===side&&(filter==='any'||(filter==='pending'?r?.status==='pending':filter==='active'?r?.status==='accepted'||!!c?.started:(c?.unreadCount??0)>0))&&[texts.get(id),c?.lastMessage,c?.draft].join(' ').toLowerCase().includes(search.toLowerCase());
+  return texts.has(id)&&sideOf(id)===side&&(filter==='any'||(filter==='pending'?r?.status==='pending':filter==='active'?r?.status==='accepted'||!!c?.started:(c?.unreadCount??0)>0))&&[texts.get(id),c?.lastMessage,c?.draft].join(' ').toLowerCase().includes(search.toLowerCase());
  }).sort((a,b)=>(chats.find(c=>c.theirOpinionId===b)?.unreadCount??0)-(chats.find(c=>c.theirOpinionId===a)?.unreadCount??0));
  const all=publicChats.filter(c=>swipeSide(c.difference)===side&&[texts.get(c.opinion_a_id),texts.get(c.opinion_b_id)].join(' ').toLowerCase().includes(search.toLowerCase()));
  const intro=publicSelected?.introduction??pairRequest?.ai_intro;const kind=publicSelected?.intro_kind??pairRequest?.intro_kind;
  const active=pairRequest?.status==='accepted'||chats.some(c=>c.theirOpinionId===selected&&!c.id.startsWith('pending:'));
- return <section data-testid={`swipe-chats-${side}`} aria-label={t(side==='left'?'swipe.differentViews':'swipe.community')} className="absolute inset-x-0 top-[112px] bottom-[calc(88px+env(safe-area-inset-bottom))] z-30 flex flex-col overflow-hidden rounded-t-3xl border border-border/40 bg-background/95 backdrop-blur-xl">
+ return <section data-testid={`swipe-chats-${side}`} aria-label={t(side==='left'?'swipe.differentViews':'swipe.community')} className="flex h-full flex-col overflow-hidden rounded-t-3xl border border-border/40 bg-background/95 backdrop-blur-xl">
  <header className="flex shrink-0 items-center gap-2 border-b border-border/30 p-4">{(selected||publicSelected)&&<button aria-label={t('common.back')} onClick={()=>{onSelected(null);onPublicSelected(null);}}><ArrowLeft size={18}/></button>}<h2 className="text-sm font-semibold">{t(side==='left'?'swipe.differentViews':'swipe.community')}</h2></header>
  {selected||publicSelected?<>
  {intro&&<div className="max-h-28 shrink-0 overflow-y-auto border-b border-primary/20 p-3 text-xs"><p className="mb-1 flex items-center gap-1 text-primary"><Sparkles size={12}/>{t(kind==='ai'?'swipe.aiIntro':'swipe.automaticIntro')}</p>{intro}</div>}

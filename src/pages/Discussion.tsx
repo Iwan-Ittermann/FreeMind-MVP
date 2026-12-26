@@ -282,6 +282,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
   const gateVariant = resolveGateVariant({
     ownOpinionKnown, hasTopic: !!activeTopicId, readOnly, isSim, isPlayground, sandboxGateClosed,
     gated, phase, isVerified, hasOwnOpinion, mode, passphraseLoginEnabled: PASSPHRASE_LOGIN_ENABLED,
+    browseFirst: swipeMode,
   });
 
   if (nativeEvent && (topicError || (!topicLoading && !topic))) return <div role="alert" className="min-h-screen bg-background text-foreground p-8">{t('admin.fake.noTopic')}</div>;
@@ -348,7 +349,7 @@ export default function TT({ mode = 'real', eventPreview = false, embedded = fal
             Wieder aktivieren: TTHeader das onOpenStream-Prop uebergeben, das sideTabsRef.current.openPanel mit 'stream' aufruft. */}
         {controlsVisible && swipeMode && !gateVariant && <SwipeInterface
           ref={sideTabsRef}
-          slug={nativeEvent.slug} topicId={activeTopicId} own={ownOpinionId}
+          slug={nativeEvent.slug} topicId={activeTopicId} own={ownOpinionId} joined={isVerified}
           opinions={activeData?.opinions ?? []} chats={ttChats}
           selected={selectedNode} onSelect={setSelectedNode} readOnly={readOnly}
           onGraphActive={setGraphActive} onChatActive={setChatNodeId}

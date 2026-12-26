@@ -13,6 +13,8 @@ export interface GateInput {
   hasOwnOpinion: boolean;
   mode: string;
   passphraseLoginEnabled: boolean;
+  /** Swipe events ask for the own opinion inside the card, so everyone may look around first. */
+  browseFirst?: boolean;
 }
 
 /** Which blocking gate (if any) applies right now. Pure so the rules stay testable. */
@@ -27,10 +29,10 @@ export function resolveGateVariant(i: GateInput): GateVariant {
     // Lock screen before start, for guests and participants alike.
     if (i.phase === 'prelaunch') return 'countdown';
     if (!i.isVerified) return null; // unverified users may browse read-only
-    if (!i.hasOwnOpinion) return 'submit';
+    if (!i.hasOwnOpinion && !i.browseFirst) return 'submit';
     return null;
   }
   if (!i.isVerified) return null;
-  if (!i.hasOwnOpinion) return 'submit';
+  if (!i.hasOwnOpinion && !i.browseFirst) return 'submit';
   return null;
 }

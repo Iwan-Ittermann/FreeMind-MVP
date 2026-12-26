@@ -16,6 +16,12 @@ describe('resolveGateVariant', () => {
   it('opens the discussion for participants once it has started', () => {
     expect(resolveGateVariant({ ...base, gated: true, phase: 'discussion', hasOwnOpinion: true })).toBeNull();
   });
+  it('lets swipe-event participants look around without an opinion, but not before launch', () => {
+    expect(resolveGateVariant(base)).toBe('submit');
+    expect(resolveGateVariant({ ...base, browseFirst: true })).toBeNull();
+    expect(resolveGateVariant({ ...base, browseFirst: true, gated: true })).toBeNull();
+    expect(resolveGateVariant({ ...base, browseFirst: true, gated: true, phase: 'prelaunch' })).toBe('countdown');
+  });
   it('never gates the simulation or read-only archive', () => {
     expect(resolveGateVariant({ ...base, isSim: true })).toBeNull();
     expect(resolveGateVariant({ ...base, readOnly: true })).toBeNull();

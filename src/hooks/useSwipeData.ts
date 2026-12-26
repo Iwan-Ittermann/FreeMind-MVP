@@ -11,11 +11,12 @@ export function useSwipeData(topicId: string, own: string | null) {
  }});
  const publicChats=useQuery({queryKey:['swipePublic',topicId],enabled:!!topicId,refetchInterval:5000,queryFn:async()=>{const rows=[];for(let offset=0;;){const {data,error}=await supabase.rpc('swipe_public_chats',{p_topic:topicId}).order('id').range(offset,offset+499);if(error)throw error;if(!data.length)break;rows.push(...data);offset+=data.length;}return rows;}});
  const eligibility=useQuery({queryKey:['swipeEligibility',topicId,user?.id],enabled:!!topicId,queryFn:async()=>{
-  const counts=new Map<string,number>();for(let offset=0;;){const {data,error}=await supabase.rpc('get_topic_disagreement_pairs',{_topic_id:topicId}).order('rater_opinion_id').order('target_opinion_id').range(offset,offset+499);if(error)throw error;if(!data.length)break;for(const r of data)counts.set(r.target_opinion_id,(counts.get(r.target_opinion_id)||0)+1);offset+=data.length;}
+  const counts=new Map<string,number>();const sums=new Map<string,number>();for(let offset=0;;){const {data,error}=await supabase.rpc('get_topic_disagreement_pairs',{_topic_id:topicId}).order('rater_opinion_id').order('target_opinion_id').range(offset,offset+499);if(error)throw error;if(!data.length)break;for(const r of data){counts.set(r.target_opinion_id,(counts.get(r.target_opinion_id)||0)+1);sums.set(r.target_opinion_id,(sums.get(r.target_opinion_id)||0)+Number(r.disagreement));}offset+=data.length;}
   const excluded=new Set<string>(); const blocked=new Set<string>();
   if(user){for(let offset=0;;){const {data,error}=await supabase.from('reports').select('content_id').eq('reporting_user_id',user.id).eq('content_type','Opinion').order('id').range(offset,offset+499);if(error)throw error;if(!data.length)break;data.forEach(r=>excluded.add(r.content_id));offset+=data.length;}
   const {data,error}=await supabase.from('user_blocks').select('blocked_user_id').eq('blocker_id',user.id);if(error)throw error;data?.forEach(r=>blocked.add(r.blocked_user_id));}
-  return {counts,excluded,blocked};
+  const leaning=new Map([...sums].map(([id,sum])=>[id,Math.round(sum/counts.get(id)!)]));
+  return {counts,leaning,excluded,blocked};
  }});
  useEffect(()=>{
   if(!topicId)return;
